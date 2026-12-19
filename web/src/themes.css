@@ -1,0 +1,66 @@
+/* Every theme gives its own colors to the same names. To add one, copy a block here and
+   add its name to lib/themes.js.
+
+   bg, panel, raised     the page, a box on it, and a button or field in that box
+   line                  borders around boxes
+   accent, mark          the main button and menu; whatever needs your attention
+   last, picked          squares of the last move, and where you can move
+   white-*, black-*      the pieces: inside and outline */
+
+[data-theme='neutral'] {
+  color-scheme: dark;
+  --bg: #1d1e20; --panel: #28292c; --raised: #393b3f; --line: transparent;
+  --text: #f2f2f0; --muted: #b3b5b9; --error: #ffa59c; --good: #b9d99a;
+  --accent: #ececea; --on-accent: #1d1e20; --mark: #d8c08c; --on-mark: #2a2210;
+  --board-light: #dededa; --board-dark: #888c92; --board-light-text: #5c6066; --board-dark-text: #ffffff;
+  --last: #d9b95a99; --picked: #4f7f95;
+  --white: #ffffff; --white-line: #2b2c2f; --black: #2b2c2f; --black-line: #dededa; --tray: #888c92; --on-tray: #17181a;
+  --arrow: #e2902f; --arrow-shift: #3f8f5b; --arrow-ctrl: #c9473d;
+  --font: 'Figtree Variable', system-ui, sans-serif; --radius: 14px; --backdrop: none;
+}
+[data-theme='midnight'] {
+  color-scheme: dark;
+  --bg: #0b1426; --panel: #121f38; --raised: #1d2e4f; --line: transparent;
+  --text: #eaf2ff; --muted: #9fb3d1; --error: #ff9aa5; --good: #78e2dc;
+  --accent: #78e2dc; --on-accent: #0b1426; --mark: #ff6b7a; --on-mark: #2a0308;
+  --board-light: #c9d9ee; --board-dark: #4a6fa5; --board-light-text: #3c5d8f; --board-dark-text: #e4eefb;
+  --last: #78e2dc8c; --picked: #14243f;
+  --white: #ffffff; --white-line: #14243f; --black: #14243f; --black-line: #c9d9ee; --tray: #4a6fa5; --on-tray: #ffffff;
+  --arrow: #ff6b7a; --arrow-shift: #78e2dc; --arrow-ctrl: #ffc861;
+  --font: 'Sora Variable', system-ui, sans-serif; --radius: 18px; --backdrop: none;
+}
+[data-theme='river'] {
+  color-scheme: light;
+  --bg: #cfebe6; --panel: #ffffff; --raised: #ddefec; --line: transparent;
+  --text: #0c3b44; --muted: #45666b; --error: #b3261e; --good: #1c6b62;
+  --accent: #0c3b44; --on-accent: #ffffff; --mark: #f0603a; --on-mark: #2b0d04;
+  --board-light: #f3ead6; --board-dark: #4d9a9b; --board-light-text: #2f7374; --board-dark-text: #ffffff;
+  --last: #ffc44899; --picked: #0c3b44;
+  --white: #ffffff; --white-line: #0c3b44; --black: #0c3b44; --black-line: #d9efec; --tray: #a9d3cf; --on-tray: #0c3b44;
+  --arrow: #f0603a; --arrow-shift: #0c3b44; --arrow-ctrl: #c98a00;
+  --font: 'Outfit Variable', system-ui, sans-serif; --radius: 18px;
+  --backdrop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1360 300' preserveAspectRatio='none'%3E%3Cpath d='M0 90C240 10 420 150 700 80s420-40 660 30v190H0z' fill='%238ccdc8'/%3E%3Cpath d='M0 170c260-70 480 60 760 0s380-30 600 20v110H0z' fill='%235fb0ae'/%3E%3C/svg%3E") bottom / 100% 300px no-repeat fixed;
+}
+[data-theme='notebook'] {
+  color-scheme: light;
+  --bg: #fbfbf9; --panel: #ffffff; --raised: #eceff5; --line: #16181d;
+  --text: #16181d; --muted: #5b5f69; --error: #b3121f; --good: #2450c4;
+  --accent: #16181d; --on-accent: #ffffff; --mark: #d3202f; --on-mark: #ffffff;
+  --board-light: #ffffff; --board-dark: #cdd5e3; --board-light-text: #5b5f69; --board-dark-text: #4a4e58;
+  --last: #ffd64099; --picked: #2450c4;
+  --white: #ffffff; --white-line: #16181d; --black: #16181d; --black-line: #ffffff; --tray: #cdd5e3; --on-tray: #16181d;
+  --arrow: #d3202f; --arrow-shift: #2450c4; --arrow-ctrl: #1f7a43;
+  --font: 'STIX Two Text Variable', Georgia, serif; --radius: 0px;
+  --backdrop: linear-gradient(#e4e9f1 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, #e4e9f1 1px, transparent 1px) 0 0 / 24px 24px;
+}
+[data-theme='walnut'] {
+  color-scheme: dark;
+  --bg: #231a15; --panel: #30251e; --raised: #43342a; --line: transparent;
+  --text: #f6efe6; --muted: #c3b3a2; --error: #ffa08f; --good: #e9a23b;
+  --accent: #e9a23b; --on-accent: #231a15; --mark: #e9a23b; --on-mark: #231a15;
+  --board-light: #ecd3ac; --board-dark: #a8693d; --board-light-text: #8a5129; --board-dark-text: #fbeed8;
+  --last: #face4a8c; --picked: #33221a;
+  --white: #fff8ec; --white-line: #3a2417; --black: #33221a; --black-line: #e8cfae; --tray: #a8693d; --on-tray: #fff8ec;
+  --arrow: #2f7f5f; --arrow-shift: #d8432f; --arrow-ctrl: #2f5f9f;
+  --font: 'Figtree Variable', system-ui, sans-serif; --radius: 14px; --backdrop: none;
+}

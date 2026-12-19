@@ -1,0 +1,10 @@
+[project]
+name = "delta-chess"
+version = "0.1.0"
+description = "Trains the neural network in Delta, a chess engine written from scratch"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "numpy>=2.5.5",
+    "torch>=2.15.0",
+]

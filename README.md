@@ -1,0 +1,137 @@
+# Delta Chess
+
+A chess engine built from scratch, and a website to play it, train it and watch it improve. Delta began by playing random moves. Seven versions later it outscores Stockfish's 3190 Elo setting (with extra thinking time, see [the fine print](#the-fine-print)) and now and then beats Stockfish at full strength.
+
+![Delta, playing Black, checkmates full-strength Stockfish in 68 moves](docs/images/beats-stockfish.gif)
+
+*Delta 5 Hawk (Black, at the bottom) checkmates full-strength Stockfish 19. Its queen takes both of White's rooks on the way. [Download the game](docs/delta-beats-stockfish.pgn).*
+
+## Highlights
+
+- **It beats strong opponents.** The newest version, Falcon, scored 85% against Stockfish at 3000 Elo and 71% at 3190. At full strength it won 10 games out of 200 and drew 85.
+- **The engine is written from scratch.** The rules of chess, the search and the evaluation are about 2,200 lines of Rust with no dependencies. They compile to an 87 KB WebAssembly file that runs in the browser.
+- **It has its own neural network**, trained in PyTorch on 47.5 million positions from games Delta played against itself.
+- **Nothing gets in without proof.** A new network or search has to beat the current one by more than luck would explain.
+- **It's all playable.** Every major version is kept, from the random mover to Falcon, so you can play them or have them play each other.
+
+## Results
+
+### Against Stockfish
+
+![Scores of the last three versions against four Stockfish levels](docs/images/stockfish-results.png)
+
+| Falcon against | Won | Drawn | Lost | Score |
+| --- | --- | --- | --- | --- |
+| Stockfish, 2800 Elo | 178 | 13 | 9 | 92.3% |
+| Stockfish, 3000 Elo | 149 | 42 | 9 | 85.0% |
+| Stockfish, 3190 Elo | 100 | 84 | 16 | 71.0% |
+| Stockfish, full strength | 10 | 85 | 105 | 26.3% |
+
+### Against its older selves
+
+![Falcon's score against each older version of Delta](docs/images/family.png)
+
+| Version | What was new |
+| --- | --- |
+| 1 Dice | Plays random moves |
+| 2 Peek | Judges the board with simple rules, but doesn't look ahead |
+| 3 Tortoise | Looks ahead, and has its first neural network. Written in JavaScript |
+| 4 Rocket | The engine rewritten in Rust, about 20 times faster |
+| 5 Hawk | A sharper search, and more training |
+| 6 Owl | A network twice as wide, trained on 2.5 times as many positions, with separate outputs for each stage of the game |
+| 7 Falcon | A search with seven new ideas and 19 tuned numbers |
+
+### The fine print
+
+- In the Stockfish games, Delta had 0.3 seconds a move and Stockfish had 0.1. Stockfish was its single-threaded "lite" browser build. The scores show progress between versions, but they aren't an Elo rating for Delta.
+- The 2800, 3000 and 3190 levels are Stockfish's own `UCI_Elo` setting, which weakens it on purpose.
+- With 200 games, each score could be off by 3 to 5 points either way.
+
+## The website
+
+| Play | Review |
+| --- | --- |
+| ![Playing against Falcon](docs/images/play.png) | ![Reviewing the win over Stockfish](docs/images/review.png) |
+| Play any version, with a strength slider. You can see what Delta thinks and how far ahead it looked. | Stockfish rates every move, shows the best one and gives both players an accuracy score. |
+
+| Train | Evolve |
+| --- | --- |
+| ![Training games against Stockfish](docs/images/train.png) | ![The champion's weights](docs/images/evolve.png) |
+| Delta plays Stockfish. Every graded position goes into a notebook, so it doesn't repeat its mistakes. | Ten variants of Delta play a tournament. The best one becomes champion only if it wins a 200-game title match convincingly. |
+
+| Lessons | Matches |
+| --- | --- |
+| ![Training a neural network](docs/images/lessons.png) | ![Results against older versions](docs/images/matches.png) |
+| Make training data, train a network and give it an exam, all from one page. | Play the newest Delta against any older one. |
+
+There are five themes:
+
+![Four of the five themes](docs/images/themes.png)
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 22.12 or newer.
+
+```sh
+cd web
+npm install
+npm run dev
+```
+
+Then open <http://localhost:5173>. The trained network and the compiled engine are included, so you don't need Rust, Python or a GPU to play. Your games are saved in a `games` folder on your computer.
+
+### Change the engine or train a network
+
+| To do this | Run | You also need |
+| --- | --- | --- |
+| Rebuild the engine | `npm run brain` in `web` | [Rust](https://rustup.rs) 1.88 or newer, and `rustup target add wasm32-unknown-unknown` |
+| Test the engine | `cargo test --release` in `engine` | Rust |
+| Make training positions | `npm run lessons` in `web` | [Stockfish](https://stockfishchess.org) on your `PATH` |
+| Train a network | `uv run train_eyes.py --hidden 512` | [uv](https://docs.astral.sh/uv/), and ideally an NVIDIA GPU |
+| Test the new network, and install it if it wins | `npm run exam` in `web` | |
+| Play an older version | `npm run match -- rust-1 100` in `web` | |
+
+The Lessons tab does the middle steps for you.
+
+## How it works
+
+**Seeing.** Nineteen hand-written rules give a first score: what pieces are worth, king safety, passed pawns and so on. A neural network then corrects it. The network sees the board from both sides (768 inputs to 512 neurons for each side) and has eight sets of outputs, chosen by how many pieces are left. Only what changed is updated after a move, as in Stockfish's NNUE, and the sums use SIMD.
+
+**Looking ahead.** Delta uses alpha-beta search with iterative deepening. It remembers positions in a transposition table and spends less time on moves that look bad, using late move reductions, null-move pruning, futility pruning and static exchange evaluation. It also learns during the game which quiet moves and captures tend to work, and where its own evaluation tends to be wrong.
+
+**Learning.** Delta plays quick, slightly clumsy games against itself, and Stockfish scores the positions. The network learns to predict those scores. On positions it has never seen, its guess of the winning chances is typically off by about 7 points out of 100 (root mean square error). The hand-written rules alone are off by about 13.5.
+
+**Proving it.** Chess results are noisy, so changes are measured over hundreds or thousands of games, with each opening played from both sides. For Falcon:
+
+1. Nineteen search ideas each played up to 6,000 quick games against the old search. Seven were kept.
+2. Together, those seven gained about 50 Elo.
+3. Tuning 19 of the search's numbers over 30,000 games added about 20 more.
+4. In the final 400-game match, at 0.3 seconds a move, Falcon beat Owl 59% to 41%.
+
+Plenty of things didn't work. Adding another 10 million training positions, for example, didn't make the network clearly better, so it wasn't used.
+
+**Openings.** Training games and exams can start from a library of 200 popular openings. They were counted in 1,048,280 [Lichess](https://database.lichess.org) games and checked by Stockfish, so that one side is always half a pawn to a pawn ahead.
+
+## What's where
+
+```
+engine/          the engine, in Rust
+  src/board.rs        the rules of chess
+  src/eyes.rs         judges a position
+  src/imagination.rs  looks ahead
+  src/memory.rs       remembers positions
+web/             the website, in React
+  src/lib/            playing, training, evolving and grading
+  scripts/            making training data, exams and matches
+  scripts/opponents/  the older versions of Delta
+train_eyes.py    trains the neural network, in PyTorch
+champion.json    the evolved numbers for the hand-written rules
+gamesounds/      the sounds
+```
+
+## Credits
+
+- [Stockfish](https://stockfishchess.org) (GPL-3.0) grades the games and is the sparring partner. It's installed from npm and isn't part of this repository.
+- [chess.js](https://github.com/jhlywa/chess.js) and [react-chessboard](https://github.com/Clariity/react-chessboard) run the board on the website.
+- Opening names and the games they were counted in come from [Lichess](https://lichess.org), under CC0.
+- The wooden sounds are [by taure on Freesound](https://freesound.org/people/taure/sounds/569788/), under CC0.

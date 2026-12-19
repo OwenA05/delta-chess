@@ -1,0 +1,9 @@
+[Event "Delta training game"]
+[Site "?"]
+[Date "2026.12.17"]
+[Round "?"]
+[White "Stockfish (full strength)"]
+[Black "Delta"]
+[Result "0-1"]
+
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. f4 a6 6. f5 exf5 7. Be3 c5 8. Nxd5 Nc6 9. Nf3 cxd4 10. Bxd4 Nc5 11. Bxc5 Bxc5 12. Bc4 Be6 13. a3 Nxe5 14. Nxe5 Qh4+ 15. g3 Qe4+ 16. Qe2 Qxh1+ 17. Kd2 Qxa1 18. Nc7+ Kd8 19. Nxa8 Qxb2 20. Bxe6 Qd4+ 21. Ke1 Qc3+ 22. Kf1 fxe6 23. Nf7+ Kc8 24. Nxh8 Kb8 25. Kg2 e5 26. Kh3 Kxa8 27. Nf7 e4 28. Qd1 e3 29. Qd7 Qd4 30. Qxf5 e2 31. Ne5 e1=Q 32. Qc8+ Ka7 33. Nc6+ Kb6 34. Nxd4 Qf1+ 35. Kg4 Qd1+ 36. Nf3 h5+ 37. Kxh5 Qxf3+ 38. Kg6 Qf6+ 39. Kh7 Qh6+ 40. Kg8 Qxh2 41. g4 Qxc2 42. Qe6+ Ka7 43. g5 Bxa3 44. Kxg7 Bb2+ 45. Kh6 Qc5 46. g6 Qc1+ 47. Kh5 Qf4 48. g7 Bxg7 49. Qc8 Bd4 50. Qc2 Be3 51. Kg6 Qg4+ 52. Kf6 Bd4+ 53. Ke7 Qg7+ 54. Ke8 Qe5+ 55. Kf8 Qd6+ 56. Ke8 Qe6+ 57. Kf8 Qd5 58. Qb1 Qd8+ 59. Kf7 Qf6+ 60. Ke8 Bc5 61. Qe1 Qf8+ 62. Kd7 Qf7+ 63. Kc8 Qd5 64. Qg3 Qe6+ 65. Kd8 Be7+ 66. Ke8 Bd6+ 67. Kd8 Qe7+ 68. Kc8 Qe8# 0-1

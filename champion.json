@@ -1,0 +1,86 @@
+{
+  "generation": 2,
+  "crownedAt": "2026-12-16T00:28:12.817Z",
+  "weights": {
+    "knight": 303,
+    "bishop": 346,
+    "rook": 491,
+    "queen": 952,
+    "pawnMarch": 6,
+    "centerPawn": 4,
+    "knightCenter": 13,
+    "bishopCenter": 7,
+    "queenCenter": 2,
+    "rookSeventh": 20,
+    "rookCenter": 3,
+    "kingCorner": 9,
+    "kingStray": 15,
+    "kingCenter": 9,
+    "bishopPair": 0,
+    "passedPawn": 7,
+    "doubledPawn": 9,
+    "openRook": 11,
+    "kingShield": 0
+  },
+  "titleMatch": {
+    "wins": 90,
+    "draws": 42,
+    "losses": 68
+  },
+  "past": [
+    {
+      "generation": 0,
+      "weights": {
+        "knight": 320,
+        "bishop": 330,
+        "rook": 500,
+        "queen": 900,
+        "pawnMarch": 4,
+        "centerPawn": 6,
+        "knightCenter": 15,
+        "bishopCenter": 8,
+        "queenCenter": 2,
+        "rookSeventh": 20,
+        "rookCenter": 2,
+        "kingCorner": 30,
+        "kingStray": 15,
+        "kingCenter": 10,
+        "bishopPair": 0,
+        "passedPawn": 0,
+        "doubledPawn": 0,
+        "openRook": 0,
+        "kingShield": 0
+      },
+      "titleMatch": null
+    },
+    {
+      "generation": 1,
+      "weights": {
+        "knight": 303,
+        "bishop": 330,
+        "rook": 500,
+        "queen": 915,
+        "pawnMarch": 4,
+        "centerPawn": 6,
+        "knightCenter": 13,
+        "bishopCenter": 8,
+        "queenCenter": 3,
+        "rookSeventh": 20,
+        "rookCenter": 2,
+        "kingCorner": 27,
+        "kingStray": 15,
+        "kingCenter": 4,
+        "bishopPair": 0,
+        "passedPawn": 0,
+        "doubledPawn": 0,
+        "openRook": 26,
+        "kingShield": 0
+      },
+      "titleMatch": {
+        "wins": 98,
+        "draws": 29,
+        "losses": 73
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# Dependencies and builds
+node_modules/
+.venv/
+__pycache__/
+web/dist/
+engine/target/
+
+# Copied from node_modules by `npm run copy-engine`
+web/public/stockfish/
+
+# Your own data. The website makes these as you use it
+/games/
+/lessons/
+/clues.jsonl
+/game.pgn
+
+# Editors and systems
+.vscode/
+.idea/
+.DS_Store
+*.log
+.env*
