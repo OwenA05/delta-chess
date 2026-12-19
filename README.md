@@ -135,3 +135,7 @@ gamesounds/      the sounds
 - [chess.js](https://github.com/jhlywa/chess.js) and [react-chessboard](https://github.com/Clariity/react-chessboard) run the board on the website.
 - Opening names and the games they were counted in come from [Lichess](https://lichess.org), under CC0.
 - The wooden sounds are [by taure on Freesound](https://freesound.org/people/taure/sounds/569788/), under CC0.
+
+## License
+
+[MIT](LICENSE). Stockfish, which the website installs separately, has its own license (GPL-3.0).
