@@ -52,6 +52,7 @@ export default function Home({ active, games, onGo, onReview }) {
           <div className="home-buttons">
             <button className="primary" onClick={() => onGo('play')}><Icon name="play" /> Play Delta</button>
             <button onClick={() => onGo('review')}><Icon name="review" /> Review a game</button>
+            <button onClick={() => onGo('coach')}><Icon name="coach" /> Find your weaknesses</button>
           </div>
 
           {yours.length > 0 && (

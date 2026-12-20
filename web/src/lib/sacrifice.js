@@ -64,7 +64,7 @@ function bestCapture(board, white, low, high, left) {
 }
 
 // What the side to move could win by starting on each square, as { square: points }.
-function hanging(fen) {
+export function hanging(fen) {
   const board = readBoard(fen)
   const white = fen.split(' ')[1] === 'w'
   const wins = {}

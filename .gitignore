@@ -10,6 +10,7 @@ web/public/stockfish/
 
 # Your own data. The website makes these as you use it
 /games/
+/coach/
 /lessons/
 /clues.jsonl
 /game.pgn

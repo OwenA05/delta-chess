@@ -27,6 +27,7 @@ const SHAPES = {
     </g>
   ),
   good: <path d="M7 12.5l3.6 3.6L17.2 8.6" />,
+  book: <path d="M12 7.4C10 6 7.6 5.7 4.8 5.7v11.6c2.8 0 5.2.3 7.2 1.7 2-1.4 4.4-1.7 7.2-1.7V5.7c-2.8 0-5.2.3-7.2 1.7zM12 7.4V19" />,
   inaccuracy: <><Left><Question /></Left><Right><Exclamation /></Right></>,
   mistake: <Question />,
   blunder: <><Left><Question /></Left><Right><Question /></Right></>,

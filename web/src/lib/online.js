@@ -2,7 +2,7 @@
 // only thing sent to them is a username or a game's id, and only when you ask.
 
 const MOST_GAMES = 20
-const MOST_MONTHS = 12 // how far back to look on Chess.com
+const MOST_MONTHS = 60 // how far back to look on Chess.com
 
 export const SITES = {
   lichess: { label: 'Lichess', find: findOnLichess, links: true },
@@ -52,10 +52,10 @@ const entry = ({ username, white, black, winner, ...rest }) => {
   }
 }
 
-// Returns { games, note }, where `note` says if something is missing from the list.
-async function findOnLichess(username, signal) {
+// Returns the newest games first, as { games, note }, where `note` says if something is missing from the list.
+async function findOnLichess(username, signal, most = MOST_GAMES) {
   try {
-    return { games: await lichessList(username, signal) }
+    return { games: await lichessList(username, signal, most) }
   } catch (error) {
     if (!error.missing) throw error
   }
@@ -73,9 +73,9 @@ async function findOnLichess(username, signal) {
   }
 }
 
-async function lichessList(username, signal) {
+async function lichessList(username, signal, most) {
   const options = new URLSearchParams({
-    max: MOST_GAMES,
+    max: most,
     pgnInJson: true,
     perfType: 'ultraBullet,bullet,blitz,rapid,classical,correspondence', // no variants
   })
@@ -85,7 +85,7 @@ async function lichessList(username, signal) {
     missing: `Lichess has no player called "${username}".`,
   })
   const lines = (await response.text()).split('\n').filter(Boolean)
-  return lichessEntries(lines.map((line) => JSON.parse(line)), username)
+  return lichessEntries(lines.map((line) => JSON.parse(line)), username).slice(0, most)
 }
 
 function lichessEntries(games, username) {
@@ -110,7 +110,7 @@ function lichessEntries(games, username) {
 }
 
 // Chess.com hands out games a month at a time, so start from the newest month.
-async function findOnChessCom(username, signal) {
+async function findOnChessCom(username, signal, most = MOST_GAMES) {
   const missing = `Chess.com has no player called "${username}".`
   const get = async (url) => (await ask('Chess.com', url, { signal, missing })).json()
   const { archives } = await get(
@@ -120,7 +120,7 @@ async function findOnChessCom(username, signal) {
   for (const month of archives.slice(-MOST_MONTHS).reverse()) {
     const { games } = await get(month)
     found.push(...games.filter((game) => game.rules === 'chess' && game.pgn).sort((a, b) => b.end_time - a.end_time))
-    if (found.length >= MOST_GAMES) break
+    if (found.length >= most) break
   }
   const time = (control) => {
     const [, days] = control.split('/') // "1/86400" is one move a day
@@ -129,7 +129,7 @@ async function findOnChessCom(username, signal) {
     return clockText(seconds, extra)
   }
   const player = ({ username: name, rating }) => ({ name, rating })
-  const games = found.slice(0, MOST_GAMES).map((game) =>
+  const games = found.slice(0, most).map((game) =>
     entry({
       username,
       id: game.url,

@@ -83,7 +83,7 @@ export async function playSound(name) {
 }
 
 // Only one sound for each move, so the most important thing about it wins.
-function soundOf(move, you) {
+export function soundOf(move, you) {
   if (/[+#]/.test(move.san)) return 'move-check'
   if (move.promotion) return 'promote'
   if (move.captured) return 'capture'

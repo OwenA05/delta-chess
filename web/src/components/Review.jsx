@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import { analyseGame, reviewMoves } from '../lib/analysis.js'
+import { bookMoves, findOpening, labelBook } from '../lib/book.js'
 import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles, PROMOTIONS } from '../lib/board.js'
 import { readableLine } from '../lib/game.js'
 import { material } from '../lib/material.js'
@@ -21,13 +22,13 @@ const REPLY_ARROW = '#e07b34' // what the other side can answer
 
 const NOTHING_YET = []
 
-export default function Review({ game, startFlipped = false, active, champion, onLoad, pastGames }) {
+export default function Review({ game, startFlipped = false, startPly = 0, savedLines, active, champion, onLoad, pastGames }) {
   const [reviewer, setReviewer] = useState(savedReviewer)
   // Each reviewer's lines for each position, so switching back doesn't start again.
-  const [analyses, setAnalyses] = useState({})
-  const finished = useRef(new Set())
+  const [analyses, setAnalyses] = useState(() => (savedLines ? { stockfish: savedLines } : {}))
+  const finished = useRef(new Set(savedLines ? ['stockfish'] : []))
   const [engineError, setEngineError] = useState(null)
-  const [ply, setPly] = useState(0) // how many moves have been played on the board
+  const [ply, setPly] = useState(Math.min(startPly, game.moves.length)) // how many moves have been played on the board
   const [flipped, setFlipped] = useState(startFlipped)
   const [selected, setSelected] = useState(null)
   const [promotion, setPromotion] = useState(null) // { from, to } while choosing a piece
@@ -89,14 +90,20 @@ export default function Review({ game, startFlipped = false, active, champion, o
           const analysis = path
             ? shown.fens.map((fen, i) => (i <= path.start && known[i]) || live[name]?.[fen])
             : known
-          return [name, { analysis, reviews: reviewMoves(shown, analysis) }]
+          return [name, { analysis, reviews: labelBook(shown.moves, reviewMoves(shown, analysis)) }]
         }),
       ),
     [shown, path, analyses, live],
   )
   const { analysis, reviews } = graded[reviewer]
   // The accuracy box is always about the real game.
-  const gameReviews = useMemo(() => reviewMoves(game, analyses[reviewer] ?? NOTHING_YET), [game, analyses, reviewer])
+  const gameReviews = useMemo(() => labelBook(game.moves, reviewMoves(game, analyses[reviewer] ?? NOTHING_YET)), [game, analyses, reviewer])
+
+  // The opening's name, and where the game left the list of known openings.
+  const opening = useMemo(() => findOpening(shown.moves), [shown])
+  const left = shown.moves[opening.left]
+  const leaving = opening.left !== null && ply === opening.left + 1
+  const bookChoices = useMemo(() => (leaving ? bookMoves(left.before).map((known) => known.san) : []), [leaving, left])
 
   const chooseReviewer = (name) => {
     saveReviewer(name)
@@ -248,6 +255,14 @@ export default function Review({ game, startFlipped = false, active, champion, o
         ) : (
           <Summary game={game} reviews={gameReviews} />
         )}
+        <div className="opening" hidden={!opening.name}>
+          <strong>{opening.name}</strong>
+          {left && (
+            <button onClick={() => goTo(opening.left + 1)}>
+              Left book: {left.before.split(' ')[5]}.{left.color === 'b' && '..'} {left.san}
+            </button>
+          )}
+        </div>
         <MoveList moves={shown.moves} reviews={reviews} ply={ply} onSelect={goTo} own={path?.start} />
 
         <div className="verdict review-text" aria-live="polite">
@@ -265,9 +280,13 @@ export default function Review({ game, startFlipped = false, active, champion, o
               {review && (
                 <p className="headline">
                   <Badge rating={review.rating} />
+                  {review.book && review.rating !== 'book' && <Badge rating="book" />}
                   <span><strong>{move.san}</strong> {RATINGS[review.rating].text}</span>
                   <span className="score">{formatScore(now)}</span>
                 </p>
+              )}
+              {bookChoices.length > 0 && (
+                <p title="Book moves"><Badge rating="book" /> {bookChoices.slice(0, 5).join(', ')}</p>
               )}
               {onPath && (
                 <p className="grades">

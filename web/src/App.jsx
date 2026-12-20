@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Archive from './components/Archive.jsx'
+import Coach from './components/Coach.jsx'
 import Evolve from './components/Evolve.jsx'
 import GamePicker from './components/GamePicker.jsx'
 import Home from './components/Home.jsx'
@@ -37,11 +38,12 @@ export default function App() {
   const archive = useArchive()
   const { champion, ...championship } = useChampion()
 
-  // `color` is the side to show at the bottom. Without it, look for your name.
-  const load = (pgn, color) => {
+  // `color` is the side to show at the bottom. Without it, look for your name. `ply` is the
+  // place to start at, and `lines` are Stockfish's, if the game was graded before.
+  const load = (pgn, color, { ply, lines } = {}) => {
     const game = readGame(pgn)
     const flipped = color ? color === 'b' : isYou(game.black.name)
-    setReview(({ key }) => ({ key: key + 1, game, flipped }))
+    setReview(({ key }) => ({ key: key + 1, game, flipped, ply, lines }))
   }
 
   const go = (name) => {
@@ -50,6 +52,11 @@ export default function App() {
   }
   const openReview = (pgn) => {
     load(pgn)
+    go('review')
+  }
+
+  const reviewCoachGame = ({ pgn, color, lines }, ply) => {
+    load(pgn, color, { ply: ply + 1, lines })
     go('review')
   }
 
@@ -85,6 +92,7 @@ export default function App() {
           {tabButton('lessons', 'Lessons')}
           {tabButton('matches', 'Matches')}
           {tabButton('review', 'Review')}
+          {tabButton('coach', 'Coach')}
           <Settings />
         </nav>
       </header>
@@ -105,10 +113,11 @@ export default function App() {
         </>
       )}
 
+      <Coach active={tab === 'coach'} onReview={reviewCoachGame} />
       <Lessons active={tab === 'lessons'} />
 
       {review.game ? (
-        <Review key={review.key} game={review.game} startFlipped={review.flipped} active={tab === 'review'} champion={champion} onLoad={load} pastGames={pastGames} />
+        <Review key={review.key} game={review.game} startFlipped={review.flipped} startPly={review.ply} savedLines={review.lines} active={tab === 'review'} champion={champion} onLoad={load} pastGames={pastGames} />
       ) : (
         <main className="empty" hidden={tab !== 'review'}>
           <p>Find one of your games to start, or pick a past game.</p>

@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "match": "node scripts/match.js",
     "lessons": "node scripts/make-lessons.js",
+    "book": "node scripts/make-book.js",
     "exam": "node scripts/exam.js",
     "brain": "cd ../engine && cargo build --release --target wasm32-unknown-unknown && cp target/wasm32-unknown-unknown/release/delta.wasm ../web/src/lib/"
   },

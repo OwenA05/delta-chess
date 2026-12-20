@@ -48,10 +48,10 @@ export class Engine {
   }
 
   // Returns up to two candidate lines, best first, scored from White's side.
-  async analyse(fen) {
+  async analyse(fen, depth = DEPTH) {
     await this.newGame()
     this.worker.postMessage(`position fen ${fen}`)
-    const output = await this.ask(`go depth ${DEPTH}`, 'bestmove')
+    const output = await this.ask(`go depth ${depth}`, 'bestmove')
 
     const sign = fen.split(' ')[1] === 'w' ? 1 : -1
     const lines = []

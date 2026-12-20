@@ -8,6 +8,7 @@ export const RATINGS = {
   best: { label: 'Best', color: '#6f9f3c', ring: '#a3d16b', text: 'is the best move' },
   excellent: { label: 'Excellent', color: '#6f9f3c', ring: '#a3d16b', text: 'is excellent' },
   good: { label: 'Good', color: '#7c8a80', ring: '#b4c0b8', text: 'is good' },
+  book: { label: 'Book', color: '#9a7650', ring: '#d6b07f', text: 'is a book move' },
   inaccuracy: { label: 'Inaccuracy', color: '#c8950f', ring: '#eec04a', text: 'is an inaccuracy' },
   mistake: { label: 'Mistake', color: '#e07b34', ring: '#f7a063', text: 'is a mistake' },
   blunder: { label: 'Blunder', color: '#d1453b', ring: '#f5837a', text: 'is a blunder' },

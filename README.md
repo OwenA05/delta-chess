@@ -53,7 +53,7 @@ A chess engine built from scratch, and a website to play it, train it and watch 
 
 The Home page shows your last game and your score against Delta. Click the delta logo on any page to come back to it.
 
-Your games stay on your computer, in a `games/` folder that git ignores.
+Your games stay on your computer. Games against Delta are in `games/`, and everything from the Coach tab is in `coach/`. Git ignores both.
 
 | Play | Review |
 | --- | --- |
@@ -69,6 +69,10 @@ Your games stay on your computer, in a `games/` folder that git ignores.
 | --- | --- |
 | ![Training a neural network](docs/images/lessons.png) | ![Results against older versions](docs/images/matches.png) |
 | Make training data, train a network and give it an exam, all from one page. | Play the newest Delta against any older one. |
+
+**Coach** learns from your own games. It loads your newest games from Lichess or Chess.com, or from a PGN file, and Stockfish grades them. Your mistakes are sorted by tactic and by part of the game, and your biggest weaknesses are shown with examples. Mistakes with one clear answer become puzzles, and the ones you miss come back later.
+
+Review and Coach also know 3,865 named openings. They name the opening, mark book moves, and show who left the book and where. A book move that Stockfish calls a mistake still gets a warning.
 
 There are five themes:
 
@@ -95,6 +99,7 @@ Then open <http://localhost:5173>. The trained network and the compiled engine a
 | Make training positions | `npm run lessons` in `web` | [Stockfish](https://stockfishchess.org) on your `PATH` |
 | Train a network | `uv run train_eyes.py --hidden 512` | [uv](https://docs.astral.sh/uv/), and ideally an NVIDIA GPU |
 | Test the new network, and install it if it wins | `npm run exam` in `web` | |
+| Update the list of openings | `npm run book` in `web` | |
 | Play an older version | `npm run match -- rust-1 100` in `web` | |
 
 The Lessons tab does the middle steps for you.
@@ -155,7 +160,7 @@ gamesounds/      the sounds
 
 - [Stockfish](https://stockfishchess.org) (GPL-3.0) grades the games and is the sparring partner. It's installed from npm and isn't part of this repository.
 - [chess.js](https://github.com/jhlywa/chess.js) and [react-chessboard](https://github.com/Clariity/react-chessboard) run the board on the website.
-- Opening names and the games they were counted in come from [Lichess](https://lichess.org), under CC0.
+- Opening names and the games they were counted in come from [Lichess](https://lichess.org), under CC0. The opening book is made from its [chess-openings](https://github.com/lichess-org/chess-openings) list, also CC0.
 - The wooden sounds are [by taure on Freesound](https://freesound.org/people/taure/sounds/569788/), under CC0.
 
 ## License
