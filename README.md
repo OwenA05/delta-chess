@@ -49,9 +49,11 @@ A chess engine built from scratch, and a website to play it, train it and watch 
 
 ## The website
 
-![The Home page, with the last game, the score against Delta and links to every page](docs/images/home.png)
+![The Home page before any games, with links to every page](docs/images/home.png)
 
 The Home page shows your last game and your score against Delta. Click the delta logo on any page to come back to it.
+
+Your games stay on your computer, in a `games/` folder that git ignores.
 
 | Play | Review |
 | --- | --- |
