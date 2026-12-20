@@ -5,17 +5,18 @@ const MOST_GAMES = 20
 const MOST_MONTHS = 12 // how far back to look on Chess.com
 
 export const SITES = {
-  lichess: { label: 'Lichess', find: findOnLichess },
+  lichess: { label: 'Lichess', find: findOnLichess, links: true },
   chesscom: { label: 'Chess.com', find: findOnChessCom },
 }
 
-// The last site and the usernames, remembered by the browser.
-export const savedSite = () => (localStorage.getItem('games-site') === 'chesscom' ? 'chesscom' : 'lichess')
-export const savedUsername = (site) => localStorage.getItem(`username-${site}`) ?? ''
-export function saveChoice(site, username) {
-  localStorage.setItem('games-site', site)
-  localStorage.setItem(`username-${site}`, username)
+// The last tab of the game picker and the usernames, remembered by the browser.
+export function savedSite() {
+  const site = localStorage.getItem('games-site')
+  return site in SITES ? site : 'delta'
 }
+export const saveSite = (site) => localStorage.setItem('games-site', site)
+export const savedUsername = (site) => localStorage.getItem(`username-${site}`) ?? ''
+export const saveUsername = (site, username) => localStorage.setItem(`username-${site}`, username)
 const same = (a, b) => Boolean(a && b) && a.toLowerCase() === b.toLowerCase()
 export const isYou = (name) => Object.keys(SITES).some((site) => same(name, savedUsername(site)))
 
@@ -68,7 +69,7 @@ async function findOnLichess(username, signal) {
   const game = await response.json()
   return {
     games: ['created', 'started'].includes(game.status) ? [] : lichessEntries([game], username),
-    note: "Lichess isn't sharing its full game list right now, only the newest game. For older games, paste the game's link below.",
+    note: "Lichess is only sharing your newest game right now. For others, paste a game link above.",
   }
 }
 
@@ -150,8 +151,9 @@ export function readLichessLink(text) {
   return link && { id: link[1], color: link[2]?.[0] }
 }
 
-export async function fetchLichessGame(id) {
+export async function fetchLichessGame(id, signal) {
   const response = await ask('Lichess', `https://lichess.org/game/export/${id}`, {
+    signal,
     headers: { Accept: 'application/x-chess-pgn' },
     missing: "Lichess can't find that game. Check the link and try again.",
   })

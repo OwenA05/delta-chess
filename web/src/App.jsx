@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import Archive from './components/Archive.jsx'
 import Evolve from './components/Evolve.jsx'
+import GamePicker from './components/GamePicker.jsx'
 import Icon from './components/Icon.jsx'
 import Lessons from './components/Lessons.jsx'
-import LoadGame from './components/LoadGame.jsx'
 import Logo from './components/Logo.jsx'
 import Matches from './components/Matches.jsx'
 import Play from './components/Play.jsx'
@@ -46,7 +46,7 @@ export default function App() {
   const openReview = (pgn) => {
     load(pgn)
     setTab('review')
-    window.scrollTo(0, 0) // the list of past games is below the board
+    window.scrollTo(0, 0)
   }
 
   const pastGames = (
@@ -101,9 +101,8 @@ export default function App() {
         <Review key={review.key} game={review.game} startFlipped={review.flipped} active={tab === 'review'} champion={champion} onLoad={load} pastGames={pastGames} />
       ) : (
         <main className="empty" hidden={tab !== 'review'}>
-          <p>There's no readable game.pgn in the project folder. Load a game to start.</p>
-          <LoadGame onLoad={load} open />
-          {pastGames}
+          <p>Find one of your games to start, or pick a past game.</p>
+          <GamePicker onLoad={load} pastGames={pastGames} />
         </main>
       )}
     </>

@@ -1,88 +1,79 @@
 import { useEffect, useRef, useState } from 'react'
-import { savedSite, savedUsername, saveChoice, SITES } from '../lib/online.js'
+import { fetchLichessGame, readLichessLink, savedUsername, saveUsername, SITES } from '../lib/online.js'
 
-// The last list, kept because opening a game starts this box afresh.
-let lastSearch = null
+// The last list from each site, kept because opening a game starts this box afresh.
+const lastSearches = {}
 
-// Finds your recent games on Lichess or Chess.com. Calls onPick with a PGN and your color.
-export default function OnlineGames({ onPick }) {
-  const [site, setSite] = useState(savedSite)
-  const [username, setUsername] = useState(() => savedUsername(savedSite()))
-  const [search, setSearch] = useState(lastSearch) // { site, username, games, note }
+// Finds your recent games on one site. Calls onPick with a PGN and your color.
+export default function OnlineGames({ site, onPick }) {
+  const { label, find, links } = SITES[site]
+  const [text, setText] = useState(() => savedUsername(site))
+  const [search, setSearch] = useState(lastSearches[site]) // { username, games, note }
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const request = useRef(null)
   useEffect(() => () => request.current?.abort(), [])
 
-  const chooseSite = (next) => {
-    request.current?.abort()
-    setBusy(false)
-    setError(null)
-    setSite(next)
-    setUsername(savedUsername(next))
+  const open = (pgn, color) => {
+    try {
+      onPick(pgn, color)
+    } catch {
+      setError("That game couldn't be opened.")
+    }
   }
 
-  const find = async (event) => {
+  const submit = async (event) => {
     event.preventDefault()
-    const name = username.trim()
-    if (!name) return
+    const typed = text.trim()
+    const link = links && readLichessLink(typed)
     request.current?.abort()
     const { signal } = (request.current = new AbortController())
     setBusy(true)
     setError(null)
     try {
-      const found = await SITES[site].find(name, signal)
-      if (signal.aborted) return
-      saveChoice(site, name)
-      lastSearch = { site, username: name, ...found }
-      setSearch(lastSearch)
+      if (link) {
+        const pgn = await fetchLichessGame(link.id, signal)
+        if (!signal.aborted) open(pgn, link.color)
+      } else {
+        const found = await find(typed, signal)
+        if (signal.aborted) return
+        saveUsername(site, typed)
+        lastSearches[site] = { username: typed, ...found }
+        setSearch(lastSearches[site])
+      }
     } catch (problem) {
       if (signal.aborted) return
-      setSearch(null)
+      if (!link) setSearch(null)
       setError(problem.message)
     }
     setBusy(false)
   }
 
-  const shown = !busy && search?.site === site ? search : null
-
+  const what = links ? 'Username or game link' : 'Username'
   return (
     <div className="online">
-      <form onSubmit={find}>
-        <div className="sites" role="group" aria-label="Where to look">
-          {Object.entries(SITES).map(([key, { label }]) => (
-            <button key={key} type="button" aria-pressed={site === key} onClick={() => chooseSite(key)}>{label}</button>
-          ))}
-        </div>
+      <form onSubmit={submit}>
         <input
           type="text"
-          aria-label={`${SITES[site].label} username`}
-          placeholder={`${SITES[site].label} username`}
+          aria-label={`${label}: ${what.toLowerCase()}`}
+          placeholder={links ? 'Name or link' : what}
           autoCapitalize="none"
           autoComplete="off"
           spellCheck={false}
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
         />
-        <button className="primary" disabled={busy || !username.trim()}>{busy ? 'Looking…' : 'Find my games'}</button>
+        <button className="primary" disabled={busy || !text.trim()}>{busy ? 'Looking…' : 'Find'}</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
-      {shown?.note && <p className="line">{shown.note}</p>}
-      {shown && !shown.games.length && <p className="line">No recent games found for {shown.username}.</p>}
-      {shown?.games.length > 0 && (
-        <ul aria-label={`Recent games of ${shown.username}`}>
-          {shown.games.map((game) => (
+      {!search && !error && <p className="line">Type your {label} username to see your latest games{links && ', or paste a link to one game'}.</p>}
+      {search?.note && <p className="line">{search.note}</p>}
+      {search && !search.games.length && <p className="line">No recent games found for {search.username}.</p>}
+      {search?.games.length > 0 && (
+        <ul aria-label={`Recent games of ${search.username}`}>
+          {search.games.map((game) => (
             <li key={game.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  try {
-                    onPick(game.pgn, game.color)
-                  } catch {
-                    setError("That game couldn't be opened.")
-                  }
-                }}
-              >
+              <button type="button" onClick={() => open(game.pgn, game.color)}>
                 <span>
                   <strong className={game.result.toLowerCase()}>{game.result}</strong> vs {game.opponent.name}
                   {game.opponent.rating && <span className="muted"> {game.opponent.rating}</span>}

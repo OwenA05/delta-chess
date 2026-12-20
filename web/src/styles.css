@@ -14,10 +14,9 @@ button:hover:not(:disabled) { filter: brightness(1.12); }
 button:disabled { opacity: 0.45; cursor: default; }
 .primary { color: var(--on-accent); background: var(--accent); border-color: transparent; }
 :focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
-input[type='number'], input[type='text'], select, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent); border-radius: min(var(--radius), 10px); padding: 8px 10px; min-height: 42px; }
+input[type='number'], input[type='text'], select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent); border-radius: min(var(--radius), 10px); padding: 8px 10px; min-height: 42px; }
 select { max-width: 100%; }
 input[type='number'] { width: 100px; }
-textarea { width: 100%; margin-top: 10px; font: 13px ui-monospace, monospace; }
 input[type='range'] { width: 100%; min-height: 28px; accent-color: var(--accent); cursor: pointer; }
 input[type='range']:disabled { opacity: 0.5; cursor: default; }
 progress { width: 100%; accent-color: var(--accent); }
@@ -41,12 +40,12 @@ nav { display: flex; flex-wrap: wrap; gap: 2px; }
 .banner { margin: 8px 24px; }
 
 /* Boxes */
-.verdict, .archive, .load-game, .move-list, .player { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.verdict, .archive, .game-picker, .move-list, .player { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .verdict, .archive { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; padding: 16px; min-width: 0; }
 .archive ul { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; }
 .archive li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--raised); }
 .choices { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
-.verdict label, .file { display: grid; gap: 4px; min-width: 0; font-size: 14px; color: var(--muted); }
+.verdict label { display: grid; gap: 4px; min-width: 0; font-size: 14px; color: var(--muted); }
 .progress { display: grid; gap: 6px; color: var(--muted); font-size: 15px; }
 .review-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
@@ -79,10 +78,9 @@ main.empty { display: grid; gap: 16px; justify-content: center; grid-template-co
 section > .summary:not(.archive .summary) { border: 1px solid var(--line); }
 
 /* Pages with a board: you and Delta on the left, the board in the middle */
-main.game { display: grid; grid-template: 'them board side' auto 'controls board side' auto 'you board side' auto 'past past side' 1fr / minmax(230px, 280px) min(100vh - 106px, 100vw - 660px) minmax(260px, 320px); justify-content: center; gap: 18px 20px; }
+main.game { display: grid; grid-template: 'them board side' auto 'controls board side' auto 'you board side' auto / minmax(230px, 280px) min(100vh - 106px, 100vw - 660px) minmax(260px, 320px); justify-content: center; gap: 18px 20px; }
 main.play { grid-template-areas: 'them board side' 'controls board side' 'you board side'; grid-template-rows: auto 1fr auto; }
 .play .review-side > .move-list { flex: 1 1 160px; height: 0; min-height: 160px; max-height: none; }
-.past { grid-area: past; min-width: 0; }
 .new-game { display: flex; flex-wrap: wrap; gap: 8px; }
 .new-game button { flex: 1 1 auto; }
 .them { grid-area: them; align-self: start; }
@@ -165,22 +163,32 @@ h3 { margin: 0 0 4px; font-size: 16px; }
 .badge.waiting { background: var(--raised); }
 .badge.on-board { position: absolute; top: 2%; right: 2%; width: 38%; height: 38%; z-index: 30; box-shadow: 0 1px 3px #0008; }
 
-.load-game { padding: 14px 16px; }
-.load-game > summary { cursor: pointer; font-weight: 600; }
-.load-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
-.online, .online form { display: grid; gap: 8px; min-width: 0; }
-.online { margin-top: 12px; }
-.online input { width: 100%; }
-.sites { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* Fills the space between the two players, and its lists scroll. */
+main.review { grid-template-rows: auto minmax(330px, 1fr) auto; }
+.review .controls { align-self: stretch; grid-template-rows: auto minmax(0, 1fr); gap: 14px; }
+.review .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.review .steps button { padding-inline: 4px; }
+.game-picker { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; padding: 12px; }
+.sites { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; }
+.sites button { min-height: 36px; padding: 4px 6px; font-size: 14px; }
 :is(.sites, .reviewer) button[aria-pressed='true'] { color: var(--on-mark); background: var(--mark); }
-.online ul { list-style: none; margin: 0; padding: 0; max-height: 280px; overflow-y: auto; border-block: 1px solid var(--line); }
-.online li button { display: grid; justify-content: start; justify-items: start; gap: 2px; width: 100%; padding: 8px 6px; text-align: left; font-weight: 500; background: none; border: 0; border-radius: 0; overflow-wrap: anywhere; }
+.online, .game-picker .archive { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; padding: 0; background: none; border: 0; border-radius: 0; }
+.online form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.online input { width: 100%; }
+.online ul, .game-picker .archive ul { flex: 1 1 0; min-height: 90px; max-height: none; list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+.empty .game-picker ul { min-height: 320px; }
+.online li button { display: grid; justify-content: start; justify-items: start; gap: 2px; width: 100%; padding: 8px 4px; text-align: left; font-weight: 500; background: none; border: 0; border-radius: 0; overflow-wrap: anywhere; }
 .online li button:hover { background: var(--raised); }
 .online li button:focus-visible { outline-offset: -2px; }
 .online li + li { border-top: 1px solid var(--raised); }
 .online .won { color: var(--good); }
 .online .lost { color: var(--error); }
-.file input { display: block; max-width: 210px; }
+.game-picker .archive h2 { display: none; } /* the tab says it already */
+.game-picker .archive li { gap: 8px; }
+.game-picker .archive li .muted { display: block; }
+.game-picker .archive li:first-child { padding-top: 0; border-top: 0; }
+.game-picker .archive li button { padding: 6px 10px; min-height: 36px; font-size: 14px; }
+.game-picker .archive li .line { font-size: 14px; }
 
 /* Settings */
 dialog { width: min(560px, calc(100vw - 32px)); padding: 0; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -200,7 +208,7 @@ legend { padding: 0 0 10px; font-weight: 600; }
 .theme-preview .dark { background: var(--board-dark); }
 
 @media (max-width: 1080px) {
-  main.game { grid-template: 'them controls' auto 'board controls' auto 'you side' auto 'past side' 1fr / minmax(0, 620px) minmax(260px, 320px); }
+  main.game { grid-template: 'them controls' auto 'board controls' auto 'you side' auto '. side' 1fr / minmax(0, 620px) minmax(260px, 320px); }
   main.play { grid-template: 'them side' auto 'board side' auto 'you controls' auto / minmax(0, 620px) minmax(260px, 320px); }
   .play .controls { grid-row: auto; }
   .fitted { height: auto; min-height: 0; }
@@ -215,9 +223,10 @@ legend { padding: 0 0 10px; font-weight: 600; }
 @media (max-width: 760px) {
   header, main { padding-inline: 12px; }
   main.train { grid-template-columns: minmax(0, 1fr); }
-  main.game { grid-template: 'them' 'board' 'you' 'controls' 'side' 'past' / minmax(0, 1fr); gap: 12px; }
+  main.game { grid-template: 'them' 'board' 'you' 'controls' 'side' / minmax(0, 1fr); gap: 12px; }
   main.play { grid-template: 'them' 'board' 'you' 'side' 'controls' / minmax(0, 1fr); }
   .play .review-side > .move-list { flex: none; height: 200px; }
   .controls { grid-row: auto; }
+  .review .game-picker ul { min-height: 260px; }
 }
 @media (hover: none) { .mouse-only { display: none; } }

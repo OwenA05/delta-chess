@@ -10,8 +10,8 @@ import { REVIEWERS, savedReviewer, saveReviewer } from '../lib/reviewers.js'
 import { useMoveSound } from '../lib/sound.js'
 import Badge from './Badge.jsx'
 import EvalBar from './EvalBar.jsx'
+import GamePicker from './GamePicker.jsx'
 import Icon from './Icon.jsx'
-import LoadGame from './LoadGame.jsx'
 import MoveList from './MoveList.jsx'
 import Player from './Player.jsx'
 import Steps from './Steps.jsx'
@@ -108,13 +108,14 @@ export default function Review({ game, startFlipped = false, active, champion, o
   }
 
   return (
-    <main className="game" hidden={!active}>
+    <main className="game review" hidden={!active}>
       {player(flipped ? 'w' : 'b', 'them')}
 
       <div className="controls">
-        <Steps ply={ply} last={last} active={active} onGo={goTo} />
-        <button onClick={() => setFlipped(!flipped)}><Icon name="flip" /> Flip board</button>
-        <LoadGame onLoad={onLoad} />
+        <Steps ply={ply} last={last} active={active} onGo={goTo}>
+          <button onClick={() => setFlipped(!flipped)} aria-label="Flip board" title="Flip board"><Icon name="flip" /></button>
+        </Steps>
+        <GamePicker onLoad={onLoad} pastGames={pastGames} />
       </div>
 
       <div className="board-row">
@@ -180,8 +181,6 @@ export default function Review({ game, startFlipped = false, active, champion, o
           )}
         </div>
       </section>
-
-      <div className="past">{pastGames}</div>
     </main>
   )
 }
