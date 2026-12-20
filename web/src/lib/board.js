@@ -24,6 +24,13 @@ export const ARROWS = {
   arrowStartOffset: 0.3,
 }
 
+export const BEST_ARROW = '#6f9f3c' // the best move
+
+// Draws one move like "e2e4", or nothing. Keep the answer between renders, otherwise the
+// board redraws itself endlessly.
+export const moveArrow = (move, color) =>
+  move ? [{ startSquare: move.slice(0, 2), endSquare: move.slice(2, 4), color }] : []
+
 export const PROMOTIONS = { q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' }
 
 // Marks the piece you picked up and the squares it can go to, as { square: style }.

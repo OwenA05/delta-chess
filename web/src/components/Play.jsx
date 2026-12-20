@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import { CURRENT_NAME, OPPONENTS } from '../../scripts/opponents/index.js'
-import { ARROWS, BOARD_LOOK, pickedStyles, PROMOTIONS } from '../lib/board.js'
+import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles, PROMOTIONS } from '../lib/board.js'
 import { THINK_MS } from '../lib/delta.js'
+import { readableLine } from '../lib/game.js'
 import { material } from '../lib/material.js'
 import { recall } from '../lib/notebook.js'
-import { winChance } from '../lib/rating.js'
+import { formatScore, winChance } from '../lib/rating.js'
 import { buildRecord, findEnding } from '../lib/record.js'
+import { useLiveReviews } from '../lib/reviewers.js'
 import { playSound, useMoveSound } from '../lib/sound.js'
 import { createThinker } from '../lib/thinker.js'
 import { FULL_LEVEL, ratingOf } from '../lib/strength.js'
@@ -44,6 +46,8 @@ export default function Play({ active, archive, champion, onReview }) {
   const [level, setLevel] = useState(savedLevel) // the same
   const [thinkMs, setThinkMs] = useState(THINK_MS)
   const [showThoughts, setShowThoughts] = useState(() => localStorage.getItem('thoughts') !== 'off')
+  const [showHint, setShowHint] = useState(() => localStorage.getItem('hint') === 'on')
+  const [hintError, setHintError] = useState(false)
   const [brainError, setBrainError] = useState(false)
 
   // Replaying the moves keeps the history that the repetition rule needs.
@@ -174,6 +178,14 @@ export default function Play({ active, archive, champion, onReview }) {
   }
   const sides = useMemo(() => material(shown), [shown])
 
+  // Stockfish's best move for you, worked out only while you want to see it.
+  const asking = showHint && active && yourTurn && latest
+  const fen = chess.fen()
+  const reviewed = useLiveReviews({ stockfish: asking ? [fen] : [] }, null, () => setHintError(true))
+  const hint = asking ? reviewed.stockfish?.[fen]?.[0] : undefined
+  const hintMove = hint?.pv[0] ?? ''
+  const arrows = useMemo(() => moveArrow(hintMove, BEST_ARROW), [hintMove])
+
   const moves = chess.history({ verbose: true })
   useMoveSound({ game: game.started, ply, moves, active, you: game.playerColor })
   const last = moves[ply - 1]
@@ -289,6 +301,7 @@ export default function Play({ active, archive, champion, onReview }) {
               id: 'play',
               position: shown.fen(),
               boardOrientation: game.playerColor === 'w' ? 'white' : 'black',
+              arrows,
               arrowOptions: ARROWS,
               canDragPiece: ({ square }) => yourTurn && latest && isYours(square),
               onPieceDrop: ({ sourceSquare, targetSquare }) =>
@@ -342,6 +355,31 @@ export default function Play({ active, archive, champion, onReview }) {
                 {thought ? describeThought(thought, deltaColor) : "It knew this one from a past game, so it didn't need to think."}
               </p>
             </>
+          )}
+        </section>
+
+        <section className="verdict">
+          <label className="check">
+            <Icon name="hint" />
+            Show the best move
+            <input
+              type="checkbox"
+              checked={showHint}
+              onChange={(event) => {
+                setShowHint(event.target.checked)
+                localStorage.setItem('hint', event.target.checked ? 'on' : 'off')
+              }}
+            />
+          </label>
+          {showHint && hintError && <p className="error" role="alert">Stockfish couldn't start. Reload the page to try again.</p>}
+          {showHint && !hintError && (
+            <p className="best" aria-live="polite">
+              {hint ? (
+                <>Stockfish would play <strong>{readableLine(fen, hint.pv, 1)[0].san}</strong> <span className="score">{formatScore(hint)}</span></>
+              ) : (
+                <span className="line">{asking ? 'Stockfish is looking…' : over ? 'The game is over.' : latest ? 'It shows up on your turn.' : 'Go back to the game to see it.'}</span>
+              )}
+            </p>
           )}
         </section>
 

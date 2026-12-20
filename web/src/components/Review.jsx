@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import { analyseGame, reviewMoves } from '../lib/analysis.js'
-import { ARROWS, BOARD_LOOK, pickedStyles, PROMOTIONS } from '../lib/board.js'
+import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles, PROMOTIONS } from '../lib/board.js'
 import { readableLine } from '../lib/game.js'
 import { material } from '../lib/material.js'
 import { formatScore, RATINGS } from '../lib/rating.js'
@@ -17,7 +17,6 @@ import Player from './Player.jsx'
 import Steps from './Steps.jsx'
 import Summary from './Summary.jsx'
 
-const BEST_ARROW = '#6f9f3c' // what should have been played
 const REPLY_ARROW = '#e07b34' // what the other side can answer
 
 const NOTHING_YET = []
@@ -161,16 +160,9 @@ export default function Review({ game, startFlipped = false, active, champion, o
   const nextLine = now && !now.over ? readableLine(shown.fens[ply], now.pv) : []
   const reply = nextLine[0]
 
-  // Kept stable between renders, otherwise the board redraws itself endlessly.
   const arrow = onPath ? reply : !playedBest && best
   const arrowKey = arrow ? arrow.lan : ''
-  const arrows = useMemo(
-    () =>
-      arrowKey
-        ? [{ startSquare: arrowKey.slice(0, 2), endSquare: arrowKey.slice(2, 4), color: onPath ? REPLY_ARROW : BEST_ARROW }]
-        : [],
-    [arrowKey, onPath],
-  )
+  const arrows = useMemo(() => moveArrow(arrowKey, onPath ? REPLY_ARROW : BEST_ARROW), [arrowKey, onPath])
 
   const tint = review ? `${RATINGS[review.rating].color}99` : 'var(--last)'
   const picked = pickedStyles(chess, selected)
