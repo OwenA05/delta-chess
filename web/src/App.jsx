@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Archive from './components/Archive.jsx'
 import Evolve from './components/Evolve.jsx'
 import GamePicker from './components/GamePicker.jsx'
+import Home from './components/Home.jsx'
 import Icon from './components/Icon.jsx'
 import Lessons from './components/Lessons.jsx'
 import Logo from './components/Logo.jsx'
@@ -30,7 +31,7 @@ function openDefaultGame() {
 
 export default function App() {
   // Remembered, because the page reloads when Delta gets new eyes.
-  const [tab, setTab] = useState(() => sessionStorage.getItem('tab') ?? 'play')
+  const [tab, setTab] = useState(() => sessionStorage.getItem('tab') ?? 'home')
   useEffect(() => sessionStorage.setItem('tab', tab), [tab])
   const [review, setReview] = useState(() => ({ key: 0, game: openDefaultGame() }))
   const archive = useArchive()
@@ -43,10 +44,13 @@ export default function App() {
     setReview(({ key }) => ({ key: key + 1, game, flipped }))
   }
 
+  const go = (name) => {
+    setTab(name)
+    window.scrollTo(0, 0)
+  }
   const openReview = (pgn) => {
     load(pgn)
-    setTab('review')
-    window.scrollTo(0, 0)
+    go('review')
   }
 
   const pastGames = (
@@ -69,7 +73,11 @@ export default function App() {
   return (
     <>
       <header>
-        <div className="brand"><Logo /><h1>Delta Chess</h1></div>
+        <h1>
+          <button className="brand" aria-current={tab === 'home' ? 'page' : undefined} title="Home" onClick={() => go('home')}>
+            <Logo /> Delta Chess
+          </button>
+        </h1>
         <nav>
           {tabButton('play', 'Play')}
           {tabButton('train', 'Train')}
@@ -80,6 +88,8 @@ export default function App() {
           <Settings />
         </nav>
       </header>
+
+      <Home active={tab === 'home'} games={archive.games} onGo={go} onReview={openReview} />
 
       {championship.loadError && (
         <p className="error banner" role="alert">
