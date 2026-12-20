@@ -41,7 +41,6 @@ export default function MoveList({ moves, reviews, ply, onSelect, own = Infinity
 
   return (
     <div className="move-list" ref={box}>
-      {!moves.length && <p className="line">Moves show up here.</p>}
       {rows.map(({ number, cells }) => (
         <div className="move-row" key={number}>
           <span className="move-number">{number}.</span>
