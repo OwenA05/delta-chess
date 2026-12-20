@@ -13,6 +13,7 @@ import Train from './components/Train.jsx'
 import { useArchive } from './lib/archive.js'
 import { useChampion } from './lib/champion.js'
 import { readGame } from './lib/game.js'
+import { isYou } from './lib/online.js'
 
 // The game.pgn in the main project folder, if there is one.
 const [defaultPgn] = Object.values(
@@ -35,9 +36,11 @@ export default function App() {
   const archive = useArchive()
   const { champion, ...championship } = useChampion()
 
-  const load = (pgn) => {
+  // `color` is the side to show at the bottom. Without it, look for your name.
+  const load = (pgn, color) => {
     const game = readGame(pgn)
-    setReview(({ key }) => ({ key: key + 1, game }))
+    const flipped = color ? color === 'b' : isYou(game.black.name)
+    setReview(({ key }) => ({ key: key + 1, game, flipped }))
   }
 
   const openReview = (pgn) => {
@@ -95,7 +98,7 @@ export default function App() {
       <Lessons active={tab === 'lessons'} />
 
       {review.game ? (
-        <Review key={review.key} game={review.game} active={tab === 'review'} champion={champion} onLoad={load} pastGames={pastGames} />
+        <Review key={review.key} game={review.game} startFlipped={review.flipped} active={tab === 'review'} champion={champion} onLoad={load} pastGames={pastGames} />
       ) : (
         <main className="empty" hidden={tab !== 'review'}>
           <p>There's no readable game.pgn in the project folder. Load a game to start.</p>

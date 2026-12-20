@@ -1,0 +1,159 @@
+// Finds games on Lichess and Chess.com. Both share public games without a login, so the
+// only thing sent to them is a username or a game's id, and only when you ask.
+
+const MOST_GAMES = 20
+const MOST_MONTHS = 12 // how far back to look on Chess.com
+
+export const SITES = {
+  lichess: { label: 'Lichess', find: findOnLichess },
+  chesscom: { label: 'Chess.com', find: findOnChessCom },
+}
+
+// The last site and the usernames, remembered by the browser.
+export const savedSite = () => (localStorage.getItem('games-site') === 'chesscom' ? 'chesscom' : 'lichess')
+export const savedUsername = (site) => localStorage.getItem(`username-${site}`) ?? ''
+export function saveChoice(site, username) {
+  localStorage.setItem('games-site', site)
+  localStorage.setItem(`username-${site}`, username)
+}
+const same = (a, b) => Boolean(a && b) && a.toLowerCase() === b.toLowerCase()
+export const isYou = (name) => Object.keys(SITES).some((site) => same(name, savedUsername(site)))
+
+async function ask(site, url, { missing, ...options }) {
+  let response
+  try {
+    response = await fetch(url, options)
+  } catch (error) {
+    if (error.name === 'AbortError') throw error
+    throw new Error(`Couldn't reach ${site}. Check your internet connection and try again.`)
+  }
+  if (response.status === 404) throw Object.assign(new Error(missing), { missing: true })
+  if (response.status === 429) throw new Error(`${site} is busy. Wait a minute and try again.`)
+  if (!response.ok) throw new Error(`${site} answered with error ${response.status}. Try again later.`)
+  return response
+}
+
+// "5+3" for five minutes and three extra seconds a move.
+function clockText(seconds, extra) {
+  if (seconds < 60) return `${seconds}s+${extra}`
+  return `${Number((seconds / 60).toFixed(1))}+${extra}`
+}
+const daysText = (days) => `${days} ${days === 1 ? 'day' : 'days'} a move`
+
+// Every game found looks like this, whichever site it's from. `color` is your side.
+const entry = ({ username, white, black, winner, ...rest }) => {
+  const color = same(black.name, username) ? 'b' : 'w'
+  return {
+    ...rest,
+    color,
+    opponent: color === 'w' ? black : white,
+    result: !winner ? 'Draw' : winner === color ? 'Won' : 'Lost',
+  }
+}
+
+// Returns { games, note }, where `note` says if something is missing from the list.
+async function findOnLichess(username, signal) {
+  try {
+    return { games: await lichessList(username, signal) }
+  } catch (error) {
+    if (!error.missing) throw error
+  }
+  // Sometimes Lichess answers "not found" here even for real players. Their newest game
+  // has its own address, which also tells us if the player is real.
+  const response = await ask('Lichess', `https://lichess.org/api/user/${encodeURIComponent(username)}/current-game?pgnInJson=true`, {
+    signal,
+    headers: { Accept: 'application/json' },
+    missing: `Lichess has no games for a player called "${username}".`,
+  })
+  const game = await response.json()
+  return {
+    games: ['created', 'started'].includes(game.status) ? [] : lichessEntries([game], username),
+    note: "Lichess isn't sharing its full game list right now, only the newest game. For older games, paste the game's link below.",
+  }
+}
+
+async function lichessList(username, signal) {
+  const options = new URLSearchParams({
+    max: MOST_GAMES,
+    pgnInJson: true,
+    perfType: 'ultraBullet,bullet,blitz,rapid,classical,correspondence', // no variants
+  })
+  const response = await ask('Lichess', `https://lichess.org/api/games/user/${encodeURIComponent(username)}?${options}`, {
+    signal,
+    headers: { Accept: 'application/x-ndjson' }, // one game on each line
+    missing: `Lichess has no player called "${username}".`,
+  })
+  const lines = (await response.text()).split('\n').filter(Boolean)
+  return lichessEntries(lines.map((line) => JSON.parse(line)), username)
+}
+
+function lichessEntries(games, username) {
+  const player = ({ user, rating, aiLevel }) => ({
+    name: user?.name ?? (aiLevel ? `Stockfish level ${aiLevel}` : 'Anonymous'),
+    rating,
+  })
+  return games
+    .filter((game) => game.variant === 'standard' && game.moves)
+    .map((game) =>
+      entry({
+        username,
+        id: game.id,
+        pgn: game.pgn,
+        playedAt: game.createdAt,
+        time: game.clock ? clockText(game.clock.initial, game.clock.increment) : game.daysPerTurn ? daysText(game.daysPerTurn) : 'No clock',
+        white: player(game.players.white),
+        black: player(game.players.black),
+        winner: game.winner?.[0],
+      }),
+    )
+}
+
+// Chess.com hands out games a month at a time, so start from the newest month.
+async function findOnChessCom(username, signal) {
+  const missing = `Chess.com has no player called "${username}".`
+  const get = async (url) => (await ask('Chess.com', url, { signal, missing })).json()
+  const { archives } = await get(
+    `https://api.chess.com/pub/player/${encodeURIComponent(username.toLowerCase())}/games/archives`,
+  )
+  const found = []
+  for (const month of archives.slice(-MOST_MONTHS).reverse()) {
+    const { games } = await get(month)
+    found.push(...games.filter((game) => game.rules === 'chess' && game.pgn).sort((a, b) => b.end_time - a.end_time))
+    if (found.length >= MOST_GAMES) break
+  }
+  const time = (control) => {
+    const [, days] = control.split('/') // "1/86400" is one move a day
+    if (days) return daysText(Number(days) / 86400)
+    const [seconds, extra = 0] = control.split('+').map(Number)
+    return clockText(seconds, extra)
+  }
+  const player = ({ username: name, rating }) => ({ name, rating })
+  const games = found.slice(0, MOST_GAMES).map((game) =>
+    entry({
+      username,
+      id: game.url,
+      pgn: game.pgn,
+      playedAt: game.end_time * 1000,
+      time: time(game.time_control),
+      white: player(game.white),
+      black: player(game.black),
+      winner: game.white.result === 'win' ? 'w' : game.black.result === 'win' ? 'b' : undefined,
+    }),
+  )
+  return { games }
+}
+
+// Reads links like lichess.org/q7ZvsdUF/black. Links copied while playing have four more
+// letters. Returns null for anything else.
+export function readLichessLink(text) {
+  const link = text.trim().match(/^(?:https?:\/\/)?(?:www\.)?lichess\.org\/(?:game\/export\/)?(\w{8})(?:\w{4})?(?:\/(white|black))?\/?(?:[?#]\S*)?$/)
+  return link && { id: link[1], color: link[2]?.[0] }
+}
+
+export async function fetchLichessGame(id) {
+  const response = await ask('Lichess', `https://lichess.org/game/export/${id}`, {
+    headers: { Accept: 'application/x-chess-pgn' },
+    missing: "Lichess can't find that game. Check the link and try again.",
+  })
+  return response.text()
+}

@@ -14,7 +14,7 @@ button:hover:not(:disabled) { filter: brightness(1.12); }
 button:disabled { opacity: 0.45; cursor: default; }
 .primary { color: var(--on-accent); background: var(--accent); border-color: transparent; }
 :focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
-input[type='number'], select, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent); border-radius: min(var(--radius), 10px); padding: 8px 10px; min-height: 42px; }
+input[type='number'], input[type='text'], select, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent); border-radius: min(var(--radius), 10px); padding: 8px 10px; min-height: 42px; }
 select { max-width: 100%; }
 input[type='number'] { width: 100px; }
 textarea { width: 100%; margin-top: 10px; font: 13px ui-monospace, monospace; }
@@ -60,8 +60,21 @@ main.empty { display: grid; gap: 16px; justify-content: center; grid-template-co
 .summary td { white-space: nowrap; }
 .summary tbody th { text-align: left; font-weight: 500; white-space: nowrap; }
 .summary td { font-variant-numeric: tabular-nums; }
-.summary .accuracy td { font-size: 19px; font-weight: 700; }
 .summary .changed td:nth-child(3) { color: var(--good); font-weight: 700; }
+.summary caption { padding: 10px 10px 8px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; }
+.summary:has(caption) { border-top-left-radius: 0; border-top-right-radius: 0; }
+.summary:has(caption) :is(th, td) { padding-block: 3px; }
+.summary:has(caption) :is(th, td):not(:first-child) { width: 64px; }
+.summary:has(caption) thead th { padding-top: 8px; border-top: 1px solid var(--raised); }
+.summary thead th:first-child:not(:empty) { text-align: left; }
+.side-name { display: flex; align-items: center; gap: 8px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.side-name + .side-name { margin-top: 6px; }
+.side-name .long { font-size: 13px; }
+.summary:has(caption) tr:last-child > * { padding-bottom: 10px; }
+.side-name .percent { margin-left: auto; padding-right: 8px; font-size: 17px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.percent small { margin-left: 1px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.summary .side-name .piece, .summary thead .piece { flex: none; width: 24px; height: 24px; padding: 1px; background: var(--tray); border-radius: 6px; }
+.summary thead .piece { margin: 0 auto; }
 section > .summary:not(.archive .summary) { border: 1px solid var(--line); }
 
 /* Pages with a board: you and Delta on the left, the board in the middle */
@@ -148,6 +161,18 @@ h3 { margin: 0 0 4px; font-size: 16px; }
 .load-game { padding: 14px 16px; }
 .load-game > summary { cursor: pointer; font-weight: 600; }
 .load-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+.online, .online form { display: grid; gap: 8px; min-width: 0; }
+.online { margin-top: 12px; }
+.online input { width: 100%; }
+.sites { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sites button[aria-pressed='true'] { color: var(--on-mark); background: var(--mark); }
+.online ul { list-style: none; margin: 0; padding: 0; max-height: 280px; overflow-y: auto; border-block: 1px solid var(--line); }
+.online li button { display: grid; justify-content: start; justify-items: start; gap: 2px; width: 100%; padding: 8px 6px; text-align: left; font-weight: 500; background: none; border: 0; border-radius: 0; overflow-wrap: anywhere; }
+.online li button:hover { background: var(--raised); }
+.online li button:focus-visible { outline-offset: -2px; }
+.online li + li { border-top: 1px solid var(--raised); }
+.online .won { color: var(--good); }
+.online .lost { color: var(--error); }
 .file input { display: block; max-width: 210px; }
 
 /* Settings */

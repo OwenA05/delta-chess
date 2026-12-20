@@ -19,11 +19,11 @@ import Summary from './Summary.jsx'
 
 const BEST_ARROW = '#6f9f3c'
 
-export default function Review({ game, active, champion, onLoad, pastGames }) {
+export default function Review({ game, startFlipped = false, active, champion, onLoad, pastGames }) {
   const [analysis, setAnalysis] = useState([]) // engine lines for each position
   const [engineError, setEngineError] = useState(null)
   const [ply, setPly] = useState(0) // how many moves have been played on the board
-  const [flipped, setFlipped] = useState(false)
+  const [flipped, setFlipped] = useState(startFlipped)
   const [showBest, setShowBest] = useState(false)
 
   useMoveSound({ game, ply, moves: game.moves, active })
