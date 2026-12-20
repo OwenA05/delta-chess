@@ -70,10 +70,10 @@ export class Engine {
 }
 
 // Analyses every position, several at once. Calls onResult(index, lines) as each
-// one finishes. Returns a function that cancels the work.
-export function analyseAll(fens, onResult, onError) {
+// one finishes. Returns a function that cancels the work. `create` makes each engine.
+export function analyseAll(fens, onResult, onError, create = () => new Engine()) {
   const size = Math.max(1, Math.min(6, Math.floor((navigator.hardwareConcurrency || 2) / 2)))
-  const engines = Array.from({ length: size }, () => new Engine())
+  const engines = Array.from({ length: Math.min(size, fens.length) }, create)
   let next = 0
   let cancelled = false
 

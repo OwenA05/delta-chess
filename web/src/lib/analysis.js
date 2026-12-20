@@ -2,9 +2,9 @@ import { analyseAll } from './engine.js'
 import { finishedLines } from './game.js'
 import { rateMove } from './rating.js'
 
-// Runs Stockfish on every position in a game. Calls onUpdate with the results so
+// Runs Stockfish, or another engine from reviewers.js, on every position in a game. Calls onUpdate with the results so
 // far, one entry per position. Returns a function that cancels the work.
-export function analyseGame(game, onUpdate, onError) {
+export function analyseGame(game, onUpdate, onError, create) {
   const results = game.fens.map(finishedLines)
   if (game.drawn) results[results.length - 1] = [{ cp: 0, over: '½-½', pv: [] }]
   const todo = game.fens.map((_, index) => index).filter((index) => !results[index])
@@ -16,6 +16,7 @@ export function analyseGame(game, onUpdate, onError) {
       onUpdate([...results])
     },
     onError,
+    create,
   )
 }
 

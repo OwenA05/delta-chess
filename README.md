@@ -52,7 +52,7 @@ A chess engine built from scratch, and a website to play it, train it and watch 
 | Play | Review |
 | --- | --- |
 | ![Playing against Falcon](docs/images/play.png) | ![Reviewing the win over Stockfish, with a brilliant move by Delta](docs/images/review.png) |
-| Play any version, with a strength slider. You can see what Delta thinks and how far ahead it looked. | Stockfish rates every move, shows the best one and gives both players an accuracy score. |
+| Play any version, with a strength slider. You can see what Delta thinks and how far ahead it looked. | Stockfish or Delta rates every move, shows the best one and gives both players an accuracy score. |
 
 | Train | Evolve |
 | --- | --- |

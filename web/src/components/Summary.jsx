@@ -13,7 +13,7 @@ export default function Summary({ game, reviews }) {
 
   return (
     <table className="summary">
-      {/* Names can be long, so each gets a full line here and only a king above its column. */}
+      {/* Names can be long, so each gets a full line here and only a king beside its counts. */}
       <caption>
         <span className="side-name">Accuracy</span>
         {sides.map(({ color, name, list }) => (
@@ -26,17 +26,15 @@ export default function Summary({ game, reviews }) {
       </caption>
       <thead>
         <tr>
-          <th scope="col">Moves</th>
-          {sides.map(({ color, name }) => (
-            <th scope="col" key={color}><Piece type="k" color={color} role="img" aria-label={name} /></th>
-          ))}
+          <td />
+          {Object.keys(RATINGS).map((rating) => <th scope="col" key={rating}><Badge rating={rating} /></th>)}
         </tr>
       </thead>
       <tbody>
-        {Object.entries(RATINGS).map(([rating, { label }]) => (
-          <tr key={rating}>
-            <th><Badge rating={rating} /> {label}</th>
-            {sides.map(({ color, list }) => <td key={color}>{count(list, rating)}</td>)}
+        {sides.map(({ color, name, list }) => (
+          <tr key={color}>
+            <th scope="row"><Piece type="k" color={color} role="img" aria-label={name} /></th>
+            {Object.keys(RATINGS).map((rating) => <td key={rating}>{count(list, rating)}</td>)}
           </tr>
         ))}
       </tbody>

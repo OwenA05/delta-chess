@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import { analyseGame, reviewMoves } from '../lib/analysis.js'
@@ -6,8 +6,8 @@ import { ARROWS, BOARD_LOOK } from '../lib/board.js'
 import { readableLine } from '../lib/game.js'
 import { material } from '../lib/material.js'
 import { formatScore, RATINGS } from '../lib/rating.js'
+import { REVIEWERS, savedReviewer, saveReviewer } from '../lib/reviewers.js'
 import { useMoveSound } from '../lib/sound.js'
-import AskDelta from './AskDelta.jsx'
 import Badge from './Badge.jsx'
 import EvalBar from './EvalBar.jsx'
 import Icon from './Icon.jsx'
@@ -19,8 +19,14 @@ import Summary from './Summary.jsx'
 
 const BEST_ARROW = '#6f9f3c'
 
+const NOTHING_YET = []
+
 export default function Review({ game, startFlipped = false, active, champion, onLoad, pastGames }) {
-  const [analysis, setAnalysis] = useState([]) // engine lines for each position
+  const [reviewer, setReviewer] = useState(savedReviewer)
+  // Each reviewer's lines for each position, so switching back doesn't start again.
+  const [analyses, setAnalyses] = useState({})
+  const analysis = analyses[reviewer] ?? NOTHING_YET
+  const finished = useRef(new Set())
   const [engineError, setEngineError] = useState(null)
   const [ply, setPly] = useState(0) // how many moves have been played on the board
   const [flipped, setFlipped] = useState(startFlipped)
@@ -34,10 +40,27 @@ export default function Review({ game, startFlipped = false, active, champion, o
     setShowBest(false)
   }
 
-  useEffect(
-    () => analyseGame(game, setAnalysis, (error) => setEngineError(error.message)),
-    [game],
-  )
+  const weights = champion?.weights
+  const ready = reviewer !== 'delta' || Boolean(weights)
+  useEffect(() => {
+    if (!ready || finished.current.has(reviewer)) return
+    return analyseGame(
+      game,
+      (lines) => {
+        if (lines.every(Boolean)) finished.current.add(reviewer)
+        setAnalyses((all) => ({ ...all, [reviewer]: lines }))
+      },
+      (error) => setEngineError(error.message),
+      () => REVIEWERS[reviewer].create(weights),
+    )
+  }, [game, reviewer, ready])
+
+  const chooseReviewer = (name) => {
+    saveReviewer(name)
+    setReviewer(name)
+    setEngineError(null)
+    setShowBest(false)
+  }
 
   const reviews = useMemo(() => reviewMoves(game, analysis), [game, analysis])
 
@@ -114,18 +137,26 @@ export default function Review({ game, startFlipped = false, active, champion, o
 
       {player(flipped ? 'b' : 'w', 'you')}
 
-      <section className="review-side">
+      <section className="review-side fitted">
+        <div className="reviewer" role="group" aria-label="Who reviews the game">
+          <span>Reviewed by</span>
+          {Object.entries(REVIEWERS).map(([name, { label }]) => (
+            <button key={name} aria-pressed={reviewer === name} onClick={() => chooseReviewer(name)}>{label}</button>
+          ))}
+        </div>
         {engineError ? (
           <p className="error" role="alert">{engineError} Reload the page to try again.</p>
         ) : (
           done < game.fens.length && (
             <label className="progress">
-              Checking position {done} of {game.fens.length}
+              {REVIEWERS[reviewer].label} is checking position {done} of {game.fens.length}
               <progress value={done} max={game.fens.length} />
             </label>
           )
         )}
 
+        <Summary game={game} reviews={reviews} />
+        <MoveList moves={game.moves} reviews={reviews} ply={ply} onSelect={goTo} />
         <div className="verdict review-text" aria-live="polite">
           {!move && <p>Use the arrow buttons or your arrow keys to step through the game.</p>}
           {move && !review && <p>{move.san}: still checking this move…</p>}
@@ -147,11 +178,7 @@ export default function Review({ game, startFlipped = false, active, champion, o
               <p className="line">Best line: {bestLine.map((m) => m.san).join(' ')}</p>
             </>
           )}
-          {champion && !analysis[ply]?.[0].over && <AskDelta key={ply} game={game} ply={ply} champion={champion} />}
         </div>
-
-        <MoveList moves={game.moves} reviews={reviews} ply={ply} onSelect={goTo} />
-        <Summary game={game} reviews={reviews} />
       </section>
 
       <div className="past">{pastGames}</div>
