@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import Badge from './Badge.jsx'
 
-// `reviews` is only for graded games. `ply` is how many moves are on the board.
-export default function MoveList({ moves, reviews, ply, onSelect }) {
+// `reviews` is only for graded games. `ply` is how many moves are on the board. Moves after the
+// first `own` are ones you tried out yourself.
+export default function MoveList({ moves, reviews, ply, onSelect, own = Infinity }) {
   const box = useRef(null)
   const current = useRef(null)
   useEffect(() => {
@@ -28,7 +29,7 @@ export default function MoveList({ moves, reviews, ply, onSelect }) {
     return (
       <button
         ref={selected ? current : null}
-        className={selected ? 'move selected' : 'move'}
+        className={`move ${selected ? 'selected' : ''} ${index >= own ? 'own' : ''}`}
         aria-current={selected || undefined}
         onClick={() => onSelect(index + 1)}
       >

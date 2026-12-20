@@ -23,3 +23,17 @@ export const ARROWS = {
   activeOpacity: 0.6,
   arrowStartOffset: 0.3,
 }
+
+export const PROMOTIONS = { q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' }
+
+// Marks the piece you picked up and the squares it can go to, as { square: style }.
+export function pickedStyles(chess, picked) {
+  if (!picked) return {}
+  const styles = { [picked]: { backgroundColor: 'color-mix(in srgb, var(--picked) 60%, transparent)' } }
+  for (const { to } of chess.moves({ square: picked, verbose: true })) {
+    styles[to] = chess.get(to)
+      ? { boxShadow: 'inset 0 0 0 5px color-mix(in srgb, var(--picked) 75%, transparent)' }
+      : { backgroundImage: 'radial-gradient(color-mix(in srgb, var(--picked) 75%, transparent) 18%, transparent 20%)' }
+  }
+  return styles
+}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import { CURRENT_NAME, OPPONENTS } from '../../scripts/opponents/index.js'
-import { ARROWS, BOARD_LOOK } from '../lib/board.js'
+import { ARROWS, BOARD_LOOK, pickedStyles, PROMOTIONS } from '../lib/board.js'
 import { THINK_MS } from '../lib/delta.js'
 import { material } from '../lib/material.js'
 import { recall } from '../lib/notebook.js'
@@ -20,7 +20,6 @@ import Steps from './Steps.jsx'
 
 const REMEMBER_MS = 500 // a short pause before playing a remembered move
 const TIMES = { 100: 'Very fast (0.1 seconds)', 300: 'Fast (0.3 seconds)', [THINK_MS]: 'Normal (1 second)', 3000: 'Slow (3 seconds)', 10_000: 'Very slow (10 seconds)' }
-const PROMOTIONS = { q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' }
 
 const CHAMPION = 'champion'
 const savedLevel = () => Number(localStorage.getItem('level')) || FULL_LEVEL
@@ -178,19 +177,9 @@ export default function Play({ active, archive, champion, onReview }) {
   const moves = chess.history({ verbose: true })
   useMoveSound({ game: game.started, ply, moves, active, you: game.playerColor })
   const last = moves[ply - 1]
-  const targets = selected ? chess.moves({ square: selected, verbose: true }).map((move) => move.to) : []
   const styles = {}
   if (last) styles[last.from] = styles[last.to] = { backgroundColor: 'var(--last)' }
-  if (selected) styles[selected] = { backgroundColor: 'color-mix(in srgb, var(--picked) 60%, transparent)' }
-  for (const square of targets) {
-    styles[square] = {
-      ...styles[square],
-      boxShadow: chess.get(square) ? 'inset 0 0 0 5px color-mix(in srgb, var(--picked) 75%, transparent)' : undefined,
-      backgroundImage: chess.get(square)
-        ? undefined
-        : 'radial-gradient(color-mix(in srgb, var(--picked) 75%, transparent) 18%, transparent 20%)',
-    }
-  }
+  for (const [square, style] of Object.entries(pickedStyles(chess, selected))) styles[square] = { ...styles[square], ...style }
 
   const status = () => {
     if (ending) {

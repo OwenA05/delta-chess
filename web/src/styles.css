@@ -134,6 +134,11 @@ h3 { margin: 0 0 4px; font-size: 16px; }
 .reviewer { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 8px; }
 .reviewer span { color: var(--muted); font-size: 15px; }
 .review-text { min-height: 172px; }
+.review-text .best button { min-height: 32px; margin-left: auto; padding: 3px 12px; font-size: 15px; }
+.grades { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 15px; }
+.grades > span { display: inline-flex; align-items: center; gap: 6px; }
+.grades .badge { width: 18px; height: 18px; }
+.move.own:not(.selected) { background: color-mix(in srgb, var(--mark) 18%, transparent); }
 /* As tall as the board, with the move list taking whatever room is left. */
 .fitted { height: calc(min(100vh - 106px, 100vw - 660px) - 38px); min-height: 600px; }
 .fitted > * { flex: none; }
