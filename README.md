@@ -116,8 +116,8 @@ Two other things teach it. Stockfish grades Delta's finished games, and the good
 
 **What helped**
 
-- **More training data, up to a point.** Going from 20 to 30, 40 and then 50 million positions made Delta clearly stronger each time.
-- **A bigger network, once there was enough data for it.** Doubling its width to 256 did nothing with 10 million positions, but the same network scored about 64% against the old one after training on 20 million.
+- **More training data, up to a point.** Going from 10 to 20 million positions scored about 64% against the old network. Going to 30 and then 40 million won clearly again, by less each time.
+- **A bigger network, once there was enough data for it.** Doubling its width to 512 made no clear difference with 30 million positions, but scored 59% with 50 million.
 - **Separate outputs for each stage of the game.** Together with a squared activation, they scored 58% against the same size of network without them.
 - **A more selective search.** It gave the latest jump in strength without any new training.
 
