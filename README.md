@@ -31,15 +31,15 @@ A chess engine built from scratch, and a website to play it, train it and watch 
 
 ![Falcon's score against each older version of Delta](docs/images/family.png)
 
-| Version | What was new |
-| --- | --- |
-| 1 Dice | Plays random moves |
-| 2 Peek | Judges the board with simple rules, but doesn't look ahead |
-| 3 Tortoise | Looks ahead, and has its first neural network. Written in JavaScript |
-| 4 Rocket | The engine rewritten in Rust, about 20 times faster |
-| 5 Hawk | A sharper search, and more training |
-| 6 Owl | A network twice as wide, trained on 2.5 times as many positions, with separate outputs for each stage of the game |
-| 7 Falcon | A search with seven new ideas and 19 tuned numbers |
+| Version | What was new | Training positions |
+| --- | --- | --- |
+| 1 Dice | Plays random moves | – |
+| 2 Peek | Judges the board with simple rules, but doesn't look ahead | – |
+| 3 Tortoise | Looks ahead, and has its first neural network. Written in JavaScript | 1.9 million |
+| 4 Rocket | The engine rewritten in Rust, about 20 times faster | 9.5 million |
+| 5 Hawk | A sharper search | 19 million |
+| 6 Owl | A network twice as wide, with separate outputs for each stage of the game | 47.5 million |
+| 7 Falcon | A search with seven new ideas and 19 tuned numbers | 47.5 million (same network as Owl) |
 
 ### The fine print
 
@@ -101,6 +101,8 @@ The Lessons tab does the middle steps for you.
 
 **Learning.** Delta plays quick, slightly clumsy games against itself, and Stockfish scores the positions. The network learns to predict those scores. On positions it has never seen, its guess of the winning chances is typically off by about 7 points out of 100 (root mean square error). The hand-written rules alone are off by about 13.5.
 
+Two other things teach it. Stockfish grades Delta's finished games, and the good moves go into a notebook that Delta checks before it starts thinking. The numbers in the hand-written rules were evolved: slightly different Deltas play a tournament, and the best one has to beat the champion to replace it.
+
 **Proving it.** Chess results are noisy, so changes are measured over hundreds or thousands of games, with each opening played from both sides. For Falcon:
 
 1. Nineteen search ideas each played up to 6,000 quick games against the old search. Seven were kept.
@@ -108,9 +110,23 @@ The Lessons tab does the middle steps for you.
 3. Tuning 19 of the search's numbers over 30,000 games added about 20 more.
 4. In the final 400-game match, at 0.3 seconds a move, Falcon beat Owl 59% to 41%.
 
-Plenty of things didn't work. Adding another 10 million training positions, for example, didn't make the network clearly better, so it wasn't used.
-
 **Openings.** Training games and exams can start from a library of 200 popular openings. They were counted in 1,048,280 [Lichess](https://database.lichess.org) games and checked by Stockfish, so that one side is always half a pawn to a pawn ahead.
+
+## What I learned
+
+**What helped**
+
+- **More training data, up to a point.** Going from 20 to 30, 40 and then 50 million positions made Delta clearly stronger each time.
+- **A bigger network, once there was enough data for it.** Doubling its width to 256 did nothing with 10 million positions, but the same network scored about 64% against the old one after training on 20 million.
+- **Separate outputs for each stage of the game.** Together with a squared activation, they scored 58% against the same size of network without them.
+- **A more selective search.** It gave the latest jump in strength without any new training.
+
+**What didn't**
+
+- **Even more data.** Going from 50 to 65 million positions scored 51.8%, which is too close to call, so that network wasn't used.
+- **More evolving.** Another 20 rounds didn't produce a new champion.
+- **Most search ideas.** Twelve of the 19 showed no clear gain, including some that are common in strong engines.
+- **Unbalanced openings.** Starting games with one side slightly ahead was meant to reduce draws. In 1,600 games against Stockfish, half of them from those openings, draws only went from 28% to 26%, which could be luck.
 
 ## What's where
 
