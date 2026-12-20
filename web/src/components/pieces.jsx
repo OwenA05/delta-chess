@@ -53,9 +53,10 @@ const SHAPES = {
 }
 
 // `type` is a letter like "q", and `color` is "w" or "b".
-export function Piece({ type, color, className = '', ...rest }) {
+export function Piece({ type, color, className = '', children, ...rest }) {
   return (
     <svg viewBox="0 0 45 45" className={`piece ${color === 'w' ? 'white' : 'black'} ${className}`} {...rest}>
+      {children}
       {SHAPES[type]}
     </svg>
   )

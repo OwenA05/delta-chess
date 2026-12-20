@@ -32,7 +32,7 @@ export default function OpeningReport({ records, mistakes, onReview }) {
             <tbody>
               {shown.map(({ key, family, color, records: games, score }) => (
                 <tr key={key}>
-                  <th scope="row"><Piece type="k" color={color} role="img" aria-label={sideName(color)} /> {family}</th>
+                  <th scope="row"><Piece type="k" color={color} role="img" aria-label={sideName(color)}><title>{sideName(color)}</title></Piece> {family}</th>
                   <td>{games.length}</td>
                   <td>{(score * 100).toFixed(0)}%</td>
                 </tr>
@@ -48,7 +48,7 @@ export default function OpeningReport({ records, mistakes, onReview }) {
         <ul className="exits">
           {exits.map((exit) => (
             <li key={exit.key}>
-              <Piece type="k" color={exit.color} role="img" aria-label={sideName(exit.color)} />
+              <Piece type="k" color={exit.color} role="img" aria-label={sideName(exit.color)}><title>{sideName(exit.color)}</title></Piece>
               <div>
                 <span className="line">{exit.name}</span>
                 <p>

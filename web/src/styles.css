@@ -258,7 +258,7 @@ main.review { grid-template-rows: auto minmax(330px, 1fr) auto; }
 .mistakes td button[aria-pressed='true'] { color: var(--on-mark); background: var(--mark); }
 .mistakes tfoot > tr > * { padding-block: 12px; font-weight: 700; border-top: 2px solid var(--raised); }
 .mistakes .worst { color: var(--error); }
-:is(.mistakes, .exits) .piece { display: inline-block; flex: none; width: 24px; height: 24px; padding: 1px; vertical-align: middle; margin-right: 6px; background: var(--tray); border-radius: 6px; }
+:is(.mistakes, .exits) .piece { display: inline-block; flex: none; width: 28px; height: 28px; vertical-align: middle; margin-right: 6px; }
 .exits { display: grid; width: 100%; margin: 0; padding: 4px 16px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .exits li { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
 .exits p { display: flex; flex-wrap: wrap; gap: 4px 18px; }
