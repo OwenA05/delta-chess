@@ -12,10 +12,10 @@ export default function Archive({ title, empty, games, archive, onReview }) {
     return { win: 'Delta won', draw: 'Draw', loss: `${opponent} won` }[deltaOutcome(record)]
   }
   const grade = (record) => {
-    if (!record.grades) return record.id === gradingId ? 'Stockfish is grading…' : 'Waiting to be graded'
+    if (!record.grades) return record.id === gradingId ? 'Grading…' : 'Not graded yet'
     const { player, delta } = record.grades.accuracy
     const show = (value) => value?.toFixed(0) ?? '–'
-    return `Accuracy: ${record.stockfishElo ? 'Stockfish' : 'you'} ${show(player)}, Delta ${show(delta)}`
+    return `${record.stockfishElo ? 'Stockfish' : 'You'} ${show(player)}% · Delta ${show(delta)}%`
   }
 
   return (
@@ -39,10 +39,10 @@ export default function Archive({ title, empty, games, archive, onReview }) {
                 {new Date(record.playedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
               </span>
               {OPPONENTS[record.deltaVersion] && !record.stockfishElo && (
-                <p className="line">You played: {OPPONENTS[record.deltaVersion].label}</p>
+                <p className="line">{OPPONENTS[record.deltaVersion].label}</p>
               )}
-              {record.level && <p className="line">You played: Delta at level {record.level}</p>}
-              {record.opening && <p className="line">Started from: {record.opening.name}</p>}
+              {record.level && <p className="line">Level {record.level}</p>}
+              {record.opening && <p className="line">{record.opening.name}</p>}
               <p className="line">{grade(record)}</p>
             </div>
             <button onClick={() => onReview(record.pgn)} aria-label={`Review game from ${record.playedAt}`}>Review</button>
@@ -50,7 +50,7 @@ export default function Archive({ title, empty, games, archive, onReview }) {
         ))}
       </ul>
       {games.length > MOST_SHOWN && (
-        <p className="line">Showing the newest {MOST_SHOWN} of {games.length}. The rest are in the games folder.</p>
+        <p className="line">{MOST_SHOWN} of {games.length}</p>
       )}
     </section>
   )

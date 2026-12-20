@@ -4,12 +4,12 @@ import { playMatch } from '../lib/match.js'
 import { emptyScore, gamesIn, percent, provenBetter } from '../lib/proof.js'
 
 const GAMES = [20, 40, 100, 200, 400]
-const TIMES = { 100: '0.1 seconds', 300: '0.3 seconds', 1000: '1 second' }
+const TIMES = { 100: '0.1 s', 300: '0.3 s', 1000: '1 s' }
 
 function verdict(score) {
-  if (provenBetter(score)) return 'The champion is clearly better.'
-  if (provenBetter({ ...score, wins: score.losses, losses: score.wins })) return 'The older Delta is clearly better!'
-  return 'Too close to call. More games would tell.'
+  if (provenBetter(score)) return 'Clearly better'
+  if (provenBetter({ ...score, wins: score.losses, losses: score.wins })) return 'Older one is better!'
+  return 'Too close to call'
 }
 
 export default function Matches({ active, champion }) {
@@ -49,9 +49,6 @@ export default function Matches({ active, champion }) {
       <section className="review-side">
         <form className="verdict" onSubmit={start}>
           <h2>Delta against older Deltas</h2>
-          <p className="line">
-            See how far Delta has come. Each opening is played twice with the colors swapped, so it's fair.
-          </p>
           <div className="choices">
             <label>
               Opponent
@@ -66,13 +63,12 @@ export default function Matches({ active, champion }) {
               </select>
             </label>
             <label>
-              Time for each move
+              Time a move
               <select value={thinkMs} disabled={playing} onChange={(event) => setThinkMs(Number(event.target.value))}>
                 {Object.entries(TIMES).map(([ms, label]) => <option key={ms} value={ms}>{label}</option>)}
               </select>
             </label>
           </div>
-          <p className="line">{OPPONENTS[opponent].about}</p>
           {/* The keys keep these as two separate buttons, so a click on Stop can't
               carry over to Start. */}
           {playing ? (
@@ -87,13 +83,12 @@ export default function Matches({ active, champion }) {
               Stop
             </button>
           ) : (
-            <button key="start" className="primary">Start match</button>
+            <button key="start" className="primary">Start</button>
           )}
           {match && (
             <div className="progress" aria-live="polite">
-              {{ playing: 'Playing', done: 'Finished', stopped: 'Stopped' }[match.status]}: {played} of {match.games} games.
-              Delta: {match.score.wins} won, {match.score.draws} drawn, {match.score.losses} lost
-              {played > 0 && ` (${percent(match.score)})`}.
+              {played}/{match.games} · Delta {match.score.wins}W {match.score.draws}D {match.score.losses}L
+              {played > 0 && ` · ${percent(match.score)}`}{match.status === 'stopped' && ' · Stopped'}
               <progress value={played} max={match.games} />
             </div>
           )}
@@ -104,30 +99,17 @@ export default function Matches({ active, champion }) {
       <section className="review-side">
         <section className="archive">
           <h2>Results</h2>
-          {!finished.length && <p className="line">Finished matches show up here.</p>}
+          {!finished.length && <p className="line">No results yet</p>}
           <ul>
             {finished.map(({ opponent: name, thinkMs: time, score }, i) => (
               <li key={finished.length - i}>
                 <div>
                   <strong>{OPPONENTS[name].label}: {percent(score)}</strong>
-                  <p className="line">
-                    {score.wins} won, {score.draws} drawn, {score.losses} lost, with {TIMES[time]} for each move.
-                  </p>
-                  <p className="line">{verdict(score)}</p>
+                  <p className="line">{score.wins}W {score.draws}D {score.losses}L · {TIMES[time]} a move · {verdict(score)}</p>
                 </div>
               </li>
             ))}
           </ul>
-        </section>
-        <section className="archive">
-          <h2>Good to know</h2>
-          <p className="line">
-            50% means they're equally good. Results are only kept until you reload the page, and these games
-            aren't saved or learned from.
-          </p>
-          <p className="line">
-            Matches use a lot of your computer, so don't run training, evolving or lessons at the same time.
-          </p>
         </section>
       </section>
     </main>

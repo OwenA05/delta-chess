@@ -66,9 +66,8 @@ export default function OnlineGames({ site, onPick }) {
         <button className="primary" disabled={busy || !text.trim()}>{busy ? 'Looking…' : 'Find'}</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
-      {!search && !error && <p className="line">Type your {label} username to see your latest games{links && ', or paste a link to one game'}.</p>}
       {search?.note && <p className="line">{search.note}</p>}
-      {search && !search.games.length && <p className="line">No recent games found for {search.username}.</p>}
+      {search && !search.games.length && <p className="line">No games</p>}
       {search?.games.length > 0 && (
         <ul aria-label={`Recent games of ${search.username}`}>
           {search.games.map((game) => (

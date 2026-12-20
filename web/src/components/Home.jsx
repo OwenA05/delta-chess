@@ -8,10 +8,10 @@ import Icon from './Icon.jsx'
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 const ROOMS = [
-  { tab: 'train', name: 'Train', about: 'Delta plays Stockfish and learns from its mistakes.' },
-  { tab: 'evolve', name: 'Evolve', about: 'Ten versions of Delta compete, and the best one stays.' },
-  { tab: 'lessons', name: 'Lessons', about: 'Teach Delta to see who is winning.' },
-  { tab: 'matches', name: 'Matches', about: 'The newest Delta takes on the older ones.' },
+  { tab: 'train', name: 'Train' },
+  { tab: 'evolve', name: 'Evolve' },
+  { tab: 'lessons', name: 'Lessons' },
+  { tab: 'matches', name: 'Matches' },
 ]
 
 // The first page: your last game, your score against Delta, and the way to everything else.
@@ -48,11 +48,10 @@ export default function Home({ active, games, onGo, onReview }) {
 
         <div className="welcome">
           <h2>Can you beat {CURRENT_NAME}?</h2>
-          <p>Delta is a chess engine that started out playing random moves. Now it sometimes beats Stockfish at full strength. You can set how hard it plays.</p>
           <div className="home-buttons">
             <button className="primary" onClick={() => onGo('play')}><Icon name="play" /> Play Delta</button>
-            <button onClick={() => onGo('review')}><Icon name="review" /> Review a game</button>
-            <button onClick={() => onGo('coach')}><Icon name="coach" /> Find your weaknesses</button>
+            <button onClick={() => onGo('review')}><Icon name="review" /> Review</button>
+            <button onClick={() => onGo('coach')}><Icon name="coach" /> Coach</button>
           </div>
 
           {yours.length > 0 && (
@@ -65,10 +64,10 @@ export default function Home({ active, games, onGo, onReview }) {
           {last && (
             <p className="last-game">
               <span>
-                <strong>Your last game:</strong> {{ win: 'Delta won', draw: 'a draw', loss: 'you won' }[deltaOutcome(latest)]} by {latest.reason} on{' '}
-                {new Date(latest.playedAt).toLocaleDateString([], { dateStyle: 'medium' })}.
+                <strong>Last game:</strong> {{ win: 'Delta won', draw: 'Draw', loss: 'You won' }[deltaOutcome(latest)]} ·{' '}
+                {new Date(latest.playedAt).toLocaleDateString([], { dateStyle: 'medium' })}
               </span>
-              <button onClick={() => onReview(latest.pgn)}>See what happened</button>
+              <button onClick={() => onReview(latest.pgn)} aria-label="Review the last game" title="Review"><Icon name="review" /></button>
             </p>
           )}
         </div>
@@ -76,11 +75,10 @@ export default function Home({ active, games, onGo, onReview }) {
 
       <h2>Make Delta stronger</h2>
       <nav className="rooms" aria-label="Make Delta stronger">
-        {ROOMS.map(({ tab, name, about }) => (
+        {ROOMS.map(({ tab, name }) => (
           <button key={tab} onClick={() => onGo(tab)}>
             <Icon name={tab} size={26} />
             <strong>{name}</strong>
-            <span className="line">{about}</span>
           </button>
         ))}
       </nav>

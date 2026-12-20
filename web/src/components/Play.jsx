@@ -289,7 +289,6 @@ export default function Play({ active, archive, champion, onReview }) {
               <span className="ends"><span>Easy</span><span>Full strength</span></span>
             </label>
           )}
-          {older && <p className="line">{older.about} It doesn't use the notebook of past games.</p>}
         </div>
       </div>
 
@@ -336,7 +335,6 @@ export default function Play({ active, archive, champion, onReview }) {
               }}
             />
           </label>
-          {showThoughts && lastDelta < 0 && <p className="line">Delta hasn't moved yet.</p>}
           {showThoughts && lastDelta >= 0 && (
             <>
               {hasScore(thought) && (
@@ -344,15 +342,14 @@ export default function Play({ active, archive, champion, onReview }) {
                   <div className="thought-bar" aria-hidden="true">
                     <div style={{ width: `${winChance(scoreLine(thought, deltaColor)) * 100}%` }} />
                   </div>
-                  <p className="muted">The white part shows how well Delta thinks White is doing.</p>
                 </>
               )}
               <p className="best">
-                Delta played <strong>{game.moves[lastDelta]}</strong>
+                <strong>{game.moves[lastDelta]}</strong>
                 {hasScore(thought) && <span className="score">{thoughtScore(thought, deltaColor)}</span>}
               </p>
               <p className="muted">
-                {thought ? describeThought(thought, deltaColor) : "It knew this one from a past game, so it didn't need to think."}
+                {thought ? describeThought(thought, deltaColor) : 'From memory'}
               </p>
             </>
           )}
@@ -361,7 +358,7 @@ export default function Play({ active, archive, champion, onReview }) {
         <section className="verdict">
           <label className="check">
             <Icon name="hint" />
-            Show the best move
+            Best move
             <input
               type="checkbox"
               checked={showHint}
@@ -375,9 +372,9 @@ export default function Play({ active, archive, champion, onReview }) {
           {showHint && !hintError && (
             <p className="best" aria-live="polite">
               {hint ? (
-                <>Stockfish would play <strong>{readableLine(fen, hint.pv, 1)[0].san}</strong> <span className="score">{formatScore(hint)}</span></>
+                <><strong>{readableLine(fen, hint.pv, 1)[0].san}</strong> <span className="score">{formatScore(hint)}</span></>
               ) : (
-                <span className="line">{asking ? 'Stockfish is looking…' : over ? 'The game is over.' : latest ? 'It shows up on your turn.' : 'Go back to the game to see it.'}</span>
+                asking && <span className="line">…</span>
               )}
             </p>
           )}

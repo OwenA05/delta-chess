@@ -240,7 +240,7 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
         ) : (
           !path && done < game.fens.length && (
             <label className="progress">
-              {REVIEWERS[reviewer].label} is checking position {done} of {game.fens.length}
+              {done}/{game.fens.length}
               <progress value={done} max={game.fens.length} />
             </label>
           )
@@ -248,8 +248,7 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
 
         {path ? (
           <div className="verdict own-path">
-            <p><strong>Your own path</strong></p>
-            <p className="line">Play moves for both sides. Your moves are marked in the list.</p>
+            <p><strong>Your moves</strong></p>
             <button className="primary" onClick={backToGame}>Back to the game</button>
           </div>
         ) : (
@@ -265,7 +264,7 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
         </div>
         <MoveList moves={shown.moves} reviews={reviews} ply={ply} onSelect={goTo} own={path?.start} />
 
-        <div className="verdict review-text" aria-live="polite">
+        <div className="verdict review-text" aria-live="polite" hidden={!move && !promotion}>
           {promotion ? (
             <div className="choices">
               <span>Promote to:</span>
@@ -275,8 +274,7 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
             </div>
           ) : (
             <>
-              {!move && <p>Use the arrow buttons or your arrow keys to step through the game. Move any piece to try your own idea.</p>}
-              {move && !review && <p>{move.san}: still checking this move…</p>}
+              {move && !review && <p>{move.san} …</p>}
               {review && (
                 <p className="headline">
                   <Badge rating={review.rating} />
@@ -309,7 +307,7 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
               )}
               {onPath && reply && (
                 <p className="best">
-                  {chess.turn() === 'w' ? "White's" : "Black's"} best reply <strong>{reply.san}</strong>
+                  Reply <strong>{reply.san}</strong>
                   <button onClick={() => play(reply)}>Play it</button>
                 </p>
               )}

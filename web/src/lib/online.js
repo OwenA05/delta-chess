@@ -69,7 +69,7 @@ async function findOnLichess(username, signal, most = MOST_GAMES) {
   const game = await response.json()
   return {
     games: ['created', 'started'].includes(game.status) ? [] : lichessEntries([game], username),
-    note: "Lichess is only sharing your newest game right now. For others, paste a game link above.",
+    note: "Only the newest game. Paste a link for others.",
   }
 }
 

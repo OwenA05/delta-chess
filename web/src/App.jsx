@@ -63,7 +63,7 @@ export default function App() {
   const pastGames = (
     <Archive
       title="Past games"
-      empty="Games you finish against Delta are saved and graded here."
+      empty="No games yet"
       games={archive.games.filter((record) => !record.stockfishElo)}
       archive={archive}
       onReview={openReview}
@@ -120,7 +120,6 @@ export default function App() {
         <Review key={review.key} game={review.game} startFlipped={review.flipped} startPly={review.ply} savedLines={review.lines} active={tab === 'review'} champion={champion} onLoad={load} pastGames={pastGames} />
       ) : (
         <main className="empty" hidden={tab !== 'review'}>
-          <p>Find one of your games to start, or pick a past game.</p>
           <GamePicker onLoad={load} pastGames={pastGames} />
         </main>
       )}

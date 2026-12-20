@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { evolve, PLAYERS, TITLE_GAMES } from '../lib/evolution.js'
+import { evolve, TITLE_GAMES } from '../lib/evolution.js'
 import { useClues } from '../lib/clues.js'
 import { ROUNDS_TO_MERGE, roundsIn } from '../lib/merge.js'
 import { gamesIn, percent, pointsIn } from '../lib/proof.js'
@@ -53,21 +53,7 @@ export default function Evolve({ active, champion, crown, unsaved, retrySave }) 
       <section className="review-side">
         <form className="verdict" onSubmit={start}>
           <h2>Delta against itself</h2>
-          <p className="line">
-            Each round, the champion and {PLAYERS - 1} slightly different Deltas play a tournament. The best
-            variant then plays the champion {TITLE_GAMES} times, and takes over only if it clearly wins.
-          </p>
-          <p className="line">
-            After the last round comes the finale: what every variant taught us is blended into one Merged
-            Delta, which plays for the title too. That needs {ROUNDS_TO_MERGE} rounds of clues, and clues are
-            kept between runs.
-          </p>
-          {clues && (
-            <p className="line">
-              <strong>{rounds} {rounds === 1 ? 'round' : 'rounds'} of clues saved.</strong>{' '}
-              {rounds < ROUNDS_TO_MERGE && `${ROUNDS_TO_MERGE - rounds} more to go before a merge.`}
-            </p>
-          )}
+          {clues && <p className="line">Clues: {Math.min(rounds, ROUNDS_TO_MERGE)}/{ROUNDS_TO_MERGE} rounds</p>}
           <div className="choices">
             <label>
               Rounds
@@ -96,14 +82,13 @@ export default function Evolve({ active, champion, crown, unsaved, retrySave }) 
               Stop
             </button>
           ) : (
-            <button key="start" className="primary" disabled={!clues}>Start evolving</button>
+            <button key="start" className="primary" disabled={!clues}>Start</button>
           )}
           {state && (
             <div className="progress">
-              {running ? (state.stage === 'merge' ? 'Finale: ' : `Round ${state.number} of ${planned}: `) : status === 'done' ? 'Finished. ' : 'Stopped. '}
-              {running && state.stage === 'tournament' && `tournament, ${state.played} of ${state.total} games`}
-              {running && state.title &&
-                `${state.challenger} plays for the title, ${gamesIn(state.title)} of ${TITLE_GAMES} games`}
+              {running ? (state.stage === 'merge' ? 'Finale' : `Round ${state.number}/${planned}`) : status === 'done' ? 'Finished' : 'Stopped'}
+              {running && state.stage === 'tournament' && ` · tournament ${state.played}/${state.total}`}
+              {running && state.title && ` · ${state.challenger} vs champion ${gamesIn(state.title)}/${TITLE_GAMES}`}
               {running && (
                 <progress
                   value={state.title ? gamesIn(state.title) : state.played}
@@ -130,11 +115,7 @@ export default function Evolve({ active, champion, crown, unsaved, retrySave }) 
                 <li key={number ?? 'finale'}>
                   <div>
                     <strong>{number ? `Round ${number}` : 'Finale'}: {crowned ? 'new champion!' : 'champion stays'}</strong>
-                    <p className="line">
-                      {unchanged
-                        ? "The clues weren't clear enough to change anything, so there was no match."
-                        : `${challenger} scored ${percent(title)} (${title.wins} won, ${title.draws} drawn, ${title.losses} lost)`}
-                    </p>
+                    <p className="line">{unchanged ? 'No match' : `${challenger} ${percent(title)} · ${title.wins}W ${title.draws}D ${title.losses}L`}</p>
                   </div>
                 </li>
               ))}
@@ -144,7 +125,7 @@ export default function Evolve({ active, champion, crown, unsaved, retrySave }) 
 
         {standings && (
           <section className="archive">
-            <h2>Round {state.number} tournament</h2>
+            <h2>Round {state.number}</h2>
             <table className="summary">
               <thead><tr><th>Player</th><th>Points</th><th>Won</th><th>Drawn</th><th>Lost</th></tr></thead>
               <tbody>
@@ -161,18 +142,9 @@ export default function Evolve({ active, champion, crown, unsaved, retrySave }) 
 
       <section className="archive">
         <h2>The champion</h2>
-        <p className="line">
-          {champion.generation === 0
-            ? 'This is the original Delta. No variant has beaten it yet.'
-            : `Generation ${champion.generation}. It won its title match with ${percent(champion.titleMatch)}.`}{' '}
-          It's the Delta you play against.
-        </p>
-        <p className="line">
-          These numbers are its simple rules. A small neural network, taught by Stockfish, then corrects
-          what they get wrong.
-        </p>
+        <p className="line">{champion.generation === 0 ? 'The original' : `Generation ${champion.generation} · won ${percent(champion.titleMatch)}`}</p>
         <table className="summary">
-          <thead><tr><th>What it cares about</th><th>Original</th><th>Now</th>{merged && <th>Merged</th>}</tr></thead>
+          <thead><tr><th>Rule</th><th>Original</th><th>Now</th>{merged && <th>Merged</th>}</tr></thead>
           <tbody>
             {Object.entries(WEIGHT_INFO).map(([name, { label }]) => (
               <tr key={name} className={champion.weights[name] === ORIGINAL_WEIGHTS[name] ? undefined : 'changed'}>

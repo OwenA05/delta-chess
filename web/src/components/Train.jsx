@@ -59,10 +59,6 @@ export default function Train({ active, archive, champion, onReview }) {
       <section className="review-side">
         <form className="verdict" onSubmit={start}>
           <h2>Delta against Stockfish</h2>
-          <p className="line">
-            Delta plays practice games. Stockfish then grades every move, and Delta remembers the good
-            ones for next time.
-          </p>
           <div className="choices">
             <label>
               Games
@@ -77,7 +73,7 @@ export default function Train({ active, archive, champion, onReview }) {
               />
             </label>
             <label>
-              Stockfish strength
+              Stockfish
               <select value={elo} disabled={playing} onChange={(event) => setElo(LEVELS[event.target.selectedIndex])}>
                 {LEVELS.map((level) => (
                   <option key={level} value={level}>
@@ -87,23 +83,17 @@ export default function Train({ active, archive, champion, onReview }) {
               </select>
             </label>
             <label>
-              Games start from
+              Start
               <select
                 value={openingStarts ? 'openings' : 'first'}
                 disabled={playing}
                 onChange={(event) => setOpeningStarts(event.target.value === 'openings')}
               >
-                <option value="first">The first move</option>
-                <option value="openings">Opening starts</option>
+                <option value="first">First move</option>
+                <option value="openings">Openings</option>
               </select>
             </label>
           </div>
-          {openingStarts && (
-            <p className="line">
-              Uses {STOCKFISH_OPENINGS.length} popular openings where one side is a bit ahead. Delta plays each one
-              twice, once from each side, so it's fair.
-            </p>
-          )}
           {playing ? (
             // The keys keep these as two separate buttons. Otherwise the click on Stop
             // would carry over to Start and begin a new run.
@@ -118,30 +108,27 @@ export default function Train({ active, archive, champion, onReview }) {
               Stop
             </button>
           ) : (
-            <button key="start" className="primary">Start training</button>
+            <button key="start" className="primary">Start</button>
           )}
           {run && (
             <div className="progress" aria-live="polite">
-              {{ playing: 'Playing', done: 'Finished', stopped: 'Stopped' }[run.status]}: {run.played.length} of{' '}
-              {run.total} games. Delta: {score.win} won, {score.draw} drawn, {score.loss} lost.
+              {run.played.length}/{run.total} · Delta {score.win}W {score.draw}D {score.loss}L{run.status === 'stopped' && ' · Stopped'}
               <progress value={run.played.length} max={run.total} />
             </div>
           )}
           {run?.error && <p className="error" role="alert">Training stopped early. {run.error}</p>}
           {archive.waiting > 0 && (
-            <p className="line">
-              {archive.waiting} {archive.waiting === 1 ? 'game' : 'games'} still to grade. Keep this page open.
-            </p>
+            <p className="line">{archive.waiting} to grade</p>
           )}
         </form>
 
         <section className="archive">
-          <h2>What Delta knows</h2>
-          <p><strong>{archive.notebook.size.toLocaleString()}</strong> positions in its notebook</p>
+          <h2>Notebook</h2>
+          <p><strong>{archive.notebook.size.toLocaleString()}</strong> positions</p>
           {simulated.length > 0 && (
             <table className="summary">
               <thead>
-                <tr><th>Stockfish</th><th>Games</th><th>Won</th><th>Drawn</th><th>Lost</th><th>From memory</th></tr>
+                <tr><th>Stockfish</th><th>Games</th><th>Won</th><th>Drawn</th><th>Lost</th><th>Memory</th></tr>
               </thead>
               <tbody>
                 {LEVELS.flatMap((level) =>
@@ -170,7 +157,7 @@ export default function Train({ active, archive, champion, onReview }) {
       <section className="review-side">
         <Archive
           title="Training games"
-          empty="Training games show up here once they finish."
+          empty="No games yet"
           games={simulated}
           archive={archive}
           onReview={onReview}

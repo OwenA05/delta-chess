@@ -62,8 +62,8 @@ export default function Settings() {
             />
           </label>
           <div className="mouse-only">
-            <h3>Drawing arrows</h3>
-            <p className="line">Right-click and drag on the board. Hold Shift or Ctrl for other colors, and click to clear them.</p>
+            <h3>Arrows</h3>
+            <p className="line">Right-click and drag. Shift or Ctrl for other colors.</p>
           </div>
         </div>
       </dialog>

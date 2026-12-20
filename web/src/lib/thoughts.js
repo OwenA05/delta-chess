@@ -15,14 +15,13 @@ export function scoreLine({ score }, color) {
 // `thought` is an answer from Delta, and `color` the side it was choosing a move for.
 export function describeThought(thought, color) {
   if (thought.depth === undefined && thought.score !== undefined) {
-    return 'At this level it only takes a quick look, and sometimes slips up on purpose.'
+    return 'Quick look'
   }
-  if (thought.depth === undefined) return "This older Delta can't say what it was thinking."
-  if (!thought.depth) return 'It was the only move, so there was nothing to think about.'
+  if (thought.depth === undefined) return null
+  if (!thought.depth) return 'Only move'
   const { mate } = scoreLine(thought, color)
-  const turns = thought.depth === 1 ? '1 turn' : `${thought.depth} turns`
-  const looked = `It looked ${turns} ahead, counting both sides, and checked ${thought.positions.toLocaleString()} positions.`
-  if (mate) return `${mate > 0 === (color === 'w') ? 'It sees a forced checkmate!' : "It sees that it can't stop checkmate."} ${looked}`
+  const looked = `Depth ${thought.depth} · ${thought.positions.toLocaleString()} positions`
+  if (mate) return `${mate > 0 === (color === 'w') ? 'Sees checkmate!' : 'Sees it gets mated'} · ${looked}`
   return looked
 }
 
