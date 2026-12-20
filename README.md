@@ -49,9 +49,13 @@ A chess engine built from scratch, and a website to play it, train it and watch 
 
 ## The website
 
+![The Home page, with the last game, the score against Delta and links to every page](docs/images/home.png)
+
+The Home page shows your last game and your score against Delta. Click the delta logo on any page to come back to it.
+
 | Play | Review |
 | --- | --- |
-| ![Playing against Falcon](docs/images/play.png) | ![Trying a different path in the win over Stockfish, with the best reply shown as an arrow](docs/images/review.png) |
+| ![Playing against Falcon, with Stockfish's best move shown as a green arrow](docs/images/play.png) | ![Trying a different path in the win over Stockfish, with the best reply shown as an arrow](docs/images/review.png) |
 | Play any version, with a strength slider. You can see what Delta thinks and how far ahead it looked. An arrow can show you Stockfish's best move. | Stockfish or Delta rates every move and shows the best one. Move a piece to try a different path: both grade it as you play and show the best reply. |
 
 | Train | Evolve |
