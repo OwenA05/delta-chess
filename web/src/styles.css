@@ -501,6 +501,9 @@ legend { padding: 0 0 10px; font-weight: 600; }
 .bars .worth strong { font-size: 20px; }
 .rules ul:not(.key, .worth) li { display: grid; grid-template-columns: minmax(0, 16em) minmax(0, 1fr) 2em; align-items: center; gap: 12px; min-height: 32px; }
 .swatch.lit { background: var(--trend); }
+.before { --before: color-mix(in srgb, var(--text) 24%, var(--panel)); }
+.bar > .before { min-width: 0; background: var(--before); border-radius: 0; }
+.swatch.before { background: var(--before); border-right: 3px solid var(--text); border-radius: 2px; }
 .rules .bar { margin-right: 4px; }
 .was { width: 3px; height: 20px; background: var(--text); border-radius: 2px; }
 .merged { width: 10px; height: 10px; background: var(--panel); border: 2px solid var(--text); border-radius: 50%; }

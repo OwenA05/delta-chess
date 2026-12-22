@@ -22,7 +22,7 @@ export default function Rules({ champion, merged }) {
         <h2><Icon name="evolve" size={24} /> Delta's rules</h2>
         <ul className="key">
           <li><span className="swatch lit" /> Now</li>
-          <li><span className="was" /> Original</li>
+          <li><span className="swatch before" /> Original</li>
           {merged && <li><span className="merged" /> Merged</li>}
         </ul>
       </div>
@@ -40,6 +40,8 @@ export default function Rules({ champion, merged }) {
           <li key={name}>
             <span>{WEIGHT_INFO[name].label}</span>
             <span className="bar" role="img" aria-label={text(name)} title={text(name)}>
+              {/* The original goes behind, so a rule that shrank shows how much it lost. */}
+              <span className="before" style={{ width: `${(ORIGINAL_WEIGHTS[name] / most) * 100}%` }} />
               {now[name] > 0 && <span className="lit" style={{ width: `${(now[name] / most) * 100}%` }} />}
               <i className="was" style={place(ORIGINAL_WEIGHTS[name])} />
               {merged && <i className="merged" style={place(merged[name])} />}
