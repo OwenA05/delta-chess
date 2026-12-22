@@ -348,7 +348,8 @@ circle.draw { fill: var(--muted); stroke: var(--muted); stroke-width: 1; }
 .openings li > span:first-child { display: flex; align-items: center; }
 /* Wins stand out in the graph's color, and losses fade into a groove. Each part's round end lies
    on top of the next part, so there are no straight cuts. */
-.openings { --won: var(--trend); --draw: color-mix(in srgb, var(--trend) 48%, var(--panel)); --lost: color-mix(in srgb, var(--text) 24%, var(--panel)); --groove: var(--bg); --end: min(var(--radius), 7px); }
+.openings { --won: var(--trend); --draw: #648a9e; --lost: color-mix(in srgb, var(--text) 24%, var(--panel)); --groove: var(--bg); --end: min(var(--radius), 7px); }
+:is([data-theme='midnight'], [data-theme='river'], [data-theme='notebook']) .openings { --draw: #b8793f; } /* wins are blue in these */
 :is([data-theme='river'], [data-theme='notebook']) .openings { --lost: color-mix(in srgb, var(--text) 30%, var(--panel)); --groove: var(--raised); }
 .openings .bar { isolation: isolate; display: flex; height: 20px; padding: 3px; background: var(--groove); border-radius: min(var(--radius), 10px); }
 .openings .bar > span { position: relative; box-sizing: content-box; border-radius: var(--end); }
