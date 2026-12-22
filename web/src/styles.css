@@ -195,6 +195,7 @@ h3 { margin: 0 0 4px; font-size: 16px; }
 
 .move-list { position: relative; padding: 10px; min-height: 120px; max-height: 300px; overflow-y: auto; }
 .move-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 4px; }
+.plain .move-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .move-number { color: var(--muted); font-size: 14px; text-align: right; padding-right: 6px; }
 .move { justify-content: flex-start; min-height: 34px; background: none; border-color: transparent; padding: 3px 8px; font-weight: 500; }
 .move:is(span) { display: flex; align-items: center; gap: 8px; border-radius: min(var(--radius), 12px); }
@@ -355,7 +356,7 @@ main.endless { --above: 220px; } /* no buttons above the board */
 .streak.lit { color: var(--text); }
 .run .streak { font-size: 26px; line-height: 1; }
 .run .streak > :last-child { font-size: 17px; }
-.streak.lit svg { color: #ff7a1a; fill: #ffc02e; }
+.streak.lit svg { color: var(--mark); }
 .streak.big { min-height: 0; font-weight: 700; }
 .streak.big svg { animation: pop 0.6s ease-out; }
 @keyframes pop { 40% { transform: scale(1.7) rotate(-8deg); } }
@@ -368,7 +369,7 @@ main.endless { --above: 220px; } /* no buttons above the board */
 .puzzle .taken:not(:has(*)) { display: none; }
 .puzzle-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 /* The text takes the room that's left, so the buttons stay put while the moves come in. */
-.puzzle-side > .move-list { flex: 0 1 auto; min-height: 90px; max-height: 158px; }
+.puzzle-side > .move-list { flex: 0 1 auto; min-height: 0; max-height: 158px; }
 .puzzle-text { flex: 1 0 auto; align-content: center; justify-items: center; gap: 14px; font-size: 19px; text-align: center; text-wrap: balance; }
 .puzzle-text .ask { font-size: 28px; font-weight: 700; line-height: 1.2; }
 .puzzle-text > .piece { width: 104px; height: 104px; padding: 9px; background: var(--tray); border-radius: min(var(--radius), 18px); }

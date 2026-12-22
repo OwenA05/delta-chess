@@ -3,7 +3,8 @@ import Badge from './Badge.jsx'
 
 // `reviews` is only for graded games. `ply` is how many moves are on the board. Moves after the
 // first `own` are ones you tried out yourself. Without `onSelect` it's only for reading.
-export default function MoveList({ moves, reviews, ply, onSelect, own = Infinity }) {
+// `plain` leaves out the numbers and puts whoever moves first on the left, for a puzzle.
+export default function MoveList({ moves, reviews, ply, onSelect, own = Infinity, plain = false }) {
   const box = useRef(null)
   const current = useRef(null)
   useEffect(() => {
@@ -18,9 +19,9 @@ export default function MoveList({ moves, reviews, ply, onSelect, own = Infinity
 
   const rows = []
   moves.forEach((move, index) => {
-    const number = Number(move.before.split(' ')[5])
+    const number = plain ? Math.floor(index / 2) : Number(move.before.split(' ')[5])
     if (rows.at(-1)?.number !== number) rows.push({ number, cells: {} })
-    rows.at(-1).cells[move.color] = index
+    rows.at(-1).cells[plain ? 'wb'[index % 2] : move.color] = index
   })
 
   const cell = (index) => {
@@ -41,10 +42,10 @@ export default function MoveList({ moves, reviews, ply, onSelect, own = Infinity
   }
 
   return (
-    <div className="move-list" ref={box}>
+    <div className={`move-list ${plain ? 'plain' : ''}`} ref={box}>
       {rows.map(({ number, cells }) => (
         <div className="move-row" key={number}>
-          <span className="move-number">{number}.</span>
+          {!plain && <span className="move-number">{number}.</span>}
           {cell(cells.w)}
           {cell(cells.b)}
         </div>

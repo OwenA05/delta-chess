@@ -229,9 +229,8 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
   const last = opening ? history.at(-2)?.lan : (onBoard.at(-1) ?? previous)?.lan
   const sides = material(new Chess(position), opening ? history.slice(0, -1) : [...history, ...onBoard])
 
-  // The list starts with the other side's last move, so it's never empty.
-  const before = previous ? 1 : 0
-  const listed = opening ? [] : [...history.slice(-1), ...(done ? shownMoves : onBoard)]
+  const listed = done ? shownMoves : onBoard
+  const theirs = onBoard.at(-1) ?? previous
 
   const next = yourTurn ? line.pv[played] : ''
   const arrows = useMemo(() => moveArrow(hint >= 2 ? next : '', BEST_ARROW), [hint, next])
@@ -288,7 +287,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
           ) : (
             <>
               <p className="ask">{color === 'w' ? 'White' : 'Black'} to move</p>
-              {yourTurn && listed.length > 0 && <span className="unseen">They played {listed.at(-1).san}</span>}
+              {yourTurn && theirs && <span className="unseen">They played {theirs.san}</span>}
               {promotion && (
                 <div className="promote">
                   {Object.entries(PROMOTIONS).map(([piece, name]) => (
@@ -303,11 +302,14 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
             </>
           )}
         </div>
-        <MoveList
-          moves={listed}
-          ply={done ? ply + before : listed.length}
-          onSelect={done ? (at) => setReplay({ which: replay.which, ply: Math.max(0, at - before) }) : undefined}
-        />
+        {listed.length > 0 && (
+          <MoveList
+            plain
+            moves={listed}
+            ply={done ? ply : listed.length}
+            onSelect={done ? (at) => setReplay({ which: replay.which, ply: at }) : undefined}
+          />
+        )}
         {done && <Steps ply={ply} last={shownMoves.length} active={active} onGo={(at) => setReplay({ which: replay.which, ply: at })} />}
         <div className="puzzle-buttons">
           {onBack && <button onClick={onBack}><Icon name="back" size={34} /> Back</button>}
