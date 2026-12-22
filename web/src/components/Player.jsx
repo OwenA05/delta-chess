@@ -1,9 +1,11 @@
+import Icon from './Icon.jsx'
 import { Piece } from './pieces.jsx'
 
 const NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen' }
 
-// A player's name, and the pieces they've taken. `side` comes from material.js.
-export default function Player({ name, note, color, side, turn, picture, className = '' }) {
+// A player's name, the pieces they've taken, and the time they have left if there's a clock.
+// `side` comes from material.js.
+export default function Player({ name, note, time, color, side, turn, picture, className = '' }) {
   const other = color === 'w' ? 'b' : 'w'
   const { taken, lead } = side
   return (
@@ -26,6 +28,7 @@ export default function Player({ name, note, color, side, turn, picture, classNa
         ))}
         {lead > 0 && <span className="lead">+{lead}</span>}
       </div>
+      {time && <div className="time" role="img" aria-label={`Time left: ${time}`}><Icon name="clock" size={18} />{time}</div>}
     </section>
   )
 }

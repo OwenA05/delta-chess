@@ -193,9 +193,11 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
     return material(board)
   }, [shown, ply])
 
+  // On your own path, the clocks stay where the game left them.
+  const times = game.clocks?.[path ? Math.min(ply, path.start) : ply]
   const player = (color, className) => {
     const { name, elo } = game[color === 'w' ? 'white' : 'black']
-    return <Player name={name} note={elo && `Rated ${elo}`} color={color} side={sides[color]} className={className} />
+    return <Player name={name} note={elo} time={times?.[color]} color={color} side={sides[color]} className={className} />
   }
 
   return (

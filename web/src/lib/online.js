@@ -77,6 +77,7 @@ async function lichessList(username, signal, most) {
   const options = new URLSearchParams({
     max: most,
     pgnInJson: true,
+    clocks: true, // the time left after every move
     perfType: 'ultraBullet,bullet,blitz,rapid,classical,correspondence', // no variants
   })
   const response = await ask('Lichess', `https://lichess.org/api/games/user/${encodeURIComponent(username)}?${options}`, {
