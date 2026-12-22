@@ -212,7 +212,7 @@ main.review { grid-template-rows: auto minmax(330px, 1fr) auto; }
 .welcome h2 { font-size: clamp(28px, 3.4vw, 42px); text-wrap: balance; }
 .welcome > p:first-of-type { max-width: 46ch; font-size: 18px; color: var(--muted); }
 .home-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
-.home-buttons button { min-height: 50px; padding: 10px 22px; font-size: 17px; }
+.home-buttons button { min-height: 50px; padding: 10px 17px; font-size: 17px; }
 .record { display: flex; gap: 36px; margin: 4px 0 0; }
 .record div { display: flex; flex-direction: column-reverse; }
 .record dt { color: var(--muted); font-size: 15px; }
@@ -292,7 +292,7 @@ main.review { grid-template-rows: auto minmax(330px, 1fr) auto; }
 .climb .up { color: var(--good); }
 .climb .down { color: var(--error); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-main.endless { --above: 206px; } /* no buttons above the board */
+main.endless { --above: 220px; } /* no buttons above the board */
 /* The board leaves room for the two thin player bars, so everything fits on the screen. */
 .puzzle { display: grid; grid-template-columns: calc(min(max(100vh - var(--above, 272px), 320px), 62vw - 38px, 760px) + 38px) minmax(260px, 440px); justify-content: center; gap: 20px; width: 100%; }
 .puzzle-board { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; }
