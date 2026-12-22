@@ -3,7 +3,8 @@ import { PIECES } from '../components/pieces.jsx'
 
 export const BOARD_LOOK = {
   pieces: PIECES,
-  animationDurationInMs: 180,
+  // Pieces jump instead of sliding for people who asked their computer for less motion.
+  animationDurationInMs: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180,
   darkSquareStyle: { backgroundColor: 'var(--board-dark)' },
   lightSquareStyle: { backgroundColor: 'var(--board-light)' },
   darkSquareNotationStyle: { color: 'var(--board-dark-text)', fontWeight: 700 },

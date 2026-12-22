@@ -62,12 +62,18 @@ export function Piece({ type, color, className = '', children, ...rest }) {
   )
 }
 
-// In the form the board wants: { wP: () => ..., bK: () => ... }
+const NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
+
+// In the form the board wants: { wP: () => ..., bK: () => ... }. The name, like
+// "White knight, f3", is what a screen reader says for the piece.
 export const PIECES = Object.fromEntries(
   ['w', 'b'].flatMap((color) =>
     Object.keys(SHAPES).map((type) => [
       color + type.toUpperCase(),
-      ({ svgStyle } = {}) => <Piece type={type} color={color} style={svgStyle} width="100%" height="100%" />,
+      ({ svgStyle, square } = {}) => {
+        const name = `${color === 'w' ? 'White' : 'Black'} ${NAMES[type]}${square ? `, ${square}` : ''}`
+        return <Piece type={type} color={color} style={svgStyle} width="100%" height="100%" role="img" aria-label={name} />
+      },
     ]),
   ),
 )

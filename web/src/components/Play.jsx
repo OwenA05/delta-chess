@@ -21,6 +21,7 @@ import Player from './Player.jsx'
 import Steps from './Steps.jsx'
 
 const REMEMBER_MS = 500 // a short pause before playing a remembered move
+const PIECE_NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
 const TIMES = { 100: 'Very fast (0.1 seconds)', 300: 'Fast (0.3 seconds)', [THINK_MS]: 'Normal (1 second)', 3000: 'Slow (3 seconds)', 10_000: 'Very slow (10 seconds)' }
 
 const CHAMPION = 'champion'
@@ -202,6 +203,14 @@ export default function Play({ active, archive, champion, onReview }) {
     if (!yourTurn) return 'Delta is thinking…'
     return chess.isCheck() ? "You're in check. Your move." : 'Your move'
   }
+  // Delta's last move in words, for screen readers: "Delta: knight takes f3."
+  const spoken = () => {
+    const move = chess.history({ verbose: true }).at(-1)
+    if (!move || move.color === game.playerColor) return ''
+    if (move.isKingsideCastle()) return 'Delta: castles kingside. '
+    if (move.isQueensideCastle()) return 'Delta: castles queenside. '
+    return `Delta: ${PIECE_NAMES[move.piece]} ${move.captured ? 'takes' : 'to'} ${move.to}${move.promotion ? `, becomes a ${PIECE_NAMES[move.promotion]}` : ''}. `
+  }
 
   // The last move Delta made. With no thought, it came from the notebook.
   const deltaColor = game.playerColor === 'w' ? 'b' : 'w'
@@ -230,7 +239,7 @@ export default function Play({ active, archive, champion, onReview }) {
       <div className="controls">
         <div className="verdict">
           {/* The names already show whose move it is, so this is only seen when there's more to say. */}
-          <p className={over || chess.isCheck() ? 'headline' : 'headline unseen'} aria-live="polite"><strong>{status()}</strong></p>
+          <p className={over || chess.isCheck() ? 'headline' : 'headline unseen'} aria-live="polite"><span className="unseen">{spoken()}</span><strong>{status()}</strong></p>
           {finished && <button onClick={() => onReview(finished.pgn)}><Icon name="review" /> Review this game</button>}
           {promotion && (
             <div className="choices">

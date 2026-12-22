@@ -314,3 +314,7 @@ legend { padding: 0 0 10px; font-weight: 600; }
   .review .game-picker ul { min-height: 260px; }
 }
 @media (hover: none) { .mouse-only { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
