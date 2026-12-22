@@ -249,10 +249,9 @@ main.review { grid-template: 'picker them side' auto 'picker board side' auto 'p
 .game-picker .archive li .line { font-size: 13px; }
 .game-picker .archive h2 { display: none; } /* the tab says it already */
 
-/* Home: a headline, who you are, and the way to everything else */
+/* Home: the logo, who you are, and the way to everything else */
 .home { display: grid; grid-template-columns: minmax(0, 960px); place-content: center; gap: clamp(18px, 3.4vh, 34px); min-height: calc(100vh - 77px); padding-block: 16px 40px; }
-.home h2 { font-size: clamp(32px, 5.4vw, 62px); letter-spacing: -0.02em; text-align: center; text-wrap: balance; }
-.home h2 span { color: var(--mark); }
+.home .logo { justify-self: center; width: auto; height: clamp(96px, 24vh, 210px); margin-bottom: 8px; fill: var(--mark); }
 .who-are-you { display: grid; gap: 10px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .who-are-you form { display: flex; flex-wrap: wrap; gap: 10px; }
 .who-are-you :is(input, button) { min-height: 54px; font-size: 18px; }

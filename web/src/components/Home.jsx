@@ -1,5 +1,5 @@
-import { CURRENT_NAME } from '../../scripts/opponents/index.js'
 import Icon from './Icon.jsx'
+import Logo from './Logo.jsx'
 import WhoAreYou from './WhoAreYou.jsx'
 
 const DOORS = [
@@ -14,7 +14,7 @@ const DOORS = [
 export default function Home({ active, onGo }) {
   return (
     <main className="home" hidden={!active}>
-      <h2>Can you beat <span>{CURRENT_NAME}</span>?</h2>
+      <Logo />
       <WhoAreYou />
       <div className="doors">
         {DOORS.map(({ tab, name }) => (
