@@ -30,9 +30,10 @@ header { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .brand { gap: 12px; margin-left: -8px; padding: 2px 8px; font-weight: 700; background: none; border-color: transparent; }
 h1 { font-size: 25px; font-weight: 700; }
 .logo { flex: none; fill: var(--accent); }
-.logo .shade { fill: #0003; }
-.logo .hole { fill: var(--bg); }
-.player .logo .hole { fill: var(--raised); }
+/* Shaded with the page's color, so it shows on dark and light pages. */
+.logo :is(.dark, .dim) { fill: var(--bg); }
+.logo .dark { opacity: 0.48; }
+.logo .dim { opacity: 0.24; }
 header nav { display: flex; flex-wrap: wrap; gap: 2px; }
 .tab { background: none; border-color: transparent; color: var(--text); opacity: 0.82; }
 .tab:hover { opacity: 1; }
