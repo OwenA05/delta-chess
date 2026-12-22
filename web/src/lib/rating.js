@@ -27,6 +27,8 @@ export function formatScore(line) {
   return line.cp > 0 ? `+${pawns}` : pawns
 }
 
+export const isMate = (move) => move.san.endsWith('#')
+
 // A brilliant move is a good sacrifice, following chess.com's description:
 // https://www.chess.com/article/view/how-to-play-a-brilliant-move
 function isBrilliant(move, previous, before, after, lossTo) {
@@ -47,7 +49,8 @@ export function rateMove(move, previous, before, after) {
   const side = move.color === 'w' ? 1 : -1
   const lossTo = (line) => Math.max(0, side * (winChance(before[0]) - winChance(line)))
 
-  const isBest = move.lan === before[0].pv[0]
+  // Nothing beats checkmate, even if the engine picked a different one.
+  const isBest = isMate(move) || move.lan === before[0].pv[0]
   const loss = isBest ? 0 : lossTo(after[0])
   if (loss < 0.02 && isBrilliant(move, previous, before, after, lossTo)) return { rating: 'brilliant', loss }
 

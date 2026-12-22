@@ -6,7 +6,7 @@ import { bookMoves, findOpening, labelBook, useBook } from '../lib/book.js'
 import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles } from '../lib/board.js'
 import { readableLine } from '../lib/game.js'
 import { material } from '../lib/material.js'
-import { formatScore, RATINGS } from '../lib/rating.js'
+import { formatScore, isMate, RATINGS } from '../lib/rating.js'
 import { REVIEWERS, savedReviewer, saveReviewer, useLiveReviews } from '../lib/reviewers.js'
 import { playSound, useMoveSound } from '../lib/sound.js'
 import Badge from './Badge.jsx'
@@ -161,7 +161,7 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
   const move = shown.moves[ply - 1]
   const review = reviews[ply - 1]
   const before = ply > 0 ? analysis[ply - 1] : null
-  const bestLine = before ? readableLine(move.before, before[0].pv) : []
+  const bestLine = !before ? [] : isMate(move) ? [move] : readableLine(move.before, before[0].pv)
   const best = bestLine[0]
   const playedBest = best && best.lan === move.lan
 
