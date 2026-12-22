@@ -28,7 +28,7 @@ export const handle = (read, save) => async (request, response) => {
     reply(await save(await readBody(request)), {})
   } catch (error) {
     // Says which request failed, because every part of the site shares this.
-    if (!error.status) console.error(`Answering ${request.method} ${request.url}:`, error)
+    if (!error.status) console.error(`Answering ${request.method} ${request.originalUrl ?? request.url}:`, error)
     reply(error.status ?? 500, {})
   }
 }
