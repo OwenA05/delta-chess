@@ -99,15 +99,17 @@ Then open <http://localhost:5173>. The trained network and the compiled engine a
 
 | To do this | Run | You also need |
 | --- | --- | --- |
-| Rebuild the engine | `npm run brain` in `web` | [Rust](https://rustup.rs) 1.88 or newer, and `rustup target add wasm32-unknown-unknown` |
+| Rebuild the engine | `npm run brain` in `web` | [Rust](https://rustup.rs) 1.90.0 exactly ([why](docs/decisions/001-commit-the-built-engine-and-network.md)), and `rustup target add wasm32-unknown-unknown` |
 | Test the engine | `cargo test --release` in `engine` | Rust |
 | Make training positions | `npm run lessons` in `web` | [Stockfish](https://stockfishchess.org) on your `PATH` |
 | Train a network | `uv run train_eyes.py --hidden 512` | [uv](https://docs.astral.sh/uv/), and ideally an NVIDIA GPU |
 | Test the new network, and install it if it wins | `npm run exam` in `web` | |
 | Update the list of openings | `npm run book` in `web` | |
 | Play an older version | `npm run match -- rust-1 100` in `web` | |
+| Check the website's main file is under 200 KB gzipped | `npm run build`, then `npm run check-size`, in `web` | |
+| Check Delta still loads and plays a legal move | `npm run check-delta` in `web` | |
 
-The Lessons tab does the middle steps for you.
+The Lessons tab does the middle steps for you. On every push to main, [CI](.github/workflows/ci.yml) runs the engine tests, the last two checks, and checks that `delta.wasm` was rebuilt from the current Rust code.
 
 ## How it works
 
@@ -159,6 +161,8 @@ web/             the website, in React
 train_eyes.py    trains the neural network, in PyTorch
 champion.json    the evolved numbers for the hand-written rules
 gamesounds/      the sounds
+docs/decisions/  why some things are the way they are
+.github/         the CI checks
 ```
 
 ## Credits
