@@ -72,7 +72,7 @@ Your games stay on your computer. Games against Delta are in `games/`, and every
 
 | Coach | Puzzles |
 | --- | --- |
-| ![The Coach tab grading 50 of Stockfish 2100's games against Delta: the costliest kinds of mistakes, with an example of each](docs/images/coach.png) | ![A puzzle made from one of those mistakes, with White to move](docs/images/puzzles.png) |
+| ![The Coach tab grading 50 of Stockfish 2100's games against Delta: the costliest kinds of mistakes, with an example of each](docs/images/coach.png) | ![A solved puzzle made from one of those mistakes, with the moves played, a streak of four and a question about what it won](docs/images/puzzles.png) |
 | Your biggest weaknesses, each with an example from your games. | Your mistakes, turned into puzzles you play out to the end. |
 
 **Coach** learns from your own games. It loads your newest games from Lichess or Chess.com, or from a PGN file, and Stockfish grades them. Your mistakes are sorted by tactic and by part of the game, and your biggest weaknesses are shown with examples. Mistakes with one clear answer become puzzles. You play each one out until the win is clear, with hints if you need them, then see what it won and why, next to what happened in your game. The ones you miss come back later.
