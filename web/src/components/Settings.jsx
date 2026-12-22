@@ -4,21 +4,23 @@ import { playSound, setSoundOn, soundOn } from '../lib/sound.js'
 import Icon from './Icon.jsx'
 import { Piece } from './pieces.jsx'
 
-// Every card shows the real thing: that board with your pieces, or those pieces on your board.
+// Every card shows the real thing: what you'd get by picking it.
 function Picker({ kind, title }) {
-  const board = useLook('board')
-  const pieces = useLook('pieces')
-  const picked = { board, pieces }
+  const picked = { board: useLook('board'), texture: useLook('texture'), pieces: useLook('pieces') }
   return (
     <fieldset>
       <legend>{title}</legend>
       {Object.entries(LOOKS[kind]).map(([name, label]) => {
         const shown = { ...picked, [kind]: name }
         return (
-          <label key={name} className="look" title={label} data-board={shown.board} data-pieces={shown.pieces}>
+          <label key={name} className="look" title={label} data-board={shown.board} data-texture={shown.texture}>
             <input type="radio" name={kind} aria-label={label} checked={picked[kind] === name} onChange={() => setLook(kind, name)} />
-            <Piece type="n" color="b" look={shown.pieces} aria-hidden="true" />
-            <Piece type="q" color="w" look={shown.pieces} aria-hidden="true" />
+            {['light', 'dark'].map((square) => (
+              <span key={square} className={square}>
+                {/* Pieces would only hide the texture. */}
+                {kind !== 'texture' && <Piece type={square === 'light' ? 'n' : 'q'} color={square === 'light' ? 'b' : 'w'} look={shown.pieces} aria-hidden="true" />}
+              </span>
+            ))}
           </label>
         )
       })}
@@ -43,6 +45,7 @@ export default function Settings({ dialog }) {
             <button aria-label="Close settings" onClick={() => dialog.current.close()}><Icon name="close" /></button>
           </div>
           <Picker kind="board" title="Board" />
+          <Picker kind="texture" title="Texture" />
           <Picker kind="pieces" title="Pieces" />
           <label className="check">
             Move sounds

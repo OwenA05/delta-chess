@@ -7,6 +7,7 @@
    trend                 lines and bars in graphs, never close to the win and loss colors
    best, wrong           arrows for the best move and for your mistake; darker on a board
                          of the same color
+   white-*, black-*      the pieces drawn in pieces.jsx: inside and outline
    tray                  behind pieces that aren't on a board */
 :root {
   color-scheme: dark;
@@ -14,6 +15,7 @@
   --text: #f2f2f0; --muted: #b3b5b9; --error: #ff5147; --good: #5fc832;
   --accent: #ececea; --mark: #d8c08c; --on-mark: #2a2210; --trend: var(--mark);
   --tray: #82868d; --on-tray: #0e0f11;
+  --white: #ffffff; --white-line: #0e0f11; --black: #0e0f11; --black-line: #ffffff;
   --arrow: #e2902f; --arrow-shift: #3f8f5b; --arrow-ctrl: #c9473d; --best: #5aa52a; --wrong: #e0322a;
   --font: 'Archivo Variable', system-ui, sans-serif; --radius: 14px;
 }
@@ -26,8 +28,34 @@
 [data-board='blue'] { --board-light: #d3e4f3; --board-dark: #3f77b5; --board-light-text: #2c5c92; --board-dark-text: #ffffff; --last: #f5d65a99; --picked: #14305a; }
 [data-board='teal'] { --board-light: #f3ead6; --board-dark: #3f9192; --board-light-text: #236a6b; --board-dark-text: #ffffff; --last: #ffc84499; --picked: #0c3b44; }
 [data-board='red'] { --board-light: #f3ddd0; --board-dark: #b4574b; --board-light-text: #8c382d; --board-dark-text: #ffffff; --last: #f7cf4a99; --picked: #4a1712; --wrong: #7a0710; }
+[data-board='purple'] { --board-light: #ebe2f4; --board-dark: #8467b0; --board-light-text: #61458c; --board-dark-text: #ffffff; --last: #f5d65a99; --picked: #2f1a55; }
+[data-board='gold'] { --board-light: #f3e8c8; --board-dark: #b8923f; --board-light-text: #7a5a14; --board-dark-text: #ffffff; --last: #8fc24a99; --picked: #4a3608; }
 
-/* The colors of the pieces: inside and outline. */
-[data-pieces$='black'] { --white: #ffffff; --white-line: #0e0f11; --black: #0e0f11; --black-line: #ffffff; }
-[data-pieces$='wood'] { --white: #f8e4bd; --white-line: #3b1d0c; --black: #4c230f; --black-line: #f8e4bd; }
-[data-pieces$='gold'] { --white: #ecc25c; --white-line: #1d1503; --black: #0e0f11; --black-line: #ecc25c; }
+/* The textures are gray pictures that make the color of a square lighter or darker. */
+[data-texture='plain'] { --texture: none; }
+[data-texture='marble'] { --texture: url('/looks/textures/marble.webp'); }
+[data-texture='wood'] { --texture: url('/looks/textures/wood.webp'); }
+[data-texture='stone'] { --texture: url('/looks/textures/stone.webp'); }
+
+/* Every square gets its own part of the picture, mixed up so that no two next to each other
+   match, like tiles cut from one big slab. */
+:is([data-square], .look span) {
+  background-image: var(--texture); background-size: 800% 800%; background-blend-mode: hard-light;
+  background-position: calc(mod(var(--col) * 3 + var(--row) * 5, 8) / 7 * 100%) calc(mod(var(--row) * 3 + var(--col) * 2, 8) / 7 * 100%);
+}
+[data-column='a'] { --col: 0; }
+[data-column='b'] { --col: 1; }
+[data-column='c'] { --col: 2; }
+[data-column='d'] { --col: 3; }
+[data-column='e'] { --col: 4; }
+[data-column='f'] { --col: 5; }
+[data-column='g'] { --col: 6; }
+[data-column='h'] { --col: 7; }
+[data-row='1'] { --row: 0; }
+[data-row='2'] { --row: 1; }
+[data-row='3'] { --row: 2; }
+[data-row='4'] { --row: 3; }
+[data-row='5'] { --row: 4; }
+[data-row='6'] { --row: 5; }
+[data-row='7'] { --row: 6; }
+[data-row='8'] { --row: 7; }

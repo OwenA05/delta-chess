@@ -1,4 +1,4 @@
-// The chess pieces, in two shapes. Their colors are in look.css.
+// The chess pieces, in the style picked in Settings.
 import { useLook } from '../lib/look.js'
 
 // A `piece-detail` is a line drawn on a piece, and a `piece-line` sticks out of it.
@@ -102,11 +102,12 @@ const MODERN = {
 // than the ones picked in Settings.
 export function Piece({ type, color, look, className = '', children, ...rest }) {
   const picked = useLook('pieces')
-  const shapes = (look ?? picked).startsWith('modern') ? MODERN : CLASSIC
+  const style = look ?? picked
+  const shapes = { classic: CLASSIC, modern: MODERN }[style]
   return (
-    <svg viewBox="0 0 45 45" className={`piece ${color === 'w' ? 'white' : 'black'} ${className}`} {...rest}>
+    <svg viewBox="0 0 45 45" className={`piece ${color === 'w' ? 'white' : 'black'} ${shapes ? '' : 'art'} ${className}`} {...rest}>
       {children}
-      {shapes[type]}
+      {shapes ? shapes[type] : <image href={`/looks/${style}/${color}${type.toUpperCase()}.svg`} width="45" height="45" />}
     </svg>
   )
 }

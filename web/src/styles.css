@@ -162,6 +162,7 @@ main.play { grid-template: 'them side' auto 'board side' auto 'you side' auto / 
 .black > .piece-eye { fill: var(--black-line); stroke: none; }
 /* On a board the black pieces are solid. Anywhere else, a light edge keeps them easy to see. */
 :is(.board, .look) .piece.black > :not(.piece-detail, .piece-inlay, .piece-eye) { stroke: var(--black); }
+.piece.black.art:not(.board *, .look *) { filter: drop-shadow(0 0 0.6px #fff) drop-shadow(0 0 0.6px #fff); }
 
 /* Read out by screen readers, but not drawn. */
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -454,19 +455,20 @@ main.endless { --above: 220px; } /* no buttons above the board */
 .puzzle-empty { justify-items: start; width: 100%; }
 
 /* Settings */
-dialog { width: min(560px, calc(100vw - 32px)); padding: 0; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+dialog { width: min(640px, calc(100vw - 32px)); padding: 0; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 dialog::backdrop { background: #0009; }
 .settings { display: grid; gap: 16px; padding: 22px; }
 .settings-head { display: flex; align-items: center; justify-content: space-between; }
 .settings-head h2 { font-size: 24px; }
-fieldset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
+fieldset { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
 legend { padding: 0 0 10px; font-weight: 600; }
 .look { position: relative; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 10px; outline: 3px solid transparent; outline-offset: 2px; cursor: pointer; }
 .look:has(:checked) { outline-color: var(--mark); }
 .look:has(:focus-visible) { outline-color: var(--text); }
 .look input { position: absolute; opacity: 0; pointer-events: none; }
-.look .piece { width: 100%; height: auto; background: var(--board-light); }
-.look .piece:last-child { background: var(--board-dark); }
+.look span { --col: 3; --row: 6; aspect-ratio: 1; background-color: var(--board-light); }
+.look .dark { --col: 4; background-color: var(--board-dark); }
+.look .piece { width: 100%; height: 100%; }
 
 /* Delta: what it has learned */
 .phases > div { display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 0 10px; min-height: 68px; padding: 10px 20px; font-size: 17px; font-weight: 600; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }

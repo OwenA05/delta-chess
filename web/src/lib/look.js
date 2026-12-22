@@ -1,16 +1,19 @@
-// The board and pieces you picked in Settings. Their colors are in look.css.
+// The board, its texture and the pieces you picked in Settings. Their colors are in look.css.
 import { useSyncExternalStore } from 'react'
 
 export const LOOKS = {
-  board: { gray: 'Gray', brown: 'Brown', green: 'Green', blue: 'Blue', teal: 'Teal', red: 'Red' },
-  // The shape, then the color.
+  board: { gray: 'Gray', brown: 'Brown', green: 'Green', blue: 'Blue', teal: 'Teal', red: 'Red', purple: 'Purple', gold: 'Gold' },
+  texture: { plain: 'Plain', marble: 'Marble', wood: 'Wood', stone: 'Stone' },
+  // Classic and Modern are drawn in pieces.jsx. The others are pictures in public/looks.
   pieces: {
-    'classic-black': 'Classic',
-    'classic-wood': 'Classic, wood',
-    'classic-gold': 'Classic, gold',
-    'modern-black': 'Modern',
-    'modern-wood': 'Modern, wood',
-    'modern-gold': 'Modern, gold',
+    classic: 'Classic',
+    modern: 'Modern',
+    chessnut: 'Chessnut',
+    celtic: 'Celtic',
+    fantasy: 'Fantasy',
+    spatial: 'Spatial',
+    papercut: 'Papercut',
+    cartoon: 'Cartoon',
   },
 }
 
@@ -33,5 +36,5 @@ const subscribe = (listener) => {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
-// `kind` is "board" or "pieces".
+// `kind` is "board", "texture" or "pieces".
 export const useLook = (kind) => useSyncExternalStore(subscribe, () => look[kind])
