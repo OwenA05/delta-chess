@@ -1,10 +1,12 @@
 import { useId, useMemo } from 'react'
 import { Chessboard } from 'react-chessboard'
-import { BEST_ARROW, BOARD_LOOK, moveArrow } from '../lib/board.js'
+import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow } from '../lib/board.js'
 import Badge from './Badge.jsx'
 import Icon from './Icon.jsx'
 
 const YOUR_ARROW = 'var(--wrong)'
+// Two arrows to one square stop a bit earlier, so both heads can be seen.
+const TWO_ARROWS = { ...ARROWS, sameTargetArrowLengthReducerDenominator: 3 }
 
 // One mistake on a small board: your move in red, and the better one in green.
 export default function Mistake({ mistake, onReview }) {
@@ -26,6 +28,7 @@ export default function Mistake({ mistake, onReview }) {
             allowDrawingArrows: false,
             showNotation: false,
             arrows,
+            arrowOptions: TWO_ARROWS,
           }}
         />
       </div>

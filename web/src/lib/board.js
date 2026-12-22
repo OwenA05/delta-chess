@@ -11,18 +11,19 @@ export const BOARD_LOOK = {
   lightSquareNotationStyle: { color: 'var(--board-light-text)', fontWeight: 700 },
 }
 
-// Right-click and drag draws an arrow. Shift and Ctrl change its color.
+// Right-click and drag draws an arrow, which shows once you let go. Shift and Ctrl change its
+// color. Sizes are parts of a square: 4 is a quarter.
 export const ARROWS = {
   color: 'var(--arrow)',
   secondaryColor: 'var(--arrow-shift)',
   tertiaryColor: 'var(--arrow-ctrl)',
-  arrowLengthReducerDenominator: 8,
-  sameTargetArrowLengthReducerDenominator: 4,
-  arrowWidthDenominator: 5,
-  activeArrowWidthMultiplier: 0.9,
-  opacity: 0.85,
-  activeOpacity: 0.6,
+  arrowWidthDenominator: 4,
+  arrowLengthReducerDenominator: 5, // puts the tip on the middle of the square
+  sameTargetArrowLengthReducerDenominator: 5, // the same, so aiming never moves other arrows
   arrowStartOffset: 0.3,
+  opacity: 0.85,
+  activeOpacity: 0, // hidden while you are still dragging
+  activeArrowWidthMultiplier: 1,
 }
 
 export const BEST_ARROW = 'var(--best)' // the best move
