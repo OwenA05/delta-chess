@@ -240,6 +240,8 @@ main.review { grid-template: 'picker them side' auto 'picker board side' auto 'p
 .online li button:focus-visible { outline-offset: -2px; }
 .game-picker li .muted { display: block; font-size: 13px; }
 .online li strong + .muted { display: inline; }
+.online .clock { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; white-space: nowrap; vertical-align: bottom; }
+.online .clock .icon { color: var(--mark); }
 .game-picker .archive li button { flex: none; margin-left: auto; padding: 6px 8px; min-height: 36px; font-size: 14px; background: var(--panel); }
 .game-picker .archive li .line { font-size: 13px; }
 .game-picker .archive h2 { display: none; } /* the tab says it already */

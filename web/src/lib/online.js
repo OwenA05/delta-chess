@@ -33,10 +33,10 @@ async function ask(site, url, { missing, ...options }) {
   return response
 }
 
-// "5+3" for five minutes and three extra seconds a move.
+// "5+3" for five minutes and three extra seconds a move, or just "5" with no extra seconds.
 function clockText(seconds, extra) {
-  if (seconds < 60) return `${seconds}s+${extra}`
-  return `${Number((seconds / 60).toFixed(1))}+${extra}`
+  const start = seconds < 60 ? `${seconds}s` : `${Number((seconds / 60).toFixed(1))}`
+  return extra ? `${start}+${extra}` : start
 }
 const daysText = (days) => `${days} ${days === 1 ? 'day' : 'days'} a move`
 
@@ -113,7 +113,7 @@ function lichessEntries(games, username) {
         id: game.id,
         pgn: game.pgn,
         playedAt: game.createdAt,
-        time: game.clock ? clockText(game.clock.initial, game.clock.increment) : game.daysPerTurn ? daysText(game.daysPerTurn) : 'No clock',
+        time: game.clock ? clockText(game.clock.initial, game.clock.increment) : game.daysPerTurn ? daysText(game.daysPerTurn) : null,
         white: player(game.players.white),
         black: player(game.players.black),
         winner: game.winner?.[0],
@@ -144,7 +144,7 @@ async function findOnChessCom(username, signal, most = MOST_GAMES) {
     if (found.length >= most) break
   }
   const time = (control) => {
-    if (typeof control !== 'string') return 'No clock'
+    if (typeof control !== 'string') return null
     const [, days] = control.split('/') // "1/86400" is one move a day
     if (days) return daysText(Number(days) / 86400)
     const [seconds, extra = 0] = control.split('+').map(Number)

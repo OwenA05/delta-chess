@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { Me } from '../lib/me.js'
 import { fetchLichessGame, readLichessLink, savedUsername, saveUsername, SITES } from '../lib/online.js'
+import Icon from './Icon.jsx'
 import Outcome from './Outcome.jsx'
 
 // The last list from each site, kept because opening a game starts this box afresh.
@@ -86,7 +87,8 @@ export default function OnlineGames({ site, onPick }) {
                   {game.opponent.rating && <span className="muted"> {game.opponent.rating}</span>}
                 </span>
                 <span className="muted">
-                  {new Date(game.playedAt).toLocaleDateString([], { dateStyle: 'medium' })} · {game.time}
+                  {new Date(game.playedAt).toLocaleDateString([], { dateStyle: 'medium' })}
+                  {game.time && <span className="clock" role="img" aria-label={`Clock: ${game.time}`}><Icon name="clock" size={14} />{game.time}</span>}
                 </span>
               </button>
             </li>
