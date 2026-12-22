@@ -27,7 +27,8 @@ export const handle = (read, save) => async (request, response) => {
     if (!request.headers['content-type']?.startsWith('application/json')) return reply(415, {})
     reply(await save(await readBody(request)), {})
   } catch (error) {
-    if (!error.status) console.error('Answering the website:', error)
+    // Says which request failed, because every part of the site shares this.
+    if (!error.status) console.error(`Answering ${request.method} ${request.url}:`, error)
     reply(error.status ?? 500, {})
   }
 }
