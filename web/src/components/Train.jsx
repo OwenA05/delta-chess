@@ -124,7 +124,7 @@ export default function Train({ active, archive, champion, onReview }) {
 
         <section className="archive">
           <h2>Notebook</h2>
-          <p><strong>{archive.notebook.size.toLocaleString()}</strong> positions</p>
+          <p><strong>{archive.notebook.size.toLocaleString()}</strong> {archive.notebook.size === 1 ? 'position' : 'positions'}</p>
           {simulated.length > 0 && (
             <table className="summary">
               <thead>

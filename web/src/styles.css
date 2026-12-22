@@ -58,6 +58,11 @@ main.empty { display: grid; gap: 16px; justify-content: center; grid-template-co
 .summary th, .summary td { padding: 5px 10px; text-align: center; overflow-wrap: anywhere; }
 .summary td { white-space: nowrap; }
 .summary tbody th { text-align: left; font-weight: 500; white-space: nowrap; }
+/* On a phone, long names wrap between words instead of pushing the table off the screen. */
+@media (max-width: 400px) {
+  .summary tbody th { white-space: normal; }
+  .summary thead th { overflow-wrap: normal; }
+}
 .summary td { font-variant-numeric: tabular-nums; }
 .summary .changed td:nth-child(3) { color: var(--good); font-weight: 700; }
 .summary caption { padding: 10px 10px 8px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; }
@@ -141,7 +146,7 @@ h3 { margin: 0 0 4px; font-size: 16px; }
 .move.own:not(.selected) { background: color-mix(in srgb, var(--mark) 18%, transparent); }
 /* The opening's name, above the moves */
 .opening { display: grid; gap: 2px; justify-items: start; font-size: 15px; line-height: 1.3; }
-.opening button { min-height: 0; padding: 2px 0; color: var(--muted); font-size: 15px; font-weight: 500; text-align: left; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; }
+.opening button { min-height: 0; padding: 4px 0; color: var(--muted); font-size: 15px; font-weight: 500; text-align: left; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; }
 /* As tall as the board, with the move list taking whatever room is left. */
 .fitted { height: calc(min(100vh - 106px, 100vw - 660px) - 38px); min-height: 600px; }
 .fitted > * { flex: none; }
