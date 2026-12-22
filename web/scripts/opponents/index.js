@@ -1,6 +1,6 @@
 // The older Deltas, newest first. The number goes up with each new way of thinking. The
 // names in quotes, like 'rust-1', are in saved games, so they never change.
-// You can play them yourself, and so can the champion, in the Delta tab or with `npm run match`.
+// You can play them yourself, and so can the champion, with `npm run match`.
 import { ORIGINAL_WEIGHTS } from '../../src/lib/weights.js'
 
 // Loaded only when a Delta is made, so pages that just show the names stay small.

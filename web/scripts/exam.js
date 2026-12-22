@@ -13,7 +13,6 @@ import { loadBrain } from '../src/lib/brain.js'
 import { OPENINGS } from '../src/lib/openings.js'
 import { emptyScore, gamesIn, pointsIn, provenBetter } from '../src/lib/proof.js'
 import { ORIGINAL_WEIGHTS } from '../src/lib/weights.js'
-import { report } from './report.js'
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url))
 const NEW_EYES = process.env.NEW_EYES ?? here('../../lessons/new-eyes.json')
@@ -83,13 +82,11 @@ function main() {
     })
     worker.on('message', (results) => {
       results.forEach((result) => score[result]++)
-      report({ score, part: Math.min(1, gamesIn(score) / games) })
       if (gamesIn(score) % 40 === 0) console.log(`${gamesIn(score)} games: ${percent()}`)
       if (gamesIn(score) < games) return deal(worker)
       console.log(`${score.wins} won, ${score.draws} drawn, ${score.losses} lost: ${percent()}`)
       if (!simple) {
         const passed = provenBetter(score)
-        report({ passed })
         if (passed) {
           copyFileSync(NEW_EYES, DELTA_EYES)
           console.log('The new eyes are clearly better, so Delta now uses them.')

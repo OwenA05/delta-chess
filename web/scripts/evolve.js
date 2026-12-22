@@ -59,7 +59,7 @@ evolve({
     const next = crownNext(old, weights, titleMatch)
     champion = next
     save(async () => {
-      if (!(await storage.saveChampion(next))) throw new Error('Someone else was crowned in the meantime, maybe on the website.')
+      if (!(await storage.saveChampion(next))) throw new Error('Someone else was crowned in the meantime.')
     })
     return next
   },

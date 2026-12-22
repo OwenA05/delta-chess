@@ -4,7 +4,6 @@ import { defineConfig } from 'vite'
 import archivePlugin from './scripts/archive-plugin.js'
 import coachPlugin from './scripts/coach-plugin.js'
 import puzzlesPlugin from './scripts/puzzles-plugin.js'
-import schoolPlugin from './scripts/school-plugin.js'
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url))
 
@@ -17,7 +16,6 @@ export default defineConfig({
     coachPlugin(process.env.COACH_DIR ?? here('../coach')),
     // Your rating in the Puzzles tab.
     puzzlesPlugin(process.env.PUZZLES_DIR ?? here('../puzzles')),
-    schoolPlugin(),
     // So the page notices when a sound is added or swapped.
     { name: 'watch-sounds', configureServer: (server) => void server.watcher.add(here('../gamesounds')) },
   ],

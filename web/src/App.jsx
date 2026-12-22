@@ -27,7 +27,7 @@ export default function App() {
   useEffect(() => sessionStorage.setItem('tab', tab), [tab])
   const [review, setReview] = useState(() => ({ key: 0, game: readGame(famousGame) }))
   const archive = useArchive()
-  const { champion, ...championship } = useChampion()
+  const { champion, loadError } = useChampion()
   const you = useMe()
 
   // `color` is the side to show at the bottom. Without it, look for your name. `ply` is the
@@ -70,7 +70,7 @@ export default function App() {
     </button>
   )
 
-  // Every page stays loaded, so switching tabs never loses your place or stops training.
+  // Every page stays loaded, so switching tabs never loses your place.
   return (
     <Me value={you}>
       <header>
@@ -91,9 +91,9 @@ export default function App() {
 
       <Home active={tab === 'home'} onGo={go} />
 
-      {championship.loadError && (
+      {loadError && (
         <p className="error banner" role="alert">
-          Couldn't open the champion Delta, so this page can't start. {championship.loadError}
+          Couldn't open the champion Delta, so this page can't start. {loadError}
         </p>
       )}
       {champion && (
@@ -102,7 +102,7 @@ export default function App() {
 
       <Endless active={tab === 'puzzles'} />
       <Coach active={tab === 'coach'} onReview={reviewCoachGame} />
-      <Delta active={tab === 'delta'} archive={archive} champion={champion} championship={championship} onReview={openReview} />
+      <Delta active={tab === 'delta'} archive={archive} champion={champion} onReview={openReview} />
 
       <Review key={review.key} game={review.game} startFlipped={review.flipped} startPly={review.ply} savedLines={review.lines} active={tab === 'review'} champion={champion} onLoad={load} pastGames={pastGames} />
     </Me>

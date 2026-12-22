@@ -2,7 +2,8 @@
 //   npm run lessons              2 million positions
 //   npm run lessons -- 500000    half a million
 //
-// They're added to the lessons you already have, in lessons/positions.bin.
+// They're added to the lessons you already have, in lessons/positions.bin. Press Ctrl+C to
+// stop early and keep the ones made so far.
 //
 // Delta plays quick, slightly clumsy games against itself, some of them starting from
 // positions in your saved games. Full-strength Stockfish then says who's winning in
@@ -20,7 +21,6 @@ import { Chess } from 'chess.js'
 import { loadBrain } from '../src/lib/brain.js'
 import { ORIGINAL_WEIGHTS } from '../src/lib/weights.js'
 import { LESSON_BYTES } from './lesson-size.js'
-import { report } from './report.js'
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url))
 const STOCKFISH = process.env.STOCKFISH ?? 'stockfish'
@@ -56,7 +56,8 @@ function write(buffer, at, chess, stockfishScore, deltaScore) {
 const randomFrom = (list) => list[Math.floor(Math.random() * list.length)]
 
 function startStockfish() {
-  const stockfish = spawn(STOCKFISH, { env: { ...process.env, PATH } })
+  // Detached, so Ctrl+C reaches only this script, which then saves the lessons.
+  const stockfish = spawn(STOCKFISH, { env: { ...process.env, PATH }, detached: true })
   const tell = (line) => stockfish.stdin.write(`${line}\n`)
   let score = 0
   let answer
@@ -170,7 +171,6 @@ async function main() {
         console.error(`Couldn't add the new lessons: ${error.message}`)
         process.exit(1)
       }
-      report({ made, part: 1 })
       const total = statSync(file).size / LESSON_BYTES
       console.log(`Added ${made.toLocaleString()} lessons. You now have ${total.toLocaleString()} in lessons/positions.bin`)
       process.exit()
@@ -178,7 +178,7 @@ async function main() {
   }
   // Stopping throws away unfinished lessons, but mustn't interrupt adding finished ones.
   process.on('SIGTERM', () => finished || process.exit(1))
-  process.on('SIGUSR2', finish) // the website's "That's enough" button
+  process.on('SIGINT', () => (made ? finish() : process.exit(130)))
   console.log(`Making ${wanted.toLocaleString()} lessons. ${starts.length} positions from saved games to start from. ${HELPERS} helpers.`)
   Array.from({ length: HELPERS }, () => {
     const worker = new Worker(new URL(import.meta.url), {
@@ -186,6 +186,7 @@ async function main() {
       resourceLimits: { maxYoungGenerationSizeMb: 8, maxOldGenerationSizeMb: 128 },
     })
     worker.on('error', (error) => {
+      if (finished) return
       console.error(error.message)
       process.exit(1)
     })
@@ -193,7 +194,6 @@ async function main() {
       if (finished) return
       output.write(batch)
       made += batch.length / LESSON_BYTES
-      report({ made, part: made / wanted })
       if (Date.now() - shown > 10_000) {
         shown = Date.now()
         const left = ((wanted - made) * (Date.now() - began)) / made / 60_000

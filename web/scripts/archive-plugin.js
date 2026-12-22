@@ -1,9 +1,11 @@
-// Lets the website save things as files: one JSON file per finished game, one for the
-// champion Delta, and one for the clues its variants leave behind.
+// Lets the website save finished games as files, and read what Delta has learned.
+import { readFile } from 'node:fs/promises'
 import { addToNotebook, goodMovesFor } from '../src/lib/notebook.js'
 import { summarize } from '../src/lib/summary.js'
 import { handle } from './api.js'
 import { openStorage } from './storage.js'
+
+const EYES_FILE = new URL('../src/lib/learned-eyes.json', import.meta.url)
 
 export default function archivePlugin() {
   const storage = openStorage()
@@ -47,30 +49,16 @@ export default function archivePlugin() {
     return { size: book.size, moves: [] }
   }
 
-  const saveChampion = async (champion) => {
-    if (!Number.isInteger(champion?.generation) || typeof champion.weights !== 'object') return 400
-    return (await storage.saveChampion(champion)) ? 200 : 409
-  }
-
-  const isPlayer = (player) =>
-    player?.weights &&
-    typeof player.weights === 'object' &&
-    ['wins', 'draws', 'losses'].every((key) => Number.isInteger(player.score?.[key]))
-
-  // Not safe to send twice: each POST adds another line. The website never retries it.
-  const saveClue = async (clue) => {
-    if (!Array.isArray(clue?.players) || clue.players.length < 2 || !clue.players.every(isPlayer)) return 400
-    await storage.saveClue(clue)
-    return 200
-  }
+  const readEyes = async () => ({ lessons: JSON.parse(await readFile(EYES_FILE, 'utf8')).lessons })
+  const readOnly = async () => 405
 
   const attach = (server) => {
     // Start on the notebook straight away, so the page doesn't wait for it.
     loadNotebook().catch((error) => console.error('Building the notebook:', error))
     server.middlewares.use('/api/games', handle(async () => (await storage.readGames()).map(summarize), saveGame))
-    server.middlewares.use('/api/champion', handle(storage.readChampion, saveChampion))
-    server.middlewares.use('/api/clues', handle(storage.readClues, saveClue))
-    server.middlewares.use('/api/notebook', handle(readNotebook, async () => 405))
+    server.middlewares.use('/api/champion', handle(storage.readChampion, readOnly))
+    server.middlewares.use('/api/eyes', handle(readEyes, readOnly))
+    server.middlewares.use('/api/notebook', handle(readNotebook, readOnly))
   }
   return { name: 'game-archive', configureServer: attach, configurePreviewServer: attach }
 }

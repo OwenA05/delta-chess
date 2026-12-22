@@ -11,7 +11,6 @@ import argparse
 import base64
 import json
 import math
-import os
 import time
 from pathlib import Path
 
@@ -27,12 +26,6 @@ WHOLE = 512  # the saved numbers are multiplied by this and rounded
 LARGEST = 1.98  # no number may grow bigger than this, so 32 pieces' worth still fits in 16 bits
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
-
-
-def report(**progress):
-    """Lets the website's Delta tab follow along."""
-    if "REPORT" in os.environ:
-        print("@" + json.dumps(progress), flush=True)
 
 
 class Eyes(nn.Module):
@@ -101,7 +94,6 @@ def train(args):
             return math.sqrt(sum(mistake(part, network).item() * len(part) for part in rows) / test) * 100
 
     before = exam(network=False)
-    report(before=before)
     print(f"Before learning, Delta's guess is off by {before:.2f} points out of 100")
     began = time.time()
     for epoch in range(1, args.epochs + 1):
@@ -116,11 +108,9 @@ def train(args):
                 eyes.look.weight.clamp_(-LARGEST, LARGEST)
                 eyes.look.bias.clamp_(-0.5, 0.5)
             total += loss.detach()
-        report(part=epoch / args.epochs)
         if epoch % args.report == 0 or epoch == args.epochs:
             learned = math.sqrt(total.item() / (count // args.batch)) * 100
             off_by = exam()
-            report(offBy=off_by)
             print(f"Lap {epoch:3}: off by {off_by:.2f} on new boards, {learned:.2f} on studied ones ({time.time() - began:.0f}s)")
     return eyes, count
 

@@ -65,14 +65,9 @@ Your games stay on your computer. Games against Delta are in `games/`, and every
 | ![The Coach tab grading 50 of Stockfish 2100's games against Delta: a graph of the accuracy in every game, and bars counting each kind of mistake](docs/images/coach.png) | ![A solved puzzle, with a card showing the points won, the new rating and a streak of five](docs/images/puzzles.png) |
 | Your accuracy in every game, and the mistakes you make most. | Endless puzzles that get harder as your rating goes up. |
 
-![The Delta tab: how much Delta has learned, its results against seven Stockfish levels, the four kinds of training, and each evaluation weight next to its original value](docs/images/delta.png)
+![The Delta tab: how much Delta has learned, its results against seven Stockfish levels, its training games, and each evaluation weight next to its original value](docs/images/delta.png)
 
-**Delta** shows what the engine has learned, and has four ways to improve it:
-
-- **Stockfish:** Delta plays Stockfish. Every graded position goes into a notebook, so it doesn't repeat its mistakes.
-- **Evolve:** Ten variants of Delta play a tournament. The best one becomes champion only if it wins a 200-game title match convincingly.
-- **Lessons:** Make training data, train a network and give it an exam.
-- **Matches:** Play the newest Delta against any older one.
+**Delta** shows what the engine has learned: how it does against each strength of Stockfish, how its evaluation weights have changed, and its training games. You train it [from the terminal](#train-delta-from-the-terminal).
 
 **Coach** learns from your own games. It loads your 50 newest games from Lichess or Chess.com, plus any you add yourself or open from a PGN file, and Stockfish grades them. A graph shows your accuracy in every game, your mistakes are sorted by tactic and by part of the game, and your biggest weaknesses are shown with examples. Mistakes with one clear answer become puzzles. You play each one out until the win is clear, with hints if you need them, then see what it won and why, next to what happened in your game. The ones you miss come back later.
 
@@ -98,7 +93,7 @@ Then open <http://localhost:5173>. The trained network and the compiled engine a
 
 ### Train Delta from the terminal
 
-Run these in `web`. They use the same code and saved files as the Delta tab, and the website doesn't have to be running. Ctrl+C stops them and keeps what's finished.
+Run these in `web`. The website doesn't have to be running. Ctrl+C stops them and keeps what's finished.
 
 | To do this | Run |
 | --- | --- |
@@ -106,7 +101,7 @@ Run these in `web`. They use the same code and saved files as the Delta tab, and
 | The same at full strength, starting from popular openings | `npm run train -- 100 full openings` |
 | Evolve the evaluation weights for 20 rounds | `npm run evolve -- 20` |
 
-If the website is open, reload it afterwards to see the results.
+In training games, every graded position goes into a notebook, so Delta doesn't repeat its mistakes. When evolving, ten variants of Delta play a tournament, and the best one becomes champion only if it wins a 200-game title match convincingly. If the website is open, reload it afterwards to see the results. To give Delta a better network, make training positions, train on them and run the exam, as below.
 
 ### Change the engine or train a network
 
@@ -123,7 +118,7 @@ If the website is open, reload it afterwards to see the results.
 | Check the website's main file is under 200 KB gzipped | `npm run build`, then `npm run check-size`, in `web` | |
 | Check Delta still loads and plays a legal move | `npm run check-delta` in `web` | |
 
-The Delta tab does the middle steps for you. On every push to main, [CI](.github/workflows/ci.yml) runs the engine tests, the last two checks, and checks that `delta.wasm` was rebuilt from the current Rust code.
+On every push to main, [CI](.github/workflows/ci.yml) runs the engine tests, the last two checks, and checks that `delta.wasm` was rebuilt from the current Rust code.
 
 ## How it works
 

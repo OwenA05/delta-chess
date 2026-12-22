@@ -98,7 +98,6 @@ export function useArchive() {
     games,
     positions,
     lookUp,
-    waiting: waiting.length,
     gradingId: grading?.id,
     loadError,
     gradeError,
