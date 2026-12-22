@@ -75,9 +75,9 @@ Your games stay on your computer. Games against Delta are in `games/`, and every
 
 Review and Coach also know 3,865 named openings. They name the opening, mark book moves, and show who left the book and where. A book move that Stockfish calls a mistake still gets a warning.
 
-There are five themes:
+In **Settings** you choose how it looks: the site's primary and secondary color, one of eight boards with an optional marble, wood or stone texture, and one of eight piece styles.
 
-![Four of the five themes](docs/images/themes.png)
+![Four different looks: blue marble, brown wood, green stone and purple marble, each with its own pieces](docs/images/looks.png)
 
 ## Run it
 
@@ -183,4 +183,4 @@ docs/decisions/  why some things are the way they are
 
 ## License
 
-[MIT](LICENSE). Stockfish, which the website installs separately, has its own license (GPL-3.0).
+[MIT](LICENSE). Stockfish, which the website installs separately, has its own license (GPL-3.0). Six of the piece styles are by other artists, under their own licenses: see the [credits](web/public/looks/CREDITS.md).
