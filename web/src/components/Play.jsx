@@ -16,16 +16,15 @@ import { createThinker } from '../lib/thinker.js'
 import { FULL_LEVEL, ratingOf } from '../lib/strength.js'
 import { describeThought, hasScore, scoreLine, thoughtScore } from '../lib/thoughts.js'
 import Icon from './Icon.jsx'
-import Logo from './Logo.jsx'
 import MoveList from './MoveList.jsx'
+import NewGame, { CHAMPION, pictureOf } from './NewGame.jsx'
+import { Piece } from './pieces.jsx'
 import Player from './Player.jsx'
 import Steps from './Steps.jsx'
 
 const REMEMBER_MS = 500 // a short pause before playing a remembered move
 const PIECE_NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
-const TIMES = { 100: 'Very fast (0.1 seconds)', 300: 'Fast (0.3 seconds)', [THINK_MS]: 'Normal (1 second)', 3000: 'Slow (3 seconds)', 10_000: 'Very slow (10 seconds)' }
 
-const CHAMPION = 'champion'
 const savedLevel = () => Number(localStorage.getItem('level')) || FULL_LEVEL
 const newGame = (playerColor, champion, opponent, level) => ({
   started: new Date(),
@@ -33,6 +32,7 @@ const newGame = (playerColor, champion, opponent, level) => ({
   opponent, // CHAMPION, or the name of an older Delta
   level, // only the champion has levels
   playerColor,
+  begun: false, // true once you've pressed a button to start. Moving a piece starts it too.
   moves: [],
   thoughts: {}, // what Delta thought about each of its moves, by place in `moves`
   remembered: 0, // how many of Delta's moves came from its notebook
@@ -73,6 +73,7 @@ export default function Play({ active, archive, champion, onReview }) {
   }
   const startNow = (color) => {
     start(color)
+    setGame((current) => ({ ...current, begun: true }))
     playSound('game-start')
   }
   const play = (move) => {
@@ -95,6 +96,7 @@ export default function Play({ active, archive, champion, onReview }) {
   const weak = !older && game.level < FULL_LEVEL
   const instant = weak || Boolean(older?.instant) // thinking time makes no difference
   const underway = game.moves.length > 0
+  const settingUp = !game.begun && !underway
   useEffect(() => {
     if (active && underway && yourTurn && !older && !weak) thinker.current.thinkAhead(game.moves, { weights: game.champion.weights })
   }, [active, underway, chess, yourTurn])
@@ -190,7 +192,7 @@ export default function Play({ active, archive, champion, onReview }) {
   const sides = useMemo(() => material(shown), [shown])
 
   // Stockfish's best move for you, worked out only while you want to see it.
-  const asking = showHint && active && yourTurn && latest
+  const asking = showHint && !settingUp && active && yourTurn && latest
   const fen = chess.fen()
   const reviewed = useLiveReviews({ stockfish: asking ? [fen] : [] }, null, () => setHintError(true))
   const hint = asking ? reviewed.stockfish?.[fen]?.[0] : undefined
@@ -204,12 +206,12 @@ export default function Play({ active, archive, champion, onReview }) {
   if (last) styles[last.from] = styles[last.to] = { backgroundColor: 'var(--last)' }
   for (const [square, style] of Object.entries(pickedStyles(chess, selected))) styles[square] = { ...styles[square], ...style }
 
+  const headline = () => {
+    if (ending.result === '1/2-1/2') return "It's a draw"
+    return ending.result === (game.playerColor === 'w' ? '1-0' : '0-1') ? 'You won!' : 'Delta won'
+  }
   const status = () => {
-    if (ending) {
-      const won = ending.result === (game.playerColor === 'w' ? '1-0' : '0-1')
-      const headline = ending.result === '1/2-1/2' ? "It's a draw" : won ? 'You won!' : 'Delta won'
-      return `${headline} (${ending.reason})`
-    }
+    if (ending) return `${headline()} (${ending.reason})`
     if (!yourTurn) return 'Delta is thinking…'
     return chess.isCheck() ? "You're in check. Your move." : 'Your move'
   }
@@ -227,89 +229,22 @@ export default function Play({ active, archive, champion, onReview }) {
   const lastDelta = chess.turn() === deltaColor ? game.moves.length - 2 : game.moves.length - 1
   const thought = game.thoughts[lastDelta]
 
-  const shownLevel = underway && !over ? game.level : level
-
   const finished = over && archive.games.find((record) => record.playedAt === game.started.toISOString())
 
   const deltaName = older ? older.label : CURRENT_NAME
-  const strength = older || game.level === FULL_LEVEL ? null : `Level ${game.level}, about ${ratingOf(game.level)}`
+  const strength = older || game.level === FULL_LEVEL ? null : `About ${ratingOf(game.level)}`
 
   return (
-    <main className="game play" hidden={!active}>
+    <main className={`game play ${settingUp ? 'before' : ''}`} hidden={!active}>
       <Player
         className="them"
         name={deltaName}
-        note={!over && !yourTurn ? 'Thinking…' : (strength ?? (older ? 'An older Delta' : 'Full strength'))}
+        note={!over && !yourTurn ? 'Thinking…' : strength}
         color={deltaColor}
         side={sides[deltaColor]}
         turn={!over && !yourTurn}
-        picture={<Logo size={34} />}
+        picture={<Icon name={pictureOf(game.opponent)} size={24} />}
       />
-
-      <div className="controls">
-        <div className="verdict">
-          {/* The names already show whose move it is, so this is only seen when there's more to say. */}
-          <p className={over || chess.isCheck() ? 'headline' : 'headline unseen'} aria-live="polite"><span className="unseen">{spoken()}</span><strong>{status()}</strong></p>
-          {finished && <button onClick={() => onReview(finished.pgn)}><Icon name="review" /> Review this game</button>}
-          {promotion && (
-            <div className="choices">
-              <span>Promote to:</span>
-              {Object.entries(PROMOTIONS).map(([piece, name]) => (
-                <button key={piece} onClick={() => play(chess.move({ ...promotion, promotion: piece }))}>
-                  {name}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="choices">
-            <label>
-              Opponent
-              <select
-                value={underway && !over ? game.opponent : opponent}
-                disabled={underway && !over}
-                onChange={(event) => {
-                  setOpponent(event.target.value)
-                  if (!over) start(game.playerColor, event.target.value)
-                }}
-              >
-                <option value={CHAMPION}>{CURRENT_NAME} (newest)</option>
-                {Object.entries(OPPONENTS).map(([name, { label }]) => <option key={name} value={name}>{label}</option>)}
-              </select>
-            </label>
-            <label>
-              Delta's thinking time
-              <select value={thinkMs} disabled={instant && !over} onChange={(event) => setThinkMs(Number(event.target.value))}>
-                {Object.entries(TIMES).map(([ms, label]) => <option key={ms} value={ms}>{label}</option>)}
-              </select>
-            </label>
-          </div>
-          {brainError && (
-            <p className="error" role="alert">Delta hit a problem and can't move. Resign to start a new game.</p>
-          )}
-          {(underway && !over ? game.opponent : opponent) === CHAMPION && (
-            <label>
-              <span className="ends">
-                <strong>Strength</strong>
-                <strong className="value">{shownLevel === FULL_LEVEL ? 'Full' : shownLevel}</strong>
-              </span>
-              <input
-                type="range"
-                min="1"
-                max={FULL_LEVEL}
-                value={shownLevel}
-                disabled={underway && !over}
-                onChange={(event) => {
-                  const strength = Number(event.target.value)
-                  setLevel(strength)
-                  localStorage.setItem('level', strength)
-                  if (!over) start(game.playerColor, opponent, strength)
-                }}
-              />
-              <span className="ends"><span>Easy</span><span>Full strength</span></span>
-            </label>
-          )}
-        </div>
-      </div>
 
       <div className="board-row">
         <div className="board">
@@ -334,83 +269,119 @@ export default function Play({ active, archive, champion, onReview }) {
       <Player
         className="you"
         name={yourName}
-        note={yourTurn ? 'Your move' : game.playerColor === 'w' ? 'White' : 'Black'}
+        note={yourTurn && !settingUp ? (chess.isCheck() ? 'Check!' : 'Your move') : null}
         color={game.playerColor}
         side={sides[game.playerColor]}
-        turn={yourTurn}
+        turn={yourTurn && !settingUp}
       />
 
-      <section className="review-side">
-        <section className="verdict">
-          <label className="check">
-            <Icon name="spark" />
-            Delta's thoughts
-            <input
-              type="checkbox"
-              checked={showThoughts}
-              onChange={(event) => {
-                setShowThoughts(event.target.checked)
-                localStorage.setItem('thoughts', event.target.checked ? 'on' : 'off')
-              }}
-            />
-          </label>
-          {showThoughts && lastDelta >= 0 && (
-            <>
-              {hasScore(thought) && (
-                <>
-                  <div className="thought-bar" aria-hidden="true">
-                    <div style={{ width: `${winChance(scoreLine(thought, deltaColor)) * 100}%` }} />
-                  </div>
-                </>
-              )}
-              <p className="best">
-                <strong>{game.moves[lastDelta]}</strong>
-                {hasScore(thought) && <span className="score">{thoughtScore(thought, deltaColor)}</span>}
+      <p className="unseen" aria-live="polite">{spoken()}{status()}</p>
+      {settingUp ? (
+        <NewGame
+          opponent={opponent}
+          onOpponent={(name) => {
+            setOpponent(name)
+            start('w', name)
+          }}
+          level={level}
+          onLevel={(strength) => {
+            setLevel(strength)
+            localStorage.setItem('level', strength)
+            start('w', opponent, strength)
+          }}
+          thinkMs={thinkMs}
+          onThinkMs={setThinkMs}
+          onStart={startNow}
+        />
+      ) : (
+        <section className="review-side">
+          {over && (
+            <div className="verdict result">
+              <strong>{headline()}</strong>
+              <span className="line">{ending.reason}</span>
+              {finished && <button onClick={() => onReview(finished.pgn)}><Icon name="review" /> Review</button>}
+            </div>
+          )}
+          {promotion && (
+            <div className="verdict promote">
+              {Object.entries(PROMOTIONS).map(([piece, name]) => (
+                <button key={piece} aria-label={name} title={name} onClick={() => play(chess.move({ ...promotion, promotion: piece }))}>
+                  <Piece type={piece} color={game.playerColor} width="44" height="44" />
+                </button>
+              ))}
+            </div>
+          )}
+          {brainError && <p className="verdict error" role="alert">Delta hit a problem and can't move. Resign to start a new game.</p>}
+          <section className="verdict">
+            <label className="check">
+              <Icon name="spark" />
+              Delta's thoughts
+              <input
+                type="checkbox"
+                checked={showThoughts}
+                onChange={(event) => {
+                  setShowThoughts(event.target.checked)
+                  localStorage.setItem('thoughts', event.target.checked ? 'on' : 'off')
+                }}
+              />
+            </label>
+            {showThoughts && lastDelta >= 0 && (
+              <>
+                {hasScore(thought) && (
+                  <>
+                    <div className="thought-bar" aria-hidden="true">
+                      <div style={{ width: `${winChance(scoreLine(thought, deltaColor)) * 100}%` }} />
+                    </div>
+                  </>
+                )}
+                <p className="best">
+                  <strong>{game.moves[lastDelta]}</strong>
+                  {hasScore(thought) && <span className="score">{thoughtScore(thought, deltaColor)}</span>}
+                </p>
+                <p className="muted">
+                  {thought ? describeThought(thought, deltaColor) : 'From memory'}
+                </p>
+              </>
+            )}
+          </section>
+
+          <section className="verdict">
+            <label className="check">
+              <Icon name="hint" />
+              Best move
+              <input
+                type="checkbox"
+                checked={showHint}
+                onChange={(event) => {
+                  setShowHint(event.target.checked)
+                  localStorage.setItem('hint', event.target.checked ? 'on' : 'off')
+                }}
+              />
+            </label>
+            {showHint && hintError && <p className="error" role="alert">Stockfish couldn't start. Reload the page to try again.</p>}
+            {showHint && !hintError && (
+              <p className="best" aria-live="polite">
+                {hint ? (
+                  <><strong>{readableLine(fen, hint.pv, 1)[0].san}</strong> <span className="score">{formatScore(hint)}</span></>
+                ) : (
+                  asking && <span className="line">…</span>
+                )}
               </p>
-              <p className="muted">
-                {thought ? describeThought(thought, deltaColor) : 'From memory'}
-              </p>
-            </>
+            )}
+          </section>
+
+          <MoveList moves={moves} ply={ply} onSelect={goTo} />
+          <Steps ply={ply} last={moves.length} active={active} onGo={goTo} />
+          {!latest && <button className="primary" onClick={() => goTo(moves.length)}>Back to the game</button>}
+          {over ? (
+            <button className="primary big" onClick={() => start('w')}>New game</button>
+          ) : underway ? (
+            <button onClick={() => setGame({ ...game, resigned: true })}><Icon name="flag" /> Resign</button>
+          ) : (
+            <button onClick={() => start('w')}>Back</button>
           )}
         </section>
-
-        <section className="verdict">
-          <label className="check">
-            <Icon name="hint" />
-            Best move
-            <input
-              type="checkbox"
-              checked={showHint}
-              onChange={(event) => {
-                setShowHint(event.target.checked)
-                localStorage.setItem('hint', event.target.checked ? 'on' : 'off')
-              }}
-            />
-          </label>
-          {showHint && hintError && <p className="error" role="alert">Stockfish couldn't start. Reload the page to try again.</p>}
-          {showHint && !hintError && (
-            <p className="best" aria-live="polite">
-              {hint ? (
-                <><strong>{readableLine(fen, hint.pv, 1)[0].san}</strong> <span className="score">{formatScore(hint)}</span></>
-              ) : (
-                asking && <span className="line">…</span>
-              )}
-            </p>
-          )}
-        </section>
-
-        <MoveList moves={moves} ply={ply} onSelect={goTo} />
-        <Steps ply={ply} last={moves.length} active={active} onGo={goTo} />
-        {!latest && <button className="primary" onClick={() => goTo(moves.length)}>Back to the game</button>}
-        {over || !game.moves.length ? (
-          <div className="new-game">
-            <button className="primary" onClick={() => startNow('w')}>{over ? 'New game as White' : 'Play as White'}</button>
-            <button onClick={() => startNow('b')}>{over ? 'New game as Black' : 'Play as Black'}</button>
-          </div>
-        ) : (
-          <button onClick={() => setGame({ ...game, resigned: true })}><Icon name="flag" /> Resign</button>
-        )}
-      </section>
+      )}
     </main>
   )
 }

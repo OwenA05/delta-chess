@@ -8,7 +8,7 @@ export default function Player({ name, note, color, side, turn, picture, classNa
   const { taken, lead } = side
   return (
     <section className={`player ${turn ? 'turn' : ''} ${className}`}>
-      <div className="picture">{picture ?? <Piece type="q" color={color} width="36" height="36" />}</div>
+      <div className="picture">{picture ?? <Piece type="p" color={color} width="36" height="36" />}</div>
       <div className="who">
         <strong>{name}</strong>
         {note && <span className="muted">{note}</span>}
