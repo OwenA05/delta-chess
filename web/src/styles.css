@@ -346,13 +346,16 @@ circle.draw { fill: var(--muted); stroke: var(--muted); stroke-width: 1; }
 .bar > .lit { background: var(--trend); }
 .openings li:not(.key li) { grid-template-columns: minmax(0, 16em) minmax(0, 1fr) 3em; padding-inline: 0; }
 .openings li > span:first-child { display: flex; align-items: center; }
-/* Soft, matte colors in a groove, which also outlines them */
-.openings { --won: #63944f; --draw: #7b7f86; --lost: #b04e46; --groove: var(--bg); }
-[data-theme='notebook'] .openings { --groove: var(--raised); }
-.openings .bar { display: flex; gap: 2px; height: 20px; padding: 3px; background: var(--groove); border-radius: min(var(--radius), 10px); }
-.openings .bar > span { position: static; border-radius: 0; }
-.openings .bar > span:first-child { border-start-start-radius: min(var(--radius), 7px); border-end-start-radius: min(var(--radius), 7px); }
-.openings .bar > span:last-child { border-start-end-radius: min(var(--radius), 7px); border-end-end-radius: min(var(--radius), 7px); }
+/* Wins stand out in the graph's color, and losses fade into a groove. Each part's round end lies
+   on top of the next part, so there are no straight cuts. */
+.openings { --won: var(--trend); --draw: color-mix(in srgb, var(--trend) 48%, var(--panel)); --lost: color-mix(in srgb, var(--text) 24%, var(--panel)); --groove: var(--bg); --end: min(var(--radius), 7px); }
+:is([data-theme='river'], [data-theme='notebook']) .openings { --lost: color-mix(in srgb, var(--text) 30%, var(--panel)); --groove: var(--raised); }
+.openings .bar { isolation: isolate; display: flex; height: 20px; padding: 3px; background: var(--groove); border-radius: min(var(--radius), 10px); }
+.openings .bar > span { position: relative; box-sizing: content-box; border-radius: var(--end); }
+.openings .bar > span:first-child { z-index: 2; }
+.openings .bar > span:nth-child(2) { z-index: 1; }
+.openings .bar > span + span { margin-left: -14px; padding-left: 14px; }
+.openings .bar > span:not(:last-child) { box-shadow: 2px 0 var(--groove); }
 .bar > .won, .swatch.won { background: var(--won); }
 .bar > .draw, .swatch.draw { background: var(--draw); }
 .bar > .lost, .swatch.lost { background: var(--lost); }
