@@ -6,7 +6,7 @@ import { accuracy, rateMove, winChance } from './rating.js'
 import { isEndgame } from './sacrifice.js'
 import { balance, findTactic } from './tactics.js'
 
-export const REPORT_VERSION = 2 // go up by one when reports change, so saved ones are redone
+export const REPORT_VERSION = 3 // go up by one when reports change, so saved ones are redone
 export const PHASES = { opening: 'Opening', middlegame: 'Middlegame', endgame: 'Endgame' }
 const OPENING_MOVES = 10
 const SHORTEST = 6 // games with fewer moves than this were called off
@@ -153,7 +153,7 @@ export function makeReport(record, game) {
       ...explain(move, lines[i], lines[i + 1]),
       book: opening.book[i],
       previous: game.moves[i - 1]?.lan,
-      puzzle: sure ? { line: check[0].pv.slice(0, 6) } : null,
+      puzzle: sure ? check[0] : null, // Stockfish's line and score for the puzzle
     })
   })
   const { name, eco, ply } = opening

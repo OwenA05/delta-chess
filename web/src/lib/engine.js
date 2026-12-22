@@ -47,11 +47,12 @@ export class Engine {
     return { from: move.slice(0, 2), to: move.slice(2, 4), promotion: move[4] }
   }
 
-  // Returns up to two candidate lines, best first, scored from White's side.
-  async analyse(fen, depth = DEPTH) {
+  // Returns up to two candidate lines, best first, scored from White's side. `only` limits the
+  // search to these moves, like ["e2e4", "d2d4"].
+  async analyse(fen, depth = DEPTH, only = []) {
     await this.newGame()
     this.worker.postMessage(`position fen ${fen}`)
-    const output = await this.ask(`go depth ${depth}`, 'bestmove')
+    const output = await this.ask(`go depth ${depth}${only.length ? ` searchmoves ${only.join(' ')}` : ''}`, 'bestmove')
 
     const sign = fen.split(' ')[1] === 'w' ? 1 : -1
     const lines = []
