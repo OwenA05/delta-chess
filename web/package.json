@@ -8,6 +8,8 @@
     "dev": "npm run copy-engine && vite",
     "build": "npm run copy-engine && vite build",
     "preview": "vite preview",
+    "train": "node scripts/train.js",
+    "evolve": "node scripts/evolve.js",
     "match": "node scripts/match.js",
     "lessons": "node scripts/make-lessons.js",
     "book": "node scripts/make-book.js",

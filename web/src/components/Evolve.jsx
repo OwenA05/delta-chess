@@ -100,7 +100,7 @@ export default function Evolve({ shown, onBusy, onMerged, champion, crown, unsav
           {problem && <p className="error" role="alert">{problem}</p>}
           {unsaved && (
             <p className="error" role="alert">
-              The new champion couldn't be saved. Check the site is still running.{' '}
+              The new champion couldn't be saved. Check the site is still running, and that Delta hasn't evolved somewhere else.{' '}
               <button type="button" onClick={retrySave}>Try again</button>
             </p>
           )}

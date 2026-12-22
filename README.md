@@ -96,6 +96,18 @@ npm run dev
 
 Then open <http://localhost:5173>. The trained network and the compiled engine are included, so you don't need Rust, Python or a GPU to play. Your games are saved in a `games` folder on your computer, and your puzzle rating in `puzzles`.
 
+### Train Delta from the terminal
+
+Run these in `web`. They use the same code and saved files as the Delta tab, and the website doesn't have to be running. Ctrl+C stops them and keeps what's finished.
+
+| To do this | Run |
+| --- | --- |
+| Play 100 training games against Stockfish 2400 and learn from them | `npm run train -- 100 2400` |
+| The same at full strength, starting from popular openings | `npm run train -- 100 full openings` |
+| Evolve the evaluation weights for 20 rounds | `npm run evolve -- 20` |
+
+If the website is open, reload it afterwards to see the results.
+
 ### Change the engine or train a network
 
 | To do this | Run | You also need |

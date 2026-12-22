@@ -9,15 +9,10 @@ import schoolPlugin from './scripts/school-plugin.js'
 const here = (path) => fileURLToPath(new URL(path, import.meta.url))
 
 export default defineConfig({
-  // Finished games go in ../games, the champion Delta in ../champion.json,
-  // and what its variants taught us in ../clues.jsonl. The environment variables point tests somewhere else.
+  // The environment variables point tests somewhere else. scripts/storage.js has more of them.
   plugins: [
     react(),
-    archivePlugin(
-      process.env.GAMES_DIR ?? here('../games'),
-      process.env.CHAMPION_FILE ?? here('../champion.json'),
-      process.env.CLUES_FILE ?? here('../clues.jsonl'),
-    ),
+    archivePlugin(),
     // Your own games from Lichess and Chess.com, for the Coach tab.
     coachPlugin(process.env.COACH_DIR ?? here('../coach')),
     // Your rating in the Puzzles tab.
