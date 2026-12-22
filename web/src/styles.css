@@ -346,12 +346,14 @@ circle.draw { fill: var(--muted); stroke: var(--muted); stroke-width: 1; }
 .bar > .lit { background: var(--trend); }
 .openings li:not(.key li) { grid-template-columns: minmax(0, 16em) minmax(0, 1fr) 3em; padding-inline: 0; }
 .openings li > span:first-child { display: flex; align-items: center; }
-.openings .bar { display: flex; gap: 2px; }
-.openings .bar > span { position: static; border-radius: 2px; }
-.bar > .won, .swatch.won { background: var(--won); }
-.bar > .draw, .swatch.draw { background: var(--tray); }
-.bar > .lost, .swatch.lost { background: var(--lost); }
-.swatch { width: 12px; height: 12px; border-radius: 3px; }
+/* Dark inside with a brighter outline, like the kings in Review's game list */
+.openings .bar { display: flex; gap: 4px; height: 18px; }
+.openings .bar > span { position: static; min-width: 10px; }
+.openings .bar > span, .swatch { background: color-mix(in srgb, var(--tint) 45%, #1d1e20); border: 2px solid color-mix(in srgb, var(--tint) 85%, #1d1e20); border-radius: min(var(--radius), 9px); }
+.bar > .won, .swatch.won { --tint: var(--won); }
+.bar > .draw, .swatch.draw { --tint: #8b8f96; }
+.bar > .lost, .swatch.lost { --tint: var(--lost); }
+.swatch { width: 14px; height: 14px; border-radius: min(var(--radius), 5px); }
 
 :is(.openings, .exits) .piece { display: inline-block; flex: none; width: 28px; height: 28px; margin-right: 6px; padding: 2px; vertical-align: middle; background: var(--tray); border-radius: min(var(--radius), 7px); }
 .exits { overflow: hidden; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); gap: 0 40px; width: 100%; margin: 0; padding: 0 20px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
