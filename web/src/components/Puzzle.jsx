@@ -5,6 +5,7 @@ import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles, PROMOTIONS } f
 import { Engine } from '../lib/engine.js'
 import { readableLine, readGame } from '../lib/game.js'
 import { material } from '../lib/material.js'
+import { useYourName } from '../lib/me.js'
 import { CHECK_DEPTH, chanceFor, GIVE_AWAY, puzzleEnd, scoreFor, settledGain } from '../lib/puzzle.js'
 import { playSound, soundOf } from '../lib/sound.js'
 import EvalBar from './EvalBar.jsx'
@@ -29,6 +30,7 @@ const REPLY_MS = 600 // how long the other side waits before replying
 // `card(result, hide)` makes something to put over the board at the end. `lookBack` starts at the
 // end, for a puzzle you've already done. `onBack` and `onAgain` get a button if they're given.
 export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, onMiss = () => {}, onFinish, onNext, onBack, onAgain, onReview, card, lookBack = false, children }) {
+  const yourName = useYourName()
   const { fen, finalFen } = puzzle
   const game = puzzle.from?.[0]
   const color = fen.split(' ')[1]
@@ -264,7 +266,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
             {carded && card(result, () => setCarded(false))}
           </div>
         </div>
-        {bar(color, 'You')}
+        {bar(color, yourName)}
       </div>
       <div className="puzzle-side">
         {children}

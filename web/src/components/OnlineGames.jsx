@@ -1,14 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { Me } from '../lib/me.js'
 import { fetchLichessGame, readLichessLink, savedUsername, saveUsername, SITES } from '../lib/online.js'
 
 // The last list from each site, kept because opening a game starts this box afresh.
 const lastSearches = {}
+const MOST_SHOWN = 20
 
 // Finds your recent games on one site. Calls onPick with a PGN and your color.
 export default function OnlineGames({ site, onPick }) {
   const { label, find, links } = SITES[site]
-  const [text, setText] = useState(() => savedUsername(site))
-  const [search, setSearch] = useState(lastSearches[site]) // { username, games, note }
+  const { me, found: yours } = useContext(Me)
+  const isMine = me?.site === site
+  const [text, setText] = useState(() => (isMine ? me.name : savedUsername(site)))
+  const [searched, setSearch] = useState(isMine ? undefined : lastSearches[site]) // { username, games, note }
+  // Your own games are here already, until you look for someone else.
+  const search = searched === undefined && isMine && yours ? { username: me.name, note: yours.note, games: yours.games.slice(0, MOST_SHOWN) } : searched
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const request = useRef(null)
@@ -37,7 +43,7 @@ export default function OnlineGames({ site, onPick }) {
       } else {
         const found = await find(typed, signal)
         if (signal.aborted) return
-        saveUsername(site, typed)
+        if (!isMine) saveUsername(site, typed)
         lastSearches[site] = { username: typed, ...found }
         setSearch(lastSearches[site])
       }

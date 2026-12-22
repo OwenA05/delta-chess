@@ -18,7 +18,6 @@ export const saveSite = (site) => localStorage.setItem('games-site', site)
 export const savedUsername = (site) => localStorage.getItem(`username-${site}`) ?? ''
 export const saveUsername = (site, username) => localStorage.setItem(`username-${site}`, username)
 const same = (a, b) => Boolean(a && b) && a.toLowerCase() === b.toLowerCase()
-export const isYou = (name) => Object.keys(SITES).some((site) => same(name, savedUsername(site)))
 
 async function ask(site, url, { missing, ...options }) {
   let response
@@ -47,6 +46,7 @@ const entry = ({ username, white, black, winner, ...rest }) => {
   return {
     ...rest,
     color,
+    you: color === 'w' ? white : black,
     opponent: color === 'w' ? black : white,
     result: !winner ? 'Draw' : winner === color ? 'Won' : 'Lost',
   }

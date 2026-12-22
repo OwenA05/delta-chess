@@ -7,10 +7,12 @@ Accepted
 2026-12-21 (recorded; the practice is older)
 
 ## Context
-The website saves games against Delta, Coach grades and puzzle progress, training data, and the record of contests between Deltas. The Coach tab also downloads a player's own games from Lichess or Chess.com. This is personal data, and the repository is public.
+The website saves games against Delta, Coach grades and puzzle progress, training data, and the record of contests between Deltas. The website also downloads a player's own games from Lichess or Chess.com. This is personal data, and the repository is public.
 
 ## Decision
-Save it only in folders on your own computer, all ignored by git: `games/`, `coach/`, `puzzles/`, `lessons/`, `clues.jsonl` and `game.pgn`. The site's own server is the Vite dev server running on your computer, which reads and writes these folders through `/api/...` routes. Lichess and Chess.com are called straight from the browser, only to download a player's games when asked, and nothing is sent anywhere else. Fonts and Stockfish are bundled, so the site loads nothing from the internet on its own.
+Save it only in folders on your own computer, all ignored by git: `games/`, `coach/`, `puzzles/`, `lessons/`, `clues.jsonl` and `game.pgn`. The site's own server is the Vite dev server running on your computer, which reads and writes these folders through `/api/...` routes. Lichess and Chess.com are called straight from the browser, only to download a player's games, and nothing is sent anywhere else. Fonts and Stockfish are bundled, so the site loads nothing from the internet until you ask it to.
+
+The name you enter on the Home page is kept in the browser. From then on, the site asks Lichess or Chess.com for that player's newest games each time it opens, until you press Change. (Added 2026-12-22. Before that, games were only downloaded on request.)
 
 The server also writes a `.gitignore` containing `*` in `coach/` and `puzzles/`, so those folders stay ignored even if the main `.gitignore` changes.
 

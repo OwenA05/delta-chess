@@ -82,6 +82,22 @@ export function makeRecord({ pgn, color, playedAt }) {
   }
 }
 
+// Turns up to `most` games into records, with breaks so the page doesn't freeze. Gives null
+// if `stopped` says to stop.
+export async function makeRecords(found, most, stopped) {
+  const good = []
+  for (const [i, game] of found.entries()) {
+    if (good.length === most) break
+    if (i % 10 === 0) {
+      await new Promise((resolve) => setTimeout(resolve))
+      if (stopped()) return null
+    }
+    const record = makeRecord(game)
+    if (record) good.push(record)
+  }
+  return good
+}
+
 // --- Learning from one game ---
 
 const phaseOf = (fen) => (isEndgame(fen) ? 'endgame' : Number(fen.split(' ')[5]) <= OPENING_MOVES ? 'opening' : 'middlegame')

@@ -16,7 +16,7 @@ import Train from './components/Train.jsx'
 import { useArchive } from './lib/archive.js'
 import { useChampion } from './lib/champion.js'
 import { readGame } from './lib/game.js'
-import { isYou } from './lib/online.js'
+import { Me, sameName, useMe } from './lib/me.js'
 
 // The game.pgn in the main project folder, if there is one.
 const [defaultPgn] = Object.values(
@@ -38,12 +38,15 @@ export default function App() {
   const [review, setReview] = useState(() => ({ key: 0, game: openDefaultGame() }))
   const archive = useArchive()
   const { champion, ...championship } = useChampion()
+  const you = useMe()
 
   // `color` is the side to show at the bottom. Without it, look for your name. `ply` is the
   // place to start at, and `lines` are Stockfish's, if the game was graded before.
   const load = (pgn, color, { ply, lines } = {}) => {
     const game = readGame(pgn)
-    const flipped = color ? color === 'b' : isYou(game.black.name)
+    const isYou = ({ name }) => name === 'You' || sameName(name, you.me?.name) // 'You' in games against Delta
+    const flipped = color ? color === 'b' : isYou(game.black)
+    for (const side of ['white', 'black']) if (you.me && isYou(game[side])) game[side] = { ...game[side], name: you.me.name }
     setReview(({ key }) => ({ key: key + 1, game, flipped, ply, lines }))
   }
 
@@ -79,7 +82,7 @@ export default function App() {
 
   // Every page stays loaded, so switching tabs never loses your place or stops training.
   return (
-    <>
+    <Me value={you}>
       <header>
         <h1>
           <button className="brand" aria-current={tab === 'home' ? 'page' : undefined} title="Home" onClick={() => go('home')}>
@@ -99,7 +102,7 @@ export default function App() {
         </nav>
       </header>
 
-      <Home active={tab === 'home'} games={archive.games} onGo={go} onReview={openReview} />
+      <Home active={tab === 'home'} onGo={go} />
 
       {championship.loadError && (
         <p className="error banner" role="alert">
@@ -126,6 +129,6 @@ export default function App() {
           <GamePicker onLoad={load} pastGames={pastGames} />
         </main>
       )}
-    </>
+    </Me>
   )
 }

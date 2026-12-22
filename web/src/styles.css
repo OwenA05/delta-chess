@@ -205,23 +205,22 @@ main.review { grid-template-rows: auto minmax(330px, 1fr) auto; }
 .game-picker .archive li button { padding: 6px 10px; min-height: 36px; font-size: 14px; }
 .game-picker .archive li .line { font-size: 14px; }
 
-/* Home */
-.home { max-width: 1120px; margin: 0 auto; }
-.home-top { display: grid; grid-template-columns: min(46vw, 100vh - 330px, 560px) minmax(0, 1fr); align-items: center; gap: 48px; margin: 12px 0 32px; }
-.welcome { display: grid; justify-items: start; gap: 20px; }
-.welcome h2 { font-size: clamp(28px, 3.4vw, 42px); text-wrap: balance; }
-.welcome > p:first-of-type { max-width: 46ch; font-size: 18px; color: var(--muted); }
-.home-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
-.home-buttons button { min-height: 50px; padding: 10px 17px; font-size: 17px; }
-.record { display: flex; gap: 36px; margin: 4px 0 0; }
-.record div { display: flex; flex-direction: column-reverse; }
-.record dt { color: var(--muted); font-size: 15px; }
-.record dd { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.last-game { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.rooms { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 12px; }
-.rooms button { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; justify-items: start; align-items: center; gap: 6px 10px; padding: 16px; text-align: left; font-weight: 400; background: var(--panel); border-radius: var(--radius); }
-.rooms strong { font-size: 17px; }
-.rooms button { grid-template-columns: auto auto; justify-content: start; }
+/* Home: a headline, who you are, and the way to everything else */
+.home { display: grid; grid-template-columns: minmax(0, 960px); place-content: center; gap: clamp(18px, 3.4vh, 34px); min-height: calc(100vh - 77px); padding-block: 16px 40px; }
+.home h2 { font-size: clamp(32px, 5.4vw, 62px); letter-spacing: -0.02em; text-align: center; text-wrap: balance; }
+.home h2 span { color: var(--mark); }
+.who-are-you { display: grid; gap: 10px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.who-are-you form { display: flex; flex-wrap: wrap; gap: 10px; }
+.who-are-you :is(input, button) { min-height: 54px; font-size: 18px; }
+.who-are-you .sites button { padding-inline: 16px; }
+.who-are-you input { flex: 1 1 200px; min-width: 0; padding-inline: 16px; }
+.who-are-you .primary { flex: 0 1 130px; font-size: 20px; }
+.account { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 54px; padding-left: 8px; }
+.account strong { font-size: 24px; overflow-wrap: anywhere; }
+.account button { margin-left: auto; min-height: 44px; font-size: 16px; }
+.doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(clamp(64px, 11vh, 108px), auto); gap: 10px; }
+.doors button { justify-content: flex-start; gap: 20px; padding: 10px 26px; font-size: 22px; font-weight: 700; box-shadow: inset 0 1px #ffffff14; }
+.doors button:not(.primary) .icon { color: var(--mark); }
 
 /* Coach */
 .coach { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 1200px; margin: 0 auto; }
@@ -370,8 +369,10 @@ legend { padding: 0 0 10px; font-weight: 600; }
   .puzzle-row { gap: 6px; }
   .puzzle .eval-bar { width: 22px; }
   .puzzle .eval-bar span { font-size: 9px; }
-  .home-top { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .home-top .board { order: 1; }
+  .home { min-height: 0; }
+  .who-are-you .primary { flex: 1 1 100%; }
+  .doors button { gap: 12px; padding: 8px 12px; font-size: 17px; text-align: left; }
+  .doors .icon { width: 28px; height: 28px; }
   main.train { grid-template-columns: minmax(0, 1fr); }
   main.game { grid-template: 'them' 'board' 'you' 'controls' 'side' / minmax(0, 1fr); gap: 12px; }
   main.play { grid-template: 'them' 'board' 'you' 'side' 'controls' / minmax(0, 1fr); }

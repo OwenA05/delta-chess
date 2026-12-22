@@ -5,6 +5,7 @@ import { CURRENT_NAME, OPPONENTS } from '../../scripts/opponents/index.js'
 import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles, PROMOTIONS } from '../lib/board.js'
 import { THINK_MS } from '../lib/version.js'
 import { readableLine } from '../lib/game.js'
+import { useYourName } from '../lib/me.js'
 import { material } from '../lib/material.js'
 import { recall } from '../lib/notebook.js'
 import { formatScore, winChance } from '../lib/rating.js'
@@ -39,6 +40,7 @@ const newGame = (playerColor, champion, opponent, level) => ({
 })
 
 export default function Play({ active, archive, champion, onReview }) {
+  const yourName = useYourName()
   const [game, setGame] = useState(() => newGame('w', champion, CHAMPION, savedLevel()))
   const [opponent, setOpponent] = useState(CHAMPION) // who to play next
   const [lookingAt, setLookingAt] = useState(null) // how many moves to show, or null for all
@@ -331,7 +333,7 @@ export default function Play({ active, archive, champion, onReview }) {
 
       <Player
         className="you"
-        name="You"
+        name={yourName}
         note={yourTurn ? 'Your move' : game.playerColor === 'w' ? 'White' : 'Black'}
         color={game.playerColor}
         side={sides[game.playerColor]}

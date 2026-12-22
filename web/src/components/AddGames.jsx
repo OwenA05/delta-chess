@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { gamesOf, makeRecord, readPgnFile } from '../lib/coach.js'
+import { gamesOf, makeRecords, readPgnFile } from '../lib/coach.js'
 import { savedUsername, saveUsername, SITES } from '../lib/online.js'
 
 const AMOUNTS = [50, 100, 200, 500]
 const spare = (most) => Math.ceil(most * 1.3) + 5 // some games turn out to be too short
-const breathe = () => new Promise((resolve) => setTimeout(resolve))
 const count = (number, word = 'game') => `${number} ${word}${number === 1 ? '' : 's'}`
 
 // Gets your games from a chess site or a file, and hands them to the coach.
@@ -43,17 +42,9 @@ export default function AddGames({ coaching, first, onAdded }) {
   }
 
   const keep = async (found, signal, note) => {
-    const good = []
-    for (const [i, game] of found.entries()) {
-      if (good.length === amount) break
-      if (i % 10 === 0) {
-        setBusy('Reading')
-        await breathe() // so the page doesn't freeze
-        if (signal.aborted) return
-      }
-      const record = makeRecord(game)
-      if (record) good.push(record)
-    }
+    setBusy('Reading')
+    const good = await makeRecords(found, amount, () => signal.aborted)
+    if (!good) return
     const added = await coaching.add(good)
     onAdded()
     setMessage([added ? `${count(added, 'new game')}` : 'No new games', note].filter(Boolean).join('. '))
@@ -94,7 +85,7 @@ export default function AddGames({ coaching, first, onAdded }) {
   }
 
   const startOver = () => {
-    if (window.confirm('Remove all the games, grades and puzzles from the Coach tab? This can\'t be undone.')) run('Removing', coaching.startOver)
+    if (window.confirm('Remove all the games, grades and puzzles from the Coach tab, for every name you\'ve used? This can\'t be undone.')) run('Removing', coaching.startOver)
   }
 
   const { label } = SITES[site]

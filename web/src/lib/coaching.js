@@ -5,6 +5,7 @@ import { loadBook } from './book.js'
 import { answered, makeReport, puzzlePlaces, REPORT_VERSION } from './coach.js'
 import { Engine } from './engine.js'
 import { readGame } from './game.js'
+import { sameName } from './me.js'
 
 const CHECK_DEPTH = 20 // how hard to look before something becomes a puzzle
 const LINE_LENGTH = 12
@@ -63,8 +64,14 @@ function grade(record, onProgress, onDone, onError) {
   }
 }
 
-export function useCoaching() {
-  const [games, setGames] = useState([])
+// `name` is who you are. Only that player's games are used, and the rest stay saved.
+export function useCoaching(name) {
+  const [everyone, setGames] = useState([])
+  const newest = useRef(everyone)
+  newest.current = everyone
+  // A game you added under another name has yours in `player`.
+  const isYours = (record) => !name || sameName(record.you.name, name) || sameName(record.player, name)
+  const games = useMemo(() => everyone.filter(isYours), [everyone, name])
   const [progress, setProgress] = useState({}) // how each puzzle is going
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState(null)
@@ -132,8 +139,10 @@ export function useCoaching() {
     },
     // Returns how many of these games are new.
     add: async (records) => {
-      const known = new Set(games.map(({ id }) => id))
-      const fresh = [...new Map(records.map((record) => [record.id, record])).values()].filter(({ id }) => !known.has(id))
+      const known = new Map(newest.current.map((record) => [record.id, record]))
+      const fresh = [...new Map(records.map((record) => [record.id, known.get(record.id) ?? record])).values()]
+        .filter((record) => !known.has(record.id) || !isYours(record))
+        .map((record) => (isYours(record) ? record : { ...record, player: name }))
       for (const record of fresh) await request({ game: record })
       put(fresh)
       return fresh.length

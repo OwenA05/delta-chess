@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
-import { allMistakes, makePuzzles, puzzleState } from '../lib/coach.js'
+import { useContext, useEffect, useMemo, useState } from 'react'
+import { allMistakes, makePuzzles, makeRecords, puzzleState } from '../lib/coach.js'
 import { useCoaching } from '../lib/coaching.js'
+import { Me } from '../lib/me.js'
 import { addResult, isBig, newRun, saveBest } from '../lib/run.js'
 import AddGames from './AddGames.jsx'
 import OpeningReport from './OpeningReport.jsx'
@@ -9,13 +10,33 @@ import Weaknesses from './Weaknesses.jsx'
 
 // Finds what goes wrong in your own games, and turns it into practice.
 // Calls onReview with a saved game and a place in it.
+const NEWEST = 50 // how many of your games are added for you
+
 export default function Coach({ active, onReview }) {
-  const coaching = useCoaching()
+  const { me, found, busy } = useContext(Me)
+  const coaching = useCoaching(me?.name)
   const { games, graded, progress, loaded, error, paused, grading, part, waiting, minutesLeft, pause } = coaching
   const [view, setView] = useState('weaknesses')
   const [practice, setPractice] = useState(null) // { key, title } to only get one kind of puzzle
   const [run, setRun] = useState(newRun) // kept here so it lasts when you look at another tab
   const [adding, setAdding] = useState(false)
+
+  // Your newest games come in by themselves once you've said who you are.
+  const [fetched, setFetched] = useState(null) // the list that's been added
+  const [addError, setAddError] = useState(null)
+  useEffect(() => {
+    if (!loaded || !found) return
+    let stopped = false
+    setAddError(null)
+    makeRecords(found.games, NEWEST, () => stopped)
+      .then((records) => records && coaching.add(records))
+      .catch((problem) => !stopped && setAddError(`Your new games couldn't be saved. ${problem.message}`))
+      .finally(() => !stopped && setFetched(found))
+    return () => {
+      stopped = true
+    }
+  }, [loaded, found])
+  const arriving = Boolean(me) && (busy || (found !== null && fetched !== found))
 
   const mistakes = useMemo(() => allMistakes(graded), [graded])
   const puzzles = useMemo(() => makePuzzles(mistakes), [mistakes])
@@ -41,6 +62,8 @@ export default function Coach({ active, onReview }) {
   return (
     <main className="coach" hidden={!active}>
       {error && <p className="error" role="alert">{error}</p>}
+      {addError && <p className="error" role="alert">{addError}</p>}
+      {!games.length && arriving && <p className="line" role="status">Loading your games…</p>}
       {games.length > 0 && (
           <div className="coach-head">
             <div className="views" role="group" aria-label="What to show">
@@ -51,7 +74,7 @@ export default function Coach({ active, onReview }) {
             <button aria-expanded={adding} onClick={() => setAdding(!adding)}>{adding ? 'Close' : 'Add games'}</button>
           </div>
       )}
-      {loaded && (adding || !games.length) && <AddGames coaching={coaching} first={!games.length} onAdded={() => setAdding(true)} />}
+      {loaded && (adding || (!games.length && !arriving)) && <AddGames key={me?.name} coaching={coaching} first={!games.length} onAdded={() => setAdding(true)} />}
 
       {games.length > 0 && (
         <>
