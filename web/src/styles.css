@@ -1,6 +1,6 @@
 * { box-sizing: border-box; }
 html { background: var(--bg); }
-body { margin: 0; min-height: 100vh; font: 16px/1.4 var(--font); color: var(--text); background: var(--backdrop); }
+body { margin: 0; min-height: 100vh; font: 16px/1.4 var(--font); color: var(--text); }
 p { margin: 0; }
 h1, h2 { margin: 0; line-height: 1.1; }
 h2 { font-size: 18px; }
@@ -10,7 +10,6 @@ h2 { font-size: 18px; }
 /* Buttons and fields */
 button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; font: inherit; font-weight: 600; color: inherit; background: var(--raised); border: 1px solid var(--line); border-radius: min(var(--radius), 12px); padding: 8px 14px; cursor: pointer; }
 button:hover:not(:disabled) { filter: brightness(1.12); }
-[data-theme='river'] button:hover:not(:disabled), [data-theme='notebook'] button:hover:not(:disabled) { filter: brightness(0.95); }
 button:disabled { opacity: 0.45; cursor: default; }
 :focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
 input[type='number'], input[type='text'], select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent); border-radius: min(var(--radius), 10px); padding: 8px 10px; min-height: 42px; }
@@ -25,7 +24,6 @@ progress { width: 100%; accent-color: var(--accent); }
 
 /* Top of the page */
 header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 12px 24px; }
-[data-theme='notebook'] header { background: var(--panel); border-bottom: 1px solid var(--line); }
 .brand { gap: 12px; margin-left: -8px; padding: 2px 8px; font-weight: 700; background: none; border-color: transparent; }
 h1 { font-size: 25px; font-weight: 700; }
 .logo { flex: none; fill: var(--accent); }
@@ -129,7 +127,6 @@ main.play { grid-template: 'them side' auto 'board side' auto 'you side' auto / 
 .set-up .times label:has(:checked) { color: var(--on-mark); background: var(--mark); }
 @media (hover: hover) {
   .set-up label:not(:has(:checked)):hover { filter: brightness(1.12); }
-  :is([data-theme='river'], [data-theme='notebook']) .set-up label:not(:has(:checked)):hover { filter: brightness(0.95); }
 }
 .new-game { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .new-game button { min-height: 64px; padding-inline: 8px; font-size: 19px; font-weight: 700; }
@@ -158,12 +155,13 @@ main.play { grid-template: 'them side' auto 'board side' auto 'you side' auto / 
 .piece.black > * { fill: var(--black); stroke: var(--black-line); }
 .piece > :is(.piece-detail, .piece-inlay, .piece-line) { fill: none; }
 .piece > .piece-line { stroke-width: 2.4; }
+.piece > .thick { stroke-width: 3.4; }
 .piece > .piece-detail { stroke-width: 1.4; }
 .white > .piece-inlay { display: none; }
 .white > .piece-eye { fill: var(--white-line); stroke: none; }
 .black > .piece-eye { fill: var(--black-line); stroke: none; }
 /* On a board the black pieces are solid. Anywhere else, a light edge keeps them easy to see. */
-:is(.board, .theme-preview) .piece.black > :not(.piece-detail, .piece-inlay, .piece-eye) { stroke: var(--black); }
+:is(.board, .look) .piece.black > :not(.piece-detail, .piece-inlay, .piece-eye) { stroke: var(--black); }
 
 /* Read out by screen readers, but not drawn. */
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -353,7 +351,6 @@ circle.draw { fill: var(--muted); stroke: var(--muted); stroke-width: 1; }
 /* Wins stand out in the graph's color, and losses fade into a groove. Each part's round end lies
    on top of the next part, so there are no straight cuts. */
 .results { --won: var(--trend); --draw: color-mix(in srgb, var(--text) 76%, var(--panel)); --lost: color-mix(in srgb, var(--text) 24%, var(--panel)); --groove: var(--bg); --end: min(var(--radius), 7px); }
-:is([data-theme='river'], [data-theme='notebook']) .results { --draw: #b8793f; /* white wouldn't show here */ --lost: color-mix(in srgb, var(--text) 30%, var(--panel)); --groove: var(--raised); }
 .results .bar { isolation: isolate; display: flex; height: 20px; padding: 3px; background: var(--groove); border-radius: min(var(--radius), 10px); }
 .results .bar > span { position: relative; box-sizing: content-box; border-radius: var(--end); }
 .results .bar > span:first-child { z-index: 2; }
@@ -462,16 +459,14 @@ dialog::backdrop { background: #0009; }
 .settings { display: grid; gap: 16px; padding: 22px; }
 .settings-head { display: flex; align-items: center; justify-content: space-between; }
 .settings-head h2 { font-size: 24px; }
-fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
+fieldset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
 legend { padding: 0 0 10px; font-weight: 600; }
-.theme { display: grid; justify-items: center; gap: 8px; padding: 12px; font-weight: 600; border: 2px solid var(--raised); border-radius: min(var(--radius), 14px); cursor: pointer; }
-.theme:has(:checked) { border-color: var(--mark); }
-.theme:has(:focus-visible) { outline: 2px solid var(--mark); outline-offset: 2px; }
-.theme input { position: absolute; opacity: 0; pointer-events: none; }
-.theme-preview { display: grid; grid-template-columns: repeat(2, 44px); padding: 8px; background: var(--bg); border-radius: 8px; }
-.theme-preview > span { display: grid; width: 44px; height: 44px; }
-.theme-preview .light { background: var(--board-light); }
-.theme-preview .dark { background: var(--board-dark); }
+.look { position: relative; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 10px; outline: 3px solid transparent; outline-offset: 2px; cursor: pointer; }
+.look:has(:checked) { outline-color: var(--mark); }
+.look:has(:focus-visible) { outline-color: var(--text); }
+.look input { position: absolute; opacity: 0; pointer-events: none; }
+.look .piece { width: 100%; height: auto; background: var(--board-light); }
+.look .piece:last-child { background: var(--board-dark); }
 
 /* Delta: what it has learned */
 .phases > div { display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 0 10px; min-height: 68px; padding: 10px 20px; font-size: 17px; font-weight: 600; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }

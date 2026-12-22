@@ -25,7 +25,7 @@ export const ARROWS = {
   arrowStartOffset: 0.3,
 }
 
-export const BEST_ARROW = '#5aa52a' // the best move
+export const BEST_ARROW = 'var(--best)' // the best move
 
 // Draws one move like "e2e4", or nothing. Keep the answer between renders, otherwise the
 // board redraws itself endlessly.

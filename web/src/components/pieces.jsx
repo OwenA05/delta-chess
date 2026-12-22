@@ -1,6 +1,8 @@
-// The chess pieces, in the classic shapes. Their colors come from the theme. See themes.css.
+// The chess pieces, in two shapes. Their colors are in look.css.
+import { useLook } from '../lib/look.js'
+
 // A `piece-detail` is a line drawn on a piece, and a `piece-line` sticks out of it.
-const SHAPES = {
+const CLASSIC = {
   p: <path d="M22.5 7.5a4.6 4.6 0 0 1 3.3 7.8 6.9 6.9 0 0 1 1.2 9.9c4.4 2.2 7.3 6.8 7.3 13.3H10.7c0-6.5 2.9-11.1 7.3-13.3a6.9 6.9 0 0 1 1.2-9.9 4.6 4.6 0 0 1 3.3-7.8z" />,
   n: (
     <>
@@ -48,12 +50,63 @@ const SHAPES = {
   ),
 }
 
-// `type` is a letter like "q", and `color` is "w" or "b".
-export function Piece({ type, color, className = '', children, ...rest }) {
+const BASE = <rect x="11" y="32" width="23" height="6.5" rx="2" />
+const MODERN = {
+  p: (
+    <>
+      <path d="M18.8 19h7.4l3.3 13h-14z" />
+      <circle cx="22.5" cy="14.5" r="6" />
+      {BASE}
+    </>
+  ),
+  n: (
+    <>
+      <path d="M14.5 32c0-6 5.2-8 6-12.2l-6.3 3.7-4.2-4.7 6.6-8.6V6.3l4.8 3.6C29 10.4 33 17 33 25c0 2.5-.3 5-.8 7z" />
+      <circle cx="18.7" cy="14.6" r="1.3" className="piece-eye" />
+      {BASE}
+    </>
+  ),
+  b: (
+    <>
+      <path d="M18.8 25h7.4l3 7H15.8z" />
+      <path d="M22.5 6.5c5 4.3 7.7 8.3 7.7 12.7a7.7 7.7 0 0 1-15.4 0c0-4.4 2.7-8.4 7.7-12.7z" />
+      <path d="M27 13.5l-4.8 6.5" className="piece-detail" />
+      {BASE}
+    </>
+  ),
+  r: (
+    <>
+      <path d="M12.5 8h5v3.5H20V8h5v3.5h2.5V8h5v8.5l-3 2.5L31 32H14l1.5-13-3-2.5z" />
+      {BASE}
+    </>
+  ),
+  q: (
+    <>
+      <path d="M8.5 13l7 7.5 7-11.5 7 11.5 7-7.5-4.5 19H13z" />
+      <circle cx="8.5" cy="12" r="2.4" />
+      <circle cx="22.5" cy="8" r="2.4" />
+      <circle cx="36.5" cy="12" r="2.4" />
+      {BASE}
+    </>
+  ),
+  k: (
+    <>
+      <path d="M22.5 4v11M18 8h9" className="piece-line thick" />
+      <path d="M14 14.5h17a3 3 0 0 1 2.9 3.7L31 32H14l-2.9-13.8a3 3 0 0 1 2.9-3.7z" />
+      {BASE}
+    </>
+  ),
+}
+
+// `type` is a letter like "q", and `color` is "w" or "b". `look` is for showing pieces other
+// than the ones picked in Settings.
+export function Piece({ type, color, look, className = '', children, ...rest }) {
+  const picked = useLook('pieces')
+  const shapes = (look ?? picked).startsWith('modern') ? MODERN : CLASSIC
   return (
     <svg viewBox="0 0 45 45" className={`piece ${color === 'w' ? 'white' : 'black'} ${className}`} {...rest}>
       {children}
-      {SHAPES[type]}
+      {shapes[type]}
     </svg>
   )
 }
@@ -64,7 +117,7 @@ const NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: '
 // "White knight, f3", is what a screen reader says for the piece.
 export const PIECES = Object.fromEntries(
   ['w', 'b'].flatMap((color) =>
-    Object.keys(SHAPES).map((type) => [
+    Object.keys(NAMES).map((type) => [
       color + type.toUpperCase(),
       ({ svgStyle, square } = {}) => {
         const name = `${color === 'w' ? 'White' : 'Black'} ${NAMES[type]}${square ? `, ${square}` : ''}`

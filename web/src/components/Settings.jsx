@@ -1,22 +1,33 @@
 import { useState } from 'react'
+import { LOOKS, setLook, useLook } from '../lib/look.js'
 import { playSound, setSoundOn, soundOn } from '../lib/sound.js'
-import { applyTheme, savedTheme, THEMES } from '../lib/themes.js'
 import Icon from './Icon.jsx'
 import { Piece } from './pieces.jsx'
 
-// Setting data-theme on a preview gives it that theme's colors.
-const Preview = ({ theme }) => (
-  <span className="theme-preview" data-theme={theme} aria-hidden="true">
-    <span className="light"><Piece type="n" color="b" /></span>
-    <span className="dark"><Piece type="q" color="w" /></span>
-    <span className="dark" />
-    <span className="light"><Piece type="p" color="w" /></span>
-  </span>
-)
+// Every card shows the real thing: that board with your pieces, or those pieces on your board.
+function Picker({ kind, title }) {
+  const board = useLook('board')
+  const pieces = useLook('pieces')
+  const picked = { board, pieces }
+  return (
+    <fieldset>
+      <legend>{title}</legend>
+      {Object.entries(LOOKS[kind]).map(([name, label]) => {
+        const shown = { ...picked, [kind]: name }
+        return (
+          <label key={name} className="look" title={label} data-board={shown.board} data-pieces={shown.pieces}>
+            <input type="radio" name={kind} aria-label={label} checked={picked[kind] === name} onChange={() => setLook(kind, name)} />
+            <Piece type="n" color="b" look={shown.pieces} aria-hidden="true" />
+            <Piece type="q" color="w" look={shown.pieces} aria-hidden="true" />
+          </label>
+        )
+      })}
+    </fieldset>
+  )
+}
 
 // `dialog` is a ref, so other pages can open it too.
 export default function Settings({ dialog }) {
-  const [theme, setTheme] = useState(savedTheme)
   const [sound, setSound] = useState(soundOn)
 
   return (
@@ -31,24 +42,8 @@ export default function Settings({ dialog }) {
             <h2 id="settings-title">Settings</h2>
             <button aria-label="Close settings" onClick={() => dialog.current.close()}><Icon name="close" /></button>
           </div>
-          <fieldset>
-            <legend>Theme</legend>
-            {Object.entries(THEMES).map(([name, label]) => (
-              <label key={name} className="theme">
-                <input
-                  type="radio"
-                  name="theme"
-                  checked={theme === name}
-                  onChange={() => {
-                    applyTheme(name)
-                    setTheme(name)
-                  }}
-                />
-                <Preview theme={name} />
-                {label}
-              </label>
-            ))}
-          </fieldset>
+          <Picker kind="board" title="Board" />
+          <Picker kind="pieces" title="Pieces" />
           <label className="check">
             Move sounds
             <input

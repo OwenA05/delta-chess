@@ -1,0 +1,33 @@
+/* The colors of the website. Only the board and the pieces can change, in Settings.
+
+   bg, panel, raised     the page, a box on it, and a button or field in that box
+   line                  borders around boxes
+   accent, mark          the logo at the top; icons and whatever is picked
+   good, error           solved or won; missed, lost or a problem
+   trend                 lines and bars in graphs, never close to the win and loss colors
+   best, wrong           arrows for the best move and for your mistake; darker on a board
+                         of the same color
+   tray                  behind pieces that aren't on a board */
+:root {
+  color-scheme: dark;
+  --bg: #1d1e20; --panel: #28292c; --raised: #393b3f; --line: transparent;
+  --text: #f2f2f0; --muted: #b3b5b9; --error: #ff5147; --good: #5fc832;
+  --accent: #ececea; --mark: #d8c08c; --on-mark: #2a2210; --trend: var(--mark);
+  --tray: #82868d; --on-tray: #0e0f11;
+  --arrow: #e2902f; --arrow-shift: #3f8f5b; --arrow-ctrl: #c9473d; --best: #5aa52a; --wrong: #e0322a;
+  --font: 'Archivo Variable', system-ui, sans-serif; --radius: 14px;
+}
+
+/* The boards: the squares, the letters and numbers on them, the last move, and where you
+   can move. To add one, copy a line here and add its name to lib/look.js. */
+[data-board='gray'] { --board-light: #e8e7e2; --board-dark: #777b82; --board-light-text: #5c6066; --board-dark-text: #ffffff; --last: #d9b95a99; --picked: #4f7f95; }
+[data-board='brown'] { --board-light: #ecd8b6; --board-dark: #ad7f58; --board-light-text: #80552f; --board-dark-text: #fff6e6; --last: #f7d84a8c; --picked: #3f5f3a; }
+[data-board='green'] { --board-light: #ecedd0; --board-dark: #6f9450; --board-light-text: #4d6d33; --board-dark-text: #ffffff; --last: #f8e34a99; --picked: #27401a; --best: #17590f; }
+[data-board='blue'] { --board-light: #d3e4f3; --board-dark: #3f77b5; --board-light-text: #2c5c92; --board-dark-text: #ffffff; --last: #f5d65a99; --picked: #14305a; }
+[data-board='teal'] { --board-light: #f3ead6; --board-dark: #3f9192; --board-light-text: #236a6b; --board-dark-text: #ffffff; --last: #ffc84499; --picked: #0c3b44; }
+[data-board='red'] { --board-light: #f3ddd0; --board-dark: #b4574b; --board-light-text: #8c382d; --board-dark-text: #ffffff; --last: #f7cf4a99; --picked: #4a1712; --wrong: #7a0710; }
+
+/* The colors of the pieces: inside and outline. */
+[data-pieces$='black'] { --white: #ffffff; --white-line: #0e0f11; --black: #0e0f11; --black-line: #ffffff; }
+[data-pieces$='wood'] { --white: #f8e4bd; --white-line: #3b1d0c; --black: #4c230f; --black-line: #f8e4bd; }
+[data-pieces$='gold'] { --white: #ecc25c; --white-line: #1d1503; --black: #0e0f11; --black-line: #ecc25c; }

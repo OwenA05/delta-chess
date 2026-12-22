@@ -1,10 +1,8 @@
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
-import { applyTheme, savedTheme } from './lib/themes.js'
+import './lib/look.js' // before anything is drawn, so it never flashes the wrong colors
 import '@fontsource-variable/archivo'
-import '@fontsource-variable/stix-two-text'
-import './themes.css'
+import './look.css'
 import './styles.css'
 
-applyTheme(savedTheme()) // before anything is drawn, so it never flashes the wrong colors
 createRoot(document.getElementById('root')).render(<App />)
