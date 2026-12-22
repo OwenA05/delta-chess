@@ -28,6 +28,20 @@ function Picker({ kind, title }) {
   )
 }
 
+function Colors({ kind, title }) {
+  const picked = useLook(kind)
+  return (
+    <fieldset className="colors">
+      <legend>{title}</legend>
+      {Object.entries(LOOKS[kind]).map(([name, label]) => (
+        <label key={name} className="color" title={label} {...{ [`data-${kind}`]: name }}>
+          <input type="radio" name={kind} aria-label={label} checked={picked === name} onChange={() => setLook(kind, name)} />
+        </label>
+      ))}
+    </fieldset>
+  )
+}
+
 // `dialog` is a ref, so other pages can open it too.
 export default function Settings({ dialog }) {
   const [sound, setSound] = useState(soundOn)
@@ -44,6 +58,10 @@ export default function Settings({ dialog }) {
             <h2 id="settings-title">Settings</h2>
             <button aria-label="Close settings" onClick={() => dialog.current.close()}><Icon name="close" /></button>
           </div>
+          <div className="site-colors">
+            <Colors kind="primary" title="Primary" />
+            <Colors kind="secondary" title="Secondary" />
+          </div>
           <Picker kind="board" title="Board" />
           <Picker kind="texture" title="Texture" />
           <Picker kind="pieces" title="Pieces" />
@@ -59,10 +77,6 @@ export default function Settings({ dialog }) {
               }}
             />
           </label>
-          <div className="mouse-only">
-            <h3>Arrows</h3>
-            <p className="line">Right-click and drag. Shift or Ctrl for other colors.</p>
-          </div>
         </div>
       </dialog>
     </>

@@ -1,4 +1,5 @@
-/* The colors of the website. Only the board and the pieces can change, in Settings.
+/* The colors of the website. Settings can change the primary color (the page and its boxes),
+   the secondary color (`mark`), the board and the pieces.
 
    bg, panel, raised     the page, a box on it, and a button or field in that box
    line                  borders around boxes
@@ -11,14 +12,40 @@
    tray                  behind pieces that aren't on a board */
 :root {
   color-scheme: dark;
-  --bg: #1d1e20; --panel: #28292c; --raised: #393b3f; --line: transparent;
+  --line: transparent;
   --text: #f2f2f0; --muted: #b3b5b9; --error: #ff5147; --good: #5fc832;
-  --accent: #ececea; --mark: #d8c08c; --on-mark: #2a2210; --trend: var(--mark);
+  --accent: #ececea; --trend: var(--mark);
   --tray: #82868d; --on-tray: #0e0f11;
   --white: #ffffff; --white-line: #0e0f11; --black: #0e0f11; --black-line: #ffffff;
   --arrow: #e2902f; --arrow-shift: #3f8f5b; --arrow-ctrl: #c9473d; --best: #5aa52a; --wrong: #e0322a;
   --font: 'Archivo Variable', system-ui, sans-serif; --radius: 14px;
 }
+
+/* Every primary color is as dark as the others, so words are just as easy to read on it.
+   `tint` is how colorful it is. */
+[data-primary] {
+  --bg: oklch(calc(0.235 - var(--dark, 0)) calc(var(--tint) * 0.65) var(--hue));
+  --panel: oklch(calc(0.28 - var(--dark, 0)) calc(var(--tint) * 0.8) var(--hue));
+  --raised: oklch(calc(0.35 - var(--dark, 0)) var(--tint) var(--hue));
+}
+[data-primary='gray'] { --tint: 0.007; --hue: 265; }
+[data-primary='black'] { --tint: 0; --hue: 0; --dark: 0.09; }
+[data-primary='blue'] { --tint: 0.055; --hue: 260; }
+[data-primary='teal'] { --tint: 0.042; --hue: 200; }
+[data-primary='green'] { --tint: 0.042; --hue: 150; }
+[data-primary='brown'] { --tint: 0.036; --hue: 55; }
+[data-primary='red'] { --tint: 0.055; --hue: 15; }
+[data-primary='purple'] { --tint: 0.06; --hue: 300; }
+
+[data-secondary] { --on-mark: color-mix(in srgb, var(--mark) 16%, #000); }
+[data-secondary='gold'] { --mark: #d8c08c; }
+[data-secondary='orange'] { --mark: #f29b45; }
+[data-secondary='red'] { --mark: #ff8073; }
+[data-secondary='pink'] { --mark: #f593c3; }
+[data-secondary='purple'] { --mark: #bb9bff; }
+[data-secondary='blue'] { --mark: #7ab6ff; }
+[data-secondary='teal'] { --mark: #55d3c6; }
+[data-secondary='green'] { --mark: #93d86a; }
 
 /* The boards: the squares, the letters and numbers on them, the last move, and where you
    can move. To add one, copy a line here and add its name to lib/look.js. */
