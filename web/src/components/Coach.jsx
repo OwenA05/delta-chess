@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { allMistakes, makePuzzles, puzzleState } from '../lib/coach.js'
 import { useCoaching } from '../lib/coaching.js'
+import { addResult, isBig, newRun, saveBest } from '../lib/run.js'
 import AddGames from './AddGames.jsx'
 import OpeningReport from './OpeningReport.jsx'
 import Puzzles from './Puzzles.jsx'
@@ -13,6 +14,7 @@ export default function Coach({ active, onReview }) {
   const { games, graded, progress, loaded, error, paused, grading, part, waiting, minutesLeft, pause } = coaching
   const [view, setView] = useState('weaknesses')
   const [practice, setPractice] = useState(null) // { key, title } to only get one kind of puzzle
+  const [run, setRun] = useState(newRun) // kept here so it lasts when you look at another tab
   const [adding, setAdding] = useState(false)
 
   const mistakes = useMemo(() => allMistakes(graded), [graded])
@@ -22,6 +24,13 @@ export default function Coach({ active, onReview }) {
   const show = (name) => {
     setView(name)
     setPractice(null)
+  }
+  // Returns true if it's worth a bigger moment.
+  const finish = (result) => {
+    const next = addResult(run, result)
+    saveBest(next)
+    setRun(next)
+    return isBig(next)
   }
   const review = ({ record, ply }) => onReview(record, ply)
 
@@ -78,6 +87,8 @@ export default function Coach({ active, onReview }) {
                   practice={practice}
                   onAll={() => setPractice(null)}
                   onAnswer={coaching.answer}
+                  run={run}
+                  onFinish={finish}
                   onReview={review}
                 />
               )}

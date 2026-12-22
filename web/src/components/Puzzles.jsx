@@ -2,13 +2,20 @@ import { useEffect, useState } from 'react'
 import { nextPuzzle, puzzleState } from '../lib/coach.js'
 import { waitText } from '../lib/puzzle.js'
 import Puzzle from './Puzzle.jsx'
+import PuzzleRun from './PuzzleRun.jsx'
 
 // Gives you your own mistakes again, as puzzles with one right first move.
-export default function Puzzles({ active, puzzles, progress, grading, practice, onAll, onAnswer, onReview }) {
+export default function Puzzles({ active, puzzles, progress, grading, practice, onAll, onAnswer, run, onFinish, onReview }) {
   const [puzzle, setPuzzle] = useState(() => nextPuzzle(puzzles, progress))
   const [tries, setTries] = useState(0) // how many puzzles have been shown, so a repeat starts afresh
+  const [finished, setFinished] = useState(false)
 
+  const finish = (result) => {
+    setFinished(true)
+    return onFinish(result)
+  }
   const next = (options) => {
+    setFinished(false)
     setPuzzle(nextPuzzle(puzzles, progress, { not: puzzle?.id, ...options }))
     setTries(tries + 1)
   }
@@ -34,8 +41,9 @@ export default function Puzzles({ active, puzzles, progress, grading, practice, 
   return (
     <section>
       {puzzle ? (
-        <Puzzle key={`${puzzle.id} ${tries}`} active={active} puzzle={puzzle} progress={progress[puzzle.id]} onAnswer={onAnswer} onNext={next} onReview={onReview}>
+        <Puzzle key={`${puzzle.id} ${tries}`} active={active} puzzle={puzzle} progress={progress[puzzle.id]} onAnswer={onAnswer} onFinish={finish} onNext={next} onReview={onReview}>
           {head}
+          <PuzzleRun run={run} finished={finished} />
         </Puzzle>
       ) : (
         <>

@@ -60,7 +60,7 @@
   --accent: #e9a23b; --on-accent: #231a15; --mark: #e9a23b; --on-mark: #231a15;
   --board-light: #ecd3ac; --board-dark: #a8693d; --board-light-text: #8a5129; --board-dark-text: #fbeed8;
   --last: #face4a8c; --picked: #33221a;
-  --white: #fff8ec; --white-line: #3a2417; --black: #33221a; --black-line: #e8cfae; --tray: #a8693d; --on-tray: #fff8ec;
+  --white: #fff8ec; --white-line: #3a2417; --black: #33221a; --black-line: #e8cfae; --tray: #9c5f35; --on-tray: #fff8ec;
   --arrow: #2f7f5f; --arrow-shift: #d8432f; --arrow-ctrl: #2f5f9f;
   --font: 'Figtree Variable', system-ui, sans-serif; --radius: 14px; --backdrop: none;
 }

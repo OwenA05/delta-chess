@@ -12,6 +12,7 @@ last move with its sound. The title is general, so it never hints at the answer.
 - [ ] It feels full, not crowded. Test: try step 1 before adding step 2.
 - [x] The board stays big enough on a phone: it still fills the width at 320 and 390 px.
       On a laptop screen (800 px tall) the player bars shrink it from 610 to 528 px.
+      The win bar takes another 28 px on a phone.
 - [ ] The opening slide doesn't feel slow. It takes 0.7 s, and played correctly in ten
       puzzles in a row. Whether it feels slow needs a person to try it.
 
@@ -19,7 +20,7 @@ last move with its sound. The title is general, so it never hints at the answer.
 Step 1: general title, opponent's move slides in with sound, player bars with captured
 pieces, move list that fills in as you play.
 Step 2: ten progress dots, streak, win bar once solved, green flash and sound, with a
-bigger moment at 5 and 10 in a row. A hint gives a yellow dot and leaves the streak
+bigger moment every 5 in a row. A hint gives a yellow dot and leaves the streak
 alone; a wrong move or Show answer resets it.
 
 ## Not Doing (and Why)

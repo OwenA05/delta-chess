@@ -1,6 +1,7 @@
 // The sound of a wooden piece landing on a wooden board. It's made from scratch here.
 // Sound files in the gamesounds folder (mp3, ogg or wav) are used instead, if they have these names:
-//   move-self, move-opponent, capture, castle, promote, move-check, illegal, game-start, game-end
+//   move-self, move-opponent, capture, castle, promote, move-check, illegal, game-start, game-end,
+//   solved, streak
 import { useEffect, useRef } from 'react'
 
 // Wood rings at a few pitches at once, and the high ones fade first: [pitch, loudness, fade].
@@ -20,8 +21,28 @@ const KNOCKS = {
   ],
 }
 
+// Little tunes for solving puzzles: when each note starts, and its pitch.
+const TUNES = {
+  solved: [[0, 659], [0.09, 988]],
+  streak: [[0, 523], [0.09, 659], [0.18, 784], [0.27, 1047]],
+}
+
+function makeTune(notes, sampleRate) {
+  const sound = new Float32Array(Math.round(sampleRate * (notes.at(-1)[0] + 0.5)))
+  for (const [at, hertz] of notes) {
+    const start = Math.round(at * sampleRate)
+    for (let i = start; i < sound.length; i++) {
+      const t = (i - start) / sampleRate
+      const wave = Math.sin(2 * Math.PI * hertz * t) + 0.25 * Math.sin(4 * Math.PI * hertz * t)
+      sound[i] += wave * Math.min(1, t / 0.004) * Math.exp(-t / 0.1) * 0.22
+    }
+  }
+  return sound
+}
+
 // Returns the sound as a list of numbers from -1 to 1.
 export function makeSound(name, sampleRate) {
+  if (TUNES[name]) return makeTune(TUNES[name], sampleRate)
   const sound = new Float32Array(Math.round(sampleRate * 0.15))
   for (const { at, volume, pitch } of KNOCKS[name]) {
     const start = Math.round(at * sampleRate)
@@ -53,7 +74,7 @@ const FILES = Object.fromEntries(
   ),
 )
 // What to play for a sound that has no file. The others stay silent.
-const SPARE = { 'move-self': 'move', 'move-opponent': 'move', castle: 'move', promote: 'move', 'move-check': 'move', capture: 'capture' }
+const SPARE = { 'move-self': 'move', 'move-opponent': 'move', castle: 'move', promote: 'move', 'move-check': 'move', capture: 'capture', solved: 'solved', streak: 'streak' }
 
 async function load(name) {
   if (FILES[name]) {

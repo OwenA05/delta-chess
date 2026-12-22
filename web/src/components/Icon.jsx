@@ -1,5 +1,10 @@
 // Small line drawings for menus and buttons, all on a 24 by 24 grid.
 const SHAPES = {
+  flame: (
+    <>
+      <path d="M12 2.5c.8 3.6 5.8 6 5.8 11.2a5.8 5.8 0 0 1-11.6 0c0-2.3 1.1-3.9 2.3-5.1.2 1.6.9 2.6 1.9 3.1-.3-3.6.1-6.6 1.6-9.2z"/>
+    </>
+  ),
   play: (
     <>
       <circle cx="12" cy="7" r="3.5"/>

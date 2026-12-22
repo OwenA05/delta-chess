@@ -272,8 +272,28 @@ main.review { grid-template-rows: auto minmax(330px, 1fr) auto; }
 .exits button { flex: none; margin-left: auto; }
 .puzzle-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; width: 100%; }
 /* The board leaves room for the two thin player bars, so everything fits on the screen. */
-.puzzle { display: grid; grid-template-columns: min(max(100vh - 272px, 320px), 62vw, 760px) minmax(260px, 440px); justify-content: center; gap: 20px; width: 100%; }
+.puzzle { display: grid; grid-template-columns: calc(min(max(100vh - 272px, 320px), 62vw - 38px, 760px) + 38px) minmax(260px, 440px); justify-content: center; gap: 20px; width: 100%; }
 .puzzle-board { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; }
+.puzzle-row { display: flex; gap: 10px; min-width: 0; }
+.eval-bar.waiting { opacity: 0.35; }
+.puzzle .board { position: relative; }
+.puzzle .board.won::after { content: ''; position: absolute; inset: 0; z-index: 40; background: color-mix(in srgb, #6f9f3c 30%, transparent); box-shadow: inset 0 0 0 6px #6f9f3c; opacity: 0; pointer-events: none; animation: won 0.7s ease-out; }
+.puzzle .board.big::after { animation-iteration-count: 3; animation-duration: 0.5s; }
+@keyframes won { 15% { opacity: 1; } }
+.run { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.dots { display: flex; gap: 5px; }
+.run-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--raised); }
+.run-dot svg { display: block; padding: 3px; fill: none; stroke: var(--bg); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.run-dot.solved { background: var(--good); }
+.run-dot.hinted { background: #eec04a; }
+.run-dot.hinted svg { stroke: #1d1e20; }
+.run-dot.missed { background: var(--error); }
+.streak { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+.streak.lit { color: var(--text); }
+.streak.lit svg { color: #e07b34; fill: #eec04a; }
+.streak.big { font-weight: 700; }
+.streak.big svg { animation: pop 0.6s ease-out; }
+@keyframes pop { 40% { transform: scale(1.7) rotate(-8deg); } }
 .puzzle .player { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; min-height: 44px; padding: 5px 10px; }
 .puzzle .picture { width: 32px; height: 32px; border-radius: min(var(--radius), 9px); }
 .puzzle .picture .piece { width: 24px; height: 24px; }
@@ -325,6 +345,9 @@ legend { padding: 0 0 10px; font-weight: 600; }
   header, main { padding-inline: 12px; }
   .puzzle { grid-template-columns: minmax(0, 1fr); }
   .puzzle-side > .move-list { flex: none; height: 130px; }
+  .puzzle-row { gap: 6px; }
+  .puzzle .eval-bar { width: 22px; }
+  .puzzle .eval-bar span { font-size: 9px; }
   .home-top { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .home-top .board { order: 1; }
   main.train { grid-template-columns: minmax(0, 1fr); }
