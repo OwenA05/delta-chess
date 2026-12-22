@@ -1,4 +1,4 @@
-// Runs the Lessons tab: make lessons, train new eyes on them, then give those an exam.
+// Runs the lessons in the Delta tab: make lessons, train new eyes on them, then give those an exam.
 // Each step is the same script you can run by hand. They run here and not in the page,
 // so they carry on if the page is closed or reloaded.
 import { spawn } from 'node:child_process'

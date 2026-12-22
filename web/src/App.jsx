@@ -1,26 +1,29 @@
 import { useEffect, useState } from 'react'
 import Archive from './components/Archive.jsx'
 import Coach from './components/Coach.jsx'
+import Delta from './components/Delta.jsx'
 import Endless from './components/Endless.jsx'
-import Evolve from './components/Evolve.jsx'
 import Home from './components/Home.jsx'
 import Icon from './components/Icon.jsx'
-import Lessons from './components/Lessons.jsx'
 import Logo from './components/Logo.jsx'
-import Matches from './components/Matches.jsx'
 import Play from './components/Play.jsx'
 import Review from './components/Review.jsx'
 import Settings from './components/Settings.jsx'
-import Train from './components/Train.jsx'
 import { useArchive } from './lib/archive.js'
 import { useChampion } from './lib/champion.js'
 import famousGame from './lib/carlsen-karjakin-2016.pgn?raw'
 import { readGame } from './lib/game.js'
 import { Me, sameName, useMe } from './lib/me.js'
 
+// These used to be pages of their own.
+const OLD_TABS = ['train', 'evolve', 'lessons', 'matches']
+
 export default function App() {
   // Remembered, because the page reloads when Delta gets new eyes.
-  const [tab, setTab] = useState(() => sessionStorage.getItem('tab') ?? 'home')
+  const [tab, setTab] = useState(() => {
+    const last = sessionStorage.getItem('tab') ?? 'home'
+    return OLD_TABS.includes(last) ? 'delta' : last
+  })
   useEffect(() => sessionStorage.setItem('tab', tab), [tab])
   const [review, setReview] = useState(() => ({ key: 0, game: readGame(famousGame) }))
   const archive = useArchive()
@@ -61,9 +64,9 @@ export default function App() {
     />
   )
 
-  const tabButton = (name, label) => (
+  const tabButton = (name, label, icon = name) => (
     <button className="tab" aria-current={tab === name ? 'page' : undefined} onClick={() => setTab(name)}>
-      <Icon name={name} /> {label}
+      <Icon name={icon} /> {label}
     </button>
   )
 
@@ -79,12 +82,9 @@ export default function App() {
         <nav>
           {tabButton('play', 'Play')}
           {tabButton('puzzles', 'Puzzles')}
-          {tabButton('train', 'Train')}
-          {tabButton('evolve', 'Evolve')}
-          {tabButton('lessons', 'Lessons')}
-          {tabButton('matches', 'Matches')}
           {tabButton('review', 'Review')}
           {tabButton('coach', 'Coach')}
+          {tabButton('delta', 'Delta', 'falcon')}
           <Settings />
         </nav>
       </header>
@@ -97,17 +97,12 @@ export default function App() {
         </p>
       )}
       {champion && (
-        <>
-          <Play active={tab === 'play'} archive={archive} champion={champion} onReview={openReview} />
-          <Train active={tab === 'train'} archive={archive} champion={champion} onReview={openReview} />
-          <Evolve active={tab === 'evolve'} champion={champion} {...championship} />
-          <Matches active={tab === 'matches'} champion={champion} />
-        </>
+        <Play active={tab === 'play'} archive={archive} champion={champion} onReview={openReview} />
       )}
 
       <Endless active={tab === 'puzzles'} />
       <Coach active={tab === 'coach'} onReview={reviewCoachGame} />
-      <Lessons active={tab === 'lessons'} />
+      <Delta active={tab === 'delta'} archive={archive} champion={champion} championship={championship} onReview={openReview} />
 
       <Review key={review.key} game={review.game} startFlipped={review.flipped} startPly={review.ply} savedLines={review.lines} active={tab === 'review'} champion={champion} onLoad={load} pastGames={pastGames} />
     </Me>

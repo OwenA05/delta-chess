@@ -8,9 +8,15 @@ const MOST_SHOWN = 30
 export default function Archive({ title, empty, games, archive, onReview }) {
   const { gradingId, loadError, gradeError, unsaved, retrySave } = archive
 
+  // For a game against you, how it went for you. In a training game, how it went for Delta.
   const outcome = (record) => {
-    const opponent = record.stockfishElo ? `Stockfish (${levelName(record.stockfishElo)})` : 'You'
-    return { win: 'Delta won', draw: 'Draw', loss: `${opponent} won` }[deltaOutcome(record)]
+    const delta = { win: 'won', draw: 'draw', loss: 'lost' }[deltaOutcome(record)]
+    if (record.stockfishElo) return { result: delta, color: record.deltaColor }
+    return { result: { won: 'lost', draw: 'draw', lost: 'won' }[delta], color: record.deltaColor === 'w' ? 'b' : 'w' }
+  }
+  const name = (record) => {
+    if (record.stockfishElo) return `Stockfish ${levelName(record.stockfishElo)}`
+    return { win: 'Delta won', draw: 'Draw', loss: 'You won' }[deltaOutcome(record)]
   }
   const grade = (record) => {
     if (!record.grades) return record.id === gradingId ? 'Grading…' : 'Not graded yet'
@@ -34,11 +40,11 @@ export default function Archive({ title, empty, games, archive, onReview }) {
       <ul>
         {games.slice(0, MOST_SHOWN).map((record) => (
           <li key={record.id}>
-            {!record.stockfishElo && <Outcome result={{ win: 'lost', draw: 'draw', loss: 'won' }[deltaOutcome(record)]} color={record.deltaColor === 'w' ? 'b' : 'w'} />}
+            <Outcome {...outcome(record)} />
             <div>
-              <strong>{outcome(record)}</strong>{' '}
+              <strong>{name(record)}</strong>{' '}
               <span className="muted">
-                {new Date(record.playedAt).toLocaleString([], { dateStyle: 'medium', ...(record.stockfishElo && { timeStyle: 'short' }) })}
+                {new Date(record.playedAt).toLocaleDateString([], { dateStyle: 'medium' })}
               </span>
               {OPPONENTS[record.deltaVersion] && !record.stockfishElo && (
                 <p className="line">{OPPONENTS[record.deltaVersion].label}</p>

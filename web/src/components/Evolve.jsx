@@ -3,11 +3,12 @@ import { evolve, TITLE_GAMES } from '../lib/evolution.js'
 import { useClues } from '../lib/clues.js'
 import { ROUNDS_TO_MERGE, roundsIn } from '../lib/merge.js'
 import { gamesIn, percent, pointsIn } from '../lib/proof.js'
-import { ORIGINAL_WEIGHTS, WEIGHT_INFO } from '../lib/weights.js'
+import { Option } from './Choices.jsx'
 
-const MOST_GENERATIONS = 100
+const ROUNDS = [1, 5, 10, 20, 100]
 
-export default function Evolve({ active, champion, crown, unsaved, retrySave }) {
+// Delta against slightly changed copies of itself. The best one becomes the champion.
+export default function Evolve({ shown, onBusy, onMerged, champion, crown, unsaved, retrySave }) {
   const [generations, setGenerations] = useState(5)
   const [status, setStatus] = useState(null) // 'running' | 'done' | 'stopped'
   const [planned, setPlanned] = useState(0)
@@ -46,34 +47,31 @@ export default function Evolve({ active, champion, crown, unsaved, retrySave }) 
   const rounds = clues ? roundsIn(clues) : 0
   const merged = state?.merged
   const running = status === 'running'
+  useEffect(() => onBusy(running), [running])
+  useEffect(() => onMerged(merged ?? null), [merged])
   const standings = state && [...state.players].sort((a, b) => pointsIn(b.score) - pointsIn(a.score))
 
   return (
-    <main className="train" hidden={!active}>
-      <section className="review-side">
-        <form className="verdict" onSubmit={start}>
-          <h2>Delta against itself</h2>
-          {clues && <p className="line">Clues: {Math.min(rounds, ROUNDS_TO_MERGE)}/{ROUNDS_TO_MERGE} rounds</p>}
-          <div className="choices">
-            <label>
-              Rounds
-              <input
-                type="number"
-                min="1"
-                max={MOST_GENERATIONS}
-                required
-                value={generations || ''}
-                disabled={running}
-                onChange={(event) => setGenerations(Number(event.target.value))}
-              />
-            </label>
+    <form hidden={!shown} onSubmit={start}>
+      <fieldset disabled={running}>
+        <Option name="rounds" label="Rounds" options={ROUNDS.map((count) => [count, count])} value={generations} onChange={setGenerations} />
+        {clues && (
+          <div className="option">
+            <span>Clues</span>
+            <div className="clues">
+              <progress aria-label="Rounds of clues" value={Math.min(rounds, ROUNDS_TO_MERGE)} max={ROUNDS_TO_MERGE} />
+              {Math.min(rounds, ROUNDS_TO_MERGE)}/{ROUNDS_TO_MERGE}
+            </div>
           </div>
+        )}
+      </fieldset>
           {/* The keys keep these as two separate buttons, so a click on Stop can't
               carry over to Start. */}
           {running ? (
             <button
               key="stop"
               type="button"
+              className="big"
               onClick={() => {
                 stop.current()
                 setStatus('stopped')
@@ -82,7 +80,7 @@ export default function Evolve({ active, champion, crown, unsaved, retrySave }) 
               Stop
             </button>
           ) : (
-            <button key="start" className="primary" disabled={!clues}>Start</button>
+            <button key="start" className="primary big" disabled={!clues}>Start</button>
           )}
           {state && (
             <div className="progress">
@@ -91,6 +89,7 @@ export default function Evolve({ active, champion, crown, unsaved, retrySave }) 
               {running && state.title && ` · ${state.challenger} vs champion ${gamesIn(state.title)}/${TITLE_GAMES}`}
               {running && (
                 <progress
+                  aria-label="Games played"
                   value={state.title ? gamesIn(state.title) : state.played}
                   max={state.title ? TITLE_GAMES : state.total}
                 />
@@ -105,11 +104,10 @@ export default function Evolve({ active, champion, crown, unsaved, retrySave }) 
               <button type="button" onClick={retrySave}>Try again</button>
             </p>
           )}
-        </form>
 
         {history.length > 0 && (
-          <section className="archive" aria-live="polite">
-            <h2>Title matches</h2>
+          <section aria-live="polite">
+            <h3>Title matches</h3>
             <ul>
               {history.map(({ number, challenger, title, crowned, unchanged }) => (
                 <li key={number ?? 'finale'}>
@@ -124,8 +122,8 @@ export default function Evolve({ active, champion, crown, unsaved, retrySave }) 
         )}
 
         {standings && (
-          <section className="archive">
-            <h2>Round {state.number}</h2>
+          <section>
+            <h3>Round {state.number}</h3>
             <table className="summary">
               <thead><tr><th>Player</th><th>Points</th><th>Won</th><th>Drawn</th><th>Lost</th></tr></thead>
               <tbody>
@@ -138,22 +136,6 @@ export default function Evolve({ active, champion, crown, unsaved, retrySave }) 
             </table>
           </section>
         )}
-      </section>
-
-      <section className="archive">
-        <h2>The champion</h2>
-        <p className="line">{champion.generation === 0 ? 'The original' : `Generation ${champion.generation} · won ${percent(champion.titleMatch)}`}</p>
-        <table className="summary">
-          <thead><tr><th>Rule</th><th>Original</th><th>Now</th>{merged && <th>Merged</th>}</tr></thead>
-          <tbody>
-            {Object.entries(WEIGHT_INFO).map(([name, { label }]) => (
-              <tr key={name} className={champion.weights[name] === ORIGINAL_WEIGHTS[name] ? undefined : 'changed'}>
-                <th>{label}</th><td>{ORIGINAL_WEIGHTS[name]}</td><td>{champion.weights[name]}</td>{merged && <td>{merged[name]}</td>}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-    </main>
+    </form>
   )
 }

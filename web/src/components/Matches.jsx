@@ -2,9 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { OPPONENTS } from '../../scripts/opponents/index.js'
 import { playMatch } from '../lib/match.js'
 import { emptyScore, gamesIn, percent, provenBetter } from '../lib/proof.js'
+import Choices, { Option } from './Choices.jsx'
+import Icon from './Icon.jsx'
+import { pictureOf } from './NewGame.jsx'
+import ResultBar from './ResultBar.jsx'
 
 const GAMES = [20, 40, 100, 200, 400]
-const TIMES = { 100: '0.1 s', 300: '0.3 s', 1000: '1 s' }
+const TIMES = [[100, '0.1 s'], [300, '0.3 s'], [1000, '1 s']]
+const shortName = (name) => OPPONENTS[name].label.split(' ').at(-1)
 
 function verdict(score) {
   if (provenBetter(score)) return 'Clearly better'
@@ -12,7 +17,8 @@ function verdict(score) {
   return 'Too close to call'
 }
 
-export default function Matches({ active, champion }) {
+// The champion against older Deltas, to see how much better it got.
+export default function Matches({ shown, onBusy, champion }) {
   const [opponent, setOpponent] = useState('rust-1')
   const [games, setGames] = useState(40)
   const [thinkMs, setThinkMs] = useState(100)
@@ -42,39 +48,25 @@ export default function Matches({ active, champion }) {
   }
 
   const playing = match?.status === 'playing'
+  useEffect(() => onBusy(playing), [playing])
   const played = match ? gamesIn(match.score) : 0
 
   return (
-    <main className="train" hidden={!active}>
-      <section className="review-side">
-        <form className="verdict" onSubmit={start}>
-          <h2>Delta against older Deltas</h2>
-          <div className="choices">
-            <label>
-              Opponent
-              <select value={opponent} disabled={playing} onChange={(event) => setOpponent(event.target.value)}>
-                {Object.entries(OPPONENTS).map(([name, { label }]) => <option key={name} value={name}>{label}</option>)}
-              </select>
-            </label>
-            <label>
-              Games
-              <select value={games} disabled={playing} onChange={(event) => setGames(Number(event.target.value))}>
-                {GAMES.map((count) => <option key={count}>{count}</option>)}
-              </select>
-            </label>
-            <label>
-              Time a move
-              <select value={thinkMs} disabled={playing} onChange={(event) => setThinkMs(Number(event.target.value))}>
-                {Object.entries(TIMES).map(([ms, label]) => <option key={ms} value={ms}>{label}</option>)}
-              </select>
-            </label>
-          </div>
+    <form hidden={!shown} onSubmit={start}>
+      <fieldset disabled={playing}>
+        <Choices name="match-opponent" label="Opponent" className="rivals" values={Object.keys(OPPONENTS)} value={opponent} onChange={setOpponent} nameOf={(name) => OPPONENTS[name].label}>
+          {(name) => <><Icon name={pictureOf(name)} size={30} /> {shortName(name)}</>}
+        </Choices>
+        <Option name="match-games" label="Games" options={GAMES.map((count) => [count, count])} value={games} onChange={setGames} />
+        <Option name="match-time" label="A move" options={TIMES} value={thinkMs} onChange={setThinkMs} />
+      </fieldset>
           {/* The keys keep these as two separate buttons, so a click on Stop can't
               carry over to Start. */}
           {playing ? (
             <button
               key="stop"
               type="button"
+              className="big"
               onClick={() => {
                 stop.current()
                 setMatch({ ...match, status: 'stopped' })
@@ -83,35 +75,28 @@ export default function Matches({ active, champion }) {
               Stop
             </button>
           ) : (
-            <button key="start" className="primary">Start</button>
+            <button key="start" className="primary big">Play {games} games</button>
           )}
           {match && (
             <div className="progress" aria-live="polite">
               {played}/{match.games} · Delta {match.score.wins}W {match.score.draws}D {match.score.losses}L
               {played > 0 && ` · ${percent(match.score)}`}{match.status === 'stopped' && ' · Stopped'}
-              <progress value={played} max={match.games} />
+              <progress aria-label="Games played" value={played} max={match.games} />
             </div>
           )}
           {match?.error && <p className="error" role="alert">The match stopped early. {match.error}</p>}
-        </form>
-      </section>
-
-      <section className="review-side">
-        <section className="archive">
-          <h2>Results</h2>
-          {!finished.length && <p className="line">No results yet</p>}
-          <ul>
-            {finished.map(({ opponent: name, thinkMs: time, score }, i) => (
-              <li key={finished.length - i}>
-                <div>
-                  <strong>{OPPONENTS[name].label}: {percent(score)}</strong>
-                  <p className="line">{score.wins}W {score.draws}D {score.losses}L · {TIMES[time]} a move · {verdict(score)}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </section>
-    </main>
+      {finished.length > 0 && (
+        <ul className="found results">
+          {finished.map(({ opponent: name, thinkMs: time, score }, i) => (
+            <li key={finished.length - i}>
+              <span><Icon name={pictureOf(name)} size={24} /> {shortName(name)}</span>
+              <ResultBar counts={{ won: score.wins, draw: score.draws, lost: score.losses }} />
+              <strong>{percent(score)}</strong>
+              <small>{verdict(score)} · {new Map(TIMES).get(time)} a move</small>
+            </li>
+          ))}
+        </ul>
+      )}
+    </form>
   )
 }

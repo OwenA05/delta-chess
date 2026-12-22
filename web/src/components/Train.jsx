@@ -1,30 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
-import { FULL_STRENGTH, LEVELS, levelName } from '../lib/levels.js'
+import { FULL_STRENGTH, LEVELS } from '../lib/levels.js'
 import { STOCKFISH_OPENINGS } from '../lib/openings.js'
-import { deltaOutcome } from '../lib/record.js'
 import { simulate } from '../lib/simulation.js'
-import Archive from './Archive.jsx'
+import Choices, { Option } from './Choices.jsx'
+import { tally } from './Notebook.jsx'
 
-const MOST_GAMES = 500
+const GAMES = [10, 20, 50, 100, 500]
 const OPENING_GAMES = 2 * STOCKFISH_OPENINGS.length
+const strength = (level) => (level === FULL_STRENGTH ? 'Full strength' : `${level} Elo`)
 
-const tally = (games) => {
-  const count = { win: 0, draw: 0, loss: 0 }
-  games.forEach((record) => count[deltaOutcome(record)]++)
-  return count
-}
-
-export default function Train({ active, archive, champion, onReview }) {
+// Games against Stockfish, which Delta learns from.
+export default function Train({ shown, onBusy, archive, champion }) {
   const [chosenGames, setGames] = useState(20)
-  const [openingStarts, setOpeningStarts] = useState(false)
+  const [start, setStart] = useState('first')
+  const openingStarts = start === 'openings'
   const games = openingStarts ? OPENING_GAMES : chosenGames
   const [elo, setElo] = useState(1700)
   const [run, setRun] = useState(null) // { total, played, status: 'playing' | 'done' | 'stopped', error }
   const stop = useRef(null)
+  const playing = run?.status === 'playing'
 
   useEffect(() => () => stop.current?.(), [])
+  useEffect(() => onBusy(playing), [playing])
 
-  const start = (event) => {
+  const begin = (event) => {
     event.preventDefault()
     setRun({ total: games, played: [], status: 'playing' })
     stop.current = simulate({
@@ -41,126 +40,46 @@ export default function Train({ active, archive, champion, onReview }) {
     })
   }
 
-  const playing = run?.status === 'playing'
   const score = run && tally(run.played)
-  const simulated = archive.games.filter((record) => record.stockfishElo)
-
-  // Delta's moves, and how many of them it already knew.
-  const memory = (list) => {
-    const moves = list.reduce((sum, record) => sum + record.grades.deltaMoves, 0)
-    const remembered = list.reduce((sum, record) => sum + record.remembered, 0)
-    return moves ? `${Math.round((100 * remembered) / moves)}%` : '–'
-  }
 
   return (
-    <main className="train" hidden={!active}>
-      <section className="review-side">
-        <form className="verdict" onSubmit={start}>
-          <h2>Delta against Stockfish</h2>
-          <div className="choices">
-            <label>
-              Games
-              <input
-                type="number"
-                min="1"
-                max={MOST_GAMES}
-                required
-                value={games || ''}
-                disabled={playing || openingStarts}
-                onChange={(event) => setGames(Number(event.target.value))}
-              />
-            </label>
-            <label>
-              Stockfish
-              <select value={elo} disabled={playing} onChange={(event) => setElo(LEVELS[event.target.selectedIndex])}>
-                {LEVELS.map((level) => (
-                  <option key={level} value={level}>
-                    {level === FULL_STRENGTH ? 'Full strength' : `${level} Elo`}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Start
-              <select
-                value={openingStarts ? 'openings' : 'first'}
-                disabled={playing}
-                onChange={(event) => setOpeningStarts(event.target.value === 'openings')}
-              >
-                <option value="first">First move</option>
-                <option value="openings">Openings</option>
-              </select>
-            </label>
-          </div>
-          {playing ? (
-            // The keys keep these as two separate buttons. Otherwise the click on Stop
-            // would carry over to Start and begin a new run.
-            <button
-              key="stop"
-              type="button"
-              onClick={() => {
-                stop.current()
-                setRun({ ...run, status: 'stopped' })
-              }}
-            >
-              Stop
-            </button>
-          ) : (
-            <button key="start" className="primary">Start</button>
-          )}
-          {run && (
-            <div className="progress" aria-live="polite">
-              {run.played.length}/{run.total} · Delta {score.win}W {score.draw}D {score.loss}L{run.status === 'stopped' && ' · Stopped'}
-              <progress value={run.played.length} max={run.total} />
-            </div>
-          )}
-          {run?.error && <p className="error" role="alert">Training stopped early. {run.error}</p>}
-          {archive.waiting > 0 && (
-            <p className="line">{archive.waiting} to grade</p>
-          )}
-        </form>
-
-        <section className="archive">
-          <h2>Notebook</h2>
-          <p><strong>{archive.positions?.toLocaleString() ?? '–'}</strong> {archive.positions === 1 ? 'position' : 'positions'}</p>
-          {simulated.length > 0 && (
-            <table className="summary">
-              <thead>
-                <tr><th>Stockfish</th><th>Games</th><th>Won</th><th>Drawn</th><th>Lost</th><th>Memory</th></tr>
-              </thead>
-              <tbody>
-                {LEVELS.flatMap((level) =>
-                  [false, true].map((openings) => [
-                    level,
-                    openings,
-                    simulated.filter((record) => record.stockfishElo === level && Boolean(record.opening) === openings),
-                  ]),
-                )
-                  .filter(([, , list]) => list.length)
-                  .map(([level, openings, list]) => {
-                    const { win, draw, loss } = tally(list)
-                    return (
-                      <tr key={`${level} ${openings}`}>
-                        <th>{levelName(level)}{openings && ' (openings)'}</th><td>{list.length}</td><td>{win}</td><td>{draw}</td><td>{loss}</td>
-                        <td>{memory(list.filter((record) => record.grades))}</td>
-                      </tr>
-                    )
-                  })}
-              </tbody>
-            </table>
-          )}
-        </section>
-      </section>
-
-      <section className="review-side">
-        <Archive
-          title="Training games"
-          empty="No games yet"
-          games={simulated}
-          archive={archive}
-          onReview={onReview}
-        />
-      </section>
-    </main>
+    <form hidden={!shown} onSubmit={begin}>
+      <fieldset disabled={playing}>
+        <div className="option">
+          <span aria-hidden="true">Strength <strong>{strength(elo)}</strong></span>
+          <Choices name="stockfish" label="Strength" className="levels" values={LEVELS} value={elo} onChange={setElo} nameOf={strength}>
+            {(level) => <span className={LEVELS.indexOf(level) <= LEVELS.indexOf(elo) ? 'lit' : undefined} style={{ height: `${32 + LEVELS.indexOf(level) * 7.5}%` }} />}
+          </Choices>
+        </div>
+        <Option name="train-start" label="Start" options={[['first', 'First move'], ['openings', 'Openings']]} value={start} onChange={setStart} />
+        {/* From openings, each one is played twice, so the number of games is fixed. */}
+        {!openingStarts && <Option name="train-games" label="Games" options={GAMES.map((count) => [count, count])} value={chosenGames} onChange={setGames} />}
+      </fieldset>
+      {playing ? (
+        // The keys keep these as two separate buttons. Otherwise the click on Stop
+        // would carry over to Start and begin a new run.
+        <button
+          key="stop"
+          type="button"
+          className="big"
+          onClick={() => {
+            stop.current()
+            setRun({ ...run, status: 'stopped' })
+          }}
+        >
+          Stop
+        </button>
+      ) : (
+        <button key="start" className="primary big">Play {games} games</button>
+      )}
+      {run && (
+        <div className="progress" aria-live="polite">
+          {run.played.length}/{run.total} · Delta {score.won}W {score.draw}D {score.lost}L{run.status === 'stopped' && ' · Stopped'}
+          <progress aria-label="Games played" value={run.played.length} max={run.total} />
+        </div>
+      )}
+      {run?.error && <p className="error" role="alert">Training stopped early. {run.error}</p>}
+      {archive.waiting > 0 && <p className="line">{archive.waiting} to grade</p>}
+    </form>
   )
 }

@@ -1,7 +1,7 @@
 // Plays the champion Delta against another player, to check it's really better.
 //   npm run match                     40 games against the original weights
 //   npm run match -- rust-1 100       100 games against the Delta before its search was sharpened
-// opponents/index.js lists everyone it can play. The Matches tab on the website does the same.
+// opponents/index.js lists everyone it can play. The Delta tab on the website does the same.
 import { existsSync, readFileSync } from 'node:fs'
 import { Chess } from 'chess.js'
 import { ORIGINAL_WEIGHTS } from '../src/lib/weights.js'

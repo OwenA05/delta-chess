@@ -7,7 +7,7 @@ const PROBLEMS = {
   409: 'Something else is already running, or it just finished.',
 }
 
-// What's going on in the Lessons tab. The work itself happens in school-plugin.js.
+// What's going on with the lessons in the Delta tab. The work itself happens in school-plugin.js.
 export function useSchool(active) {
   const [school, setSchool] = useState(null) // null until it has loaded
   const [problem, setProblem] = useState(null)

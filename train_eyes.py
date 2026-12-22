@@ -30,7 +30,7 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 
 
 def report(**progress):
-    """Lets the website's Lessons tab follow along."""
+    """Lets the website's Delta tab follow along."""
     if "REPORT" in os.environ:
         print("@" + json.dumps(progress), flush=True)
 

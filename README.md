@@ -112,7 +112,7 @@ Then open <http://localhost:5173>. The trained network and the compiled engine a
 | Check the website's main file is under 200 KB gzipped | `npm run build`, then `npm run check-size`, in `web` | |
 | Check Delta still loads and plays a legal move | `npm run check-delta` in `web` | |
 
-The Lessons tab does the middle steps for you. On every push to main, [CI](.github/workflows/ci.yml) runs the engine tests, the last two checks, and checks that `delta.wasm` was rebuilt from the current Rust code.
+The Delta tab does the middle steps for you. On every push to main, [CI](.github/workflows/ci.yml) runs the engine tests, the last two checks, and checks that `delta.wasm` was rebuilt from the current Rust code.
 
 ## How it works
 

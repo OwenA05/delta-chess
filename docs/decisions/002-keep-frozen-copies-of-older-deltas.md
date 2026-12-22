@@ -7,7 +7,7 @@ Accepted
 2026-12-21 (recorded; the practice is older)
 
 ## Context
-Every new version of Delta has to prove itself against the old ones: in the Matches tab, with `npm run match`, and in the README's results. The engine changes in place, so once it moves on, the old version can't be rebuilt from the current code. Saved games and match results also record which version played them.
+Every new version of Delta has to prove itself against the old ones: in the Delta tab, with `npm run match`, and in the README's results. The engine changes in place, so once it moves on, the old version can't be rebuilt from the current code. Saved games and match results also record which version played them.
 
 ## Decision
 When a new version replaces the current one, copy the old one into `web/scripts/opponents/<name>/` with its own `delta.wasm`, network and loader, and never change it again. List it in `web/scripts/opponents/index.js`.

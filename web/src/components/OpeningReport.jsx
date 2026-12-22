@@ -5,11 +5,11 @@ import Badge from './Badge.jsx'
 import Icon from './Icon.jsx'
 import Mistake from './Mistake.jsx'
 import { Piece } from './pieces.jsx'
+import ResultBar, { ResultKey } from './ResultBar.jsx'
 
 const MOST_SHOWN = 12
-const RESULTS = { Won: 'won', Draw: 'draw', Lost: 'lost' }
 const countOf = (games, result) => games.filter((record) => record.result === result).length
-const resultsText = (games) => Object.keys(RESULTS).map((result) => `${result}: ${countOf(games, result)}`).join(', ')
+const countsOf = (games) => ({ won: countOf(games, 'Won'), draw: countOf(games, 'Draw'), lost: countOf(games, 'Lost') })
 const sideName = (color) => (color === 'w' ? 'White' : 'Black')
 const ratingFor = (loss) => (loss < 0.02 ? 'excellent' : loss < 0.05 ? 'good' : loss < 0.1 ? 'inaccuracy' : loss < 0.2 ? 'mistake' : 'blunder')
 
@@ -28,21 +28,16 @@ export default function OpeningReport({ records, mistakes, onReview }) {
 
   return (
     <>
-      <section className="bars openings">
+      <section className="bars results">
         <div className="chart-head">
           <h2><Icon name="lessons" size={24} /> Openings</h2>
-          <ul className="key">{Object.entries(RESULTS).map(([result, name]) => <li key={result}><span className={`swatch ${name}`} /> {result}</li>)}</ul>
+          <ResultKey />
         </div>
         <ul>
           {shown.map(({ key, family, color, records: games, score }) => (
             <li key={key}>
               <span><Piece type="k" color={color} role="img" aria-label={sideName(color)}><title>{sideName(color)}</title></Piece> {family}</span>
-              <span className="bar" role="img" aria-label={resultsText(games)} title={resultsText(games)}>
-                {Object.entries(RESULTS).map(([result, name]) => {
-                  const count = countOf(games, result)
-                  return count > 0 && <span key={result} className={name} style={{ width: `${(count / most) * 100}%` }} />
-                })}
-              </span>
+              <ResultBar counts={countsOf(games)} most={most} />
               <strong>{(score * 100).toFixed(0)}%</strong>
             </li>
           ))}
