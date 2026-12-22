@@ -62,6 +62,7 @@ main.empty { display: grid; gap: 16px; justify-content: center; grid-template-co
 @media (max-width: 400px) {
   .summary tbody th { white-space: normal; }
   .summary thead th { overflow-wrap: normal; }
+  .summary:not(:has(caption)) :is(th, td) { padding-inline: 3px; font-size: 13px; }
 }
 .summary td { font-variant-numeric: tabular-nums; }
 .summary .changed td:nth-child(3) { color: var(--good); font-weight: 700; }
@@ -271,6 +272,20 @@ main.review { grid-template-rows: auto minmax(330px, 1fr) auto; }
 .exits li + li { border-top: 1px solid var(--raised); }
 .exits button { flex: none; margin-left: auto; }
 .puzzle-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; width: 100%; }
+/* Over the board when a puzzle ends. A miss gets a small one that leaves the middle clear. */
+.puzzle-card { position: absolute; top: 50%; left: 50%; z-index: 50; display: grid; justify-items: center; gap: 12px; width: min(290px, calc(100% - 16px)); padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 10px 34px #0009; transform: translate(-50%, -50%); animation: card 0.2s ease-out; }
+.puzzle-card.small { top: auto; bottom: 12px; gap: 10px; padding: 12px; transform: translate(-50%, 0); }
+@keyframes card { from { opacity: 0; scale: 0.94; } }
+.card-check { width: 56px; height: 56px; padding: 12px; background: var(--good); border-radius: 50%; fill: none; stroke: var(--bg); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.card-text { display: grid; justify-items: center; gap: 6px; font-size: 20px; }
+.card-text > strong { font-size: 25px; }
+.small .card-text { display: flex; align-items: center; gap: 14px; }
+.small .card-text > strong { font-size: 20px; }
+.card-score { display: flex; align-items: center; gap: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card-score .up { color: var(--good); }
+.card-score .down { color: var(--error); }
+.card-buttons { display: flex; gap: 8px; width: 100%; }
+.card-buttons .primary { flex: 1; justify-content: center; min-height: 48px; font-size: 18px; }
 /* Your rating in the endless puzzles, and what the last one did to it. */
 .climb { display: flex; align-items: baseline; gap: 8px; margin-left: auto; font-size: 25px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .climb .up, .climb .down { font-size: 17px; animation: rise 0.35s ease-out; }

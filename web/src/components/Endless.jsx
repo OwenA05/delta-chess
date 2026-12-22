@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { newClimb, openPuzzle, pickPuzzle, score } from '../lib/endless.js'
 import { isBig } from '../lib/run.js'
 import Puzzle from './Puzzle.jsx'
+import PuzzleCard from './PuzzleCard.jsx'
 import PuzzleRun from './PuzzleRun.jsx'
 
 async function request(data) {
@@ -20,9 +21,12 @@ export default function Endless({ active }) {
   const [climb, setClimb] = useState(null)
   const [puzzle, setPuzzle] = useState(null)
   const [change, setChange] = useState(null) // what this puzzle did to your rating, once it's decided
+  const [past, setPast] = useState([]) // the puzzles you've finished since opening the page
+  const [look, setLook] = useState(null) // { at, tries } while you're back at one of them
   const [empty, setEmpty] = useState(false)
   const [error, setError] = useState(null)
   const seen = useRef(new Set())
+  const moving = useRef(false)
 
   const save = (data) => request(data).catch(() => setError("That couldn't be saved. Check the site is still running, then reload the page."))
 
@@ -69,19 +73,68 @@ export default function Endless({ active }) {
     return isBig({ results: next.results, streak: next.wins })
   }
 
+  const next = async () => {
+    if (moving.current) return // pressed twice
+    moving.current = true
+    if (past.at(-1) !== puzzle) setPast([...past, puzzle])
+    await show(climb)
+    moving.current = false
+  }
+  const backFrom = (at) => (at > 0 ? () => setLook({ at: at - 1, tries: 0 }) : undefined)
+
+  // `counted` is false for a puzzle you're trying again.
+  const cardFor = (counted, onNext, onBack) => (result, onHide) => (
+    <PuzzleCard result={result} change={counted ? change : null} rating={climb.rating} streak={climb.wins} onNext={onNext} onBack={onBack} onHide={onHide} />
+  )
+  const head = (counted) => (
+    <>
+      <div className="puzzle-head">
+        <h2>Find the best move</h2>
+        <span className="climb" title="Your puzzle rating" aria-live="polite">
+          <span className="unseen">Rating</span> {climb.rating}
+          {counted && change !== null && <span key={change} className={change < 0 ? 'down' : 'up'}>{change < 0 ? '−' : '+'}{Math.abs(change)}</span>}
+        </span>
+      </div>
+      <PuzzleRun run={{ results: climb.results, streak: climb.wins, best: climb.best }} finished={change !== null} />
+    </>
+  )
+
+  const old = look && past[look.at]
+  const forward = () => setLook(null)
+
   return (
     <main className="endless" hidden={!active}>
       {error && <p className="error" role="alert">{error}</p>}
       {puzzle && (
-        <Puzzle key={puzzle.id} active={active} puzzle={puzzle} onMiss={() => count('missed')} onFinish={finish} onNext={() => show(climb)}>
-          <div className="puzzle-head">
-            <h2>Find the best move</h2>
-            <span className="climb" title="Your puzzle rating" aria-live="polite">
-              <span className="unseen">Rating</span> {climb.rating}
-              {change !== null && <span key={change} className={change < 0 ? 'down' : 'up'}>{change < 0 ? '−' : '+'}{Math.abs(change)}</span>}
-            </span>
-          </div>
-          <PuzzleRun run={{ results: climb.results, streak: climb.wins, best: climb.best }} finished={change !== null} />
+        // Only hidden while you look back, so it's right where you left it.
+        <div hidden={Boolean(old)}>
+          <Puzzle
+            key={puzzle.id}
+            active={active && !old}
+            puzzle={puzzle}
+            onMiss={() => count('missed')}
+            onFinish={finish}
+            onNext={next}
+            onBack={backFrom(past.length)}
+            card={cardFor(true, next, backFrom(past.length))}
+          >
+            {head(true)}
+          </Puzzle>
+        </div>
+      )}
+      {old && (
+        <Puzzle
+          key={`${old.id} ${look.tries}`}
+          active={active}
+          puzzle={old}
+          lookBack={!look.tries}
+          onFinish={() => false}
+          onNext={forward}
+          onBack={backFrom(look.at)}
+          onAgain={() => setLook({ ...look, tries: look.tries + 1 })}
+          card={cardFor(false, forward, backFrom(look.at))}
+        >
+          {head(false)}
         </Puzzle>
       )}
       {empty && <div className="verdict puzzle-empty"><p>All solved!</p></div>}

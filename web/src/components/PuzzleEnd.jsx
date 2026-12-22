@@ -3,10 +3,10 @@ import { explainPuzzle, waitText, whatItWins, WINS } from '../lib/puzzle.js'
 import Badge from './Badge.jsx'
 
 // After a puzzle: what it won, why, and a choice of which line to look back at: the best one,
-// or what happened in your game.
-export default function PuzzleEnd({ puzzle, progress, line, end, which, hasGame, onWhich }) {
+// or what happened in your game. `ask` lets you guess what it won first.
+export default function PuzzleEnd({ puzzle, progress, line, end, which, hasGame, ask = true, onWhich }) {
   const { fen, rating } = puzzle
-  const right = whatItWins(end)
+  const right = ask ? whatItWins(end) : null
   const [guess, setGuess] = useState(null)
   const sentence = useMemo(() => explainPuzzle(fen, line.pv, end, line), [fen, line, end])
 

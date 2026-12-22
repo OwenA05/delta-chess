@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles, PROMOTIONS } from '../lib/board.js'
@@ -16,6 +16,7 @@ import Steps from './Steps.jsx'
 
 const START_MS = 500 // how long you see the board before the other side's last move is played
 const CHEER_MS = 180 // lets the sound of the last move finish first
+const CARD_MS = 350 // how long you see the last move before the card covers it
 const REPLY_MS = 600 // how long the other side waits before replying
 
 // One puzzle. You find your moves, and the other side's replies are played for you, until
@@ -24,7 +25,10 @@ const REPLY_MS = 600 // how long the other side waits before replying
 // A puzzle from your own games has `from`. An endless one has a fixed answer with a `history` and
 // a `finalFen` instead (see endless.js), and too many hints make it a miss. `onMiss` is called as
 // soon as it's missed.
-export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, onMiss = () => {}, onFinish, onNext, onReview, children }) {
+//
+// `card(result, hide)` makes something to put over the board at the end. `lookBack` starts at the
+// end, for a puzzle you've already done. `onBack` and `onAgain` get a button if they're given.
+export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, onMiss = () => {}, onFinish, onNext, onBack, onAgain, onReview, card, lookBack = false, children }) {
   const { fen, finalFen } = puzzle
   const game = puzzle.from?.[0]
   const color = fen.split(' ')[1]
@@ -32,13 +36,14 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
   // The moves that led here. The last one is played for you when the puzzle opens.
   const history = useMemo(() => puzzle.history ?? readGame(game.record.pgn).moves.slice(0, game.ply), [puzzle])
   const previous = history.at(-1)
-  const [opening, setOpening] = useState(Boolean(previous))
+  const [opening, setOpening] = useState(Boolean(previous) && !lookBack)
   const [line, setLine] = useState(puzzle.puzzle) // Stockfish's line and score, which changes if you find another way
   const [end, setEnd] = useState(() => (finalFen ? { plies: puzzle.puzzle.pv.length, mate: Boolean(puzzle.puzzle.mate), gain: 0 } : puzzleEnd(fen, puzzle.puzzle.pv)))
   const [scoring, setScoring] = useState(Boolean(finalFen) && !end.mate) // Stockfish is working out what it won
-  const [played, setPlayed] = useState(0) // how many moves of the line are on the board
+  const [played, setPlayed] = useState(lookBack ? end.plies : 0) // how many moves of the line are on the board
   const [result, setResult] = useState('solved') // or 'hinted', or 'missed', which stays
   const [cheer, setCheer] = useState('') // 'won', or 'won big' for several in a row
+  const [carded, setCarded] = useState(false) // the card is showing
   const [trying, setTrying] = useState(null) // a move being checked
   const [wrong, setWrong] = useState(null) // the last move that wasn't right
   const [hint, setHint] = useState(0) // 1 marks the piece to move, 2 also shows where it goes
@@ -47,6 +52,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
   const [promotion, setPromotion] = useState(null) // { from, to } while choosing a piece
   const [replay, setReplay] = useState({ which: 'best', ply: null }) // what the board shows once it's over
 
+  const boardId = useId()
   const missed = useRef(false)
   const engine = useRef(null)
   const alive = useRef(true)
@@ -105,13 +111,27 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
     setHint(Math.min(2, hint + 1))
   }
   useEffect(() => {
-    if (!done) return
+    if (!done || lookBack) return
+    if (card) setTimeout(() => alive.current && setCarded(true), CARD_MS)
     if (!missed.current) onAnswer(puzzle.id, true)
     const big = onFinish(result)
     if (result === 'missed') return
     setCheer(big ? 'won big' : 'won')
     setTimeout(() => playSound(big ? 'streak' : 'solved'), CHEER_MS)
   }, [done])
+
+  // Enter and Space go on to the next one, unless they're meant for a button.
+  useEffect(() => {
+    if (!done || !active || !card) return
+    const press = (event) => {
+      if ((event.key !== 'Enter' && event.key !== ' ') || event.repeat) return
+      if (event.target.closest('button, input, select, a, dialog') || document.querySelector('dialog[open]')) return
+      event.preventDefault()
+      onNext()
+    }
+    window.addEventListener('keydown', press)
+    return () => window.removeEventListener('keydown', press)
+  }, [done, active, onNext])
 
   useEffect(() => {
     if (!opening || !active) return
@@ -230,7 +250,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
             <Chessboard
               options={{
                 ...BOARD_LOOK,
-                id: 'puzzle',
+                id: boardId,
                 position,
                 boardOrientation: color === 'w' ? 'white' : 'black',
                 canDragPiece: ({ square }) => canMove(square),
@@ -241,6 +261,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
                 arrowOptions: ARROWS,
               }}
             />
+            {carded && card(result, () => setCarded(false))}
           </div>
         </div>
         {bar(color, 'You')}
@@ -256,6 +277,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
               end={end}
               which={replay.which}
               hasGame={Boolean(gameLine)}
+              ask={!finalFen}
               onWhich={(which) => setReplay({ which, ply: null })}
             />
           ) : (
@@ -285,6 +307,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
           {done ? (
             <>
               <button className="primary" onClick={() => onNext()}>Next</button>
+              {onAgain && <button onClick={onAgain}>Try again</button>}
               {game && <button onClick={() => onReview(game)} aria-label="See the game" title="See the game"><Icon name="review" /></button>}
             </>
           ) : (
@@ -293,6 +316,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
               <button onClick={() => { miss(); setOpening(false); setPromotion(null); setSelected(null); setPlayed(end.plies) }} disabled={Boolean(trying)}>Show answer</button>
             </>
           )}
+          {onBack && <button onClick={onBack}>Back</button>}
         </div>
       </div>
     </div>
