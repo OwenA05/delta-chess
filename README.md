@@ -57,7 +57,7 @@ Your games stay on your computer. Games against Delta are in `games/`, and every
 
 | Play | Review |
 | --- | --- |
-| ![Playing against Falcon, with Stockfish's best move shown as a green arrow](docs/images/play.png) | ![Trying a different path in the win over Stockfish, with the best reply shown as an arrow](docs/images/review.png) |
+| ![Playing against Falcon, with Stockfish's best move shown as a green arrow](docs/images/play.png) | ![Reviewing Magnus Carlsen's win over Ding Liren: his queen sacrifice is graded brilliant, and each player's clock shows the time left](docs/images/review.png) |
 | Pick any version from its card, and how strong it plays. You can see what Delta thinks and how far ahead it looked. An arrow can show you Stockfish's best move. | Stockfish or Delta rates every move and shows the best one. Move a piece to try a different path: both grade it as you play and show the best reply. |
 
 | Coach | Puzzles |
