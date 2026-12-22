@@ -186,6 +186,18 @@ export const allMistakes = (records) =>
     .flatMap((record) => record.report.mistakes.map((mistake) => ({ ...mistake, record })))
     .sort((a, b) => b.loss - a.loss)
 
+const FEWEST = 3 // moves needed before a part of one game says anything
+
+// How well you played one game, or one part of it. Null if it was too short to tell.
+export function gameAccuracy(record, phase) {
+  const parts = phase ? [record.report.phases[phase]] : Object.values(record.report.phases)
+  const losses = parts.flatMap((part) => part.losses)
+  return losses.length >= FEWEST ? accuracy(losses) : null
+}
+
+// How well you play altogether.
+export const totalAccuracy = (records) => accuracy(records.flatMap((record) => Object.values(record.report.phases).flatMap((part) => part.losses)))
+
 // How each part of the game goes for you.
 export function phaseStats(records) {
   return Object.keys(PHASES).map((phase) => {

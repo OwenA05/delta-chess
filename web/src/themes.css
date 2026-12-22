@@ -5,6 +5,7 @@
    line                  borders around boxes
    accent, mark          the main button and menu; whatever needs your attention
    good, error           solved or won; missed, lost or a problem
+   trend                 lines and bars in graphs, never close to the win and loss colors
    last, picked          squares of the last move, and where you can move
    white-*, black-*      the pieces: inside and outline */
 
@@ -17,6 +18,7 @@
   --last: #d9b95a99; --picked: #4f7f95;
   --white: #ffffff; --white-line: #0e0f11; --black: #0e0f11; --black-line: #ffffff; --tray: #82868d; --on-tray: #0e0f11;
   --arrow: #e2902f; --arrow-shift: #3f8f5b; --arrow-ctrl: #c9473d;
+  --trend: var(--mark);
   --font: 'Archivo Variable', system-ui, sans-serif; --radius: 14px; --backdrop: none;
 }
 [data-theme='midnight'] {
@@ -28,6 +30,7 @@
   --last: #78e2dc8c; --picked: #14243f;
   --white: #ffffff; --white-line: #081020; --black: #081020; --black-line: #eaf2ff; --tray: #4a6fa5; --on-tray: #ffffff;
   --arrow: #ff6b7a; --arrow-shift: #78e2dc; --arrow-ctrl: #ffc861;
+  --trend: var(--accent);
   --font: 'Archivo Variable', system-ui, sans-serif; --radius: 18px; --backdrop: none;
 }
 [data-theme='river'] {
@@ -39,6 +42,7 @@
   --last: #ffc44899; --picked: #0c3b44;
   --white: #ffffff; --white-line: #04242b; --black: #04242b; --black-line: #ffffff; --tray: #a9d3cf; --on-tray: #0c3b44;
   --arrow: #f0603a; --arrow-shift: #0c3b44; --arrow-ctrl: #c98a00;
+  --trend: var(--accent);
   --font: 'Archivo Variable', system-ui, sans-serif; --radius: 18px;
   --backdrop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1360 300' preserveAspectRatio='none'%3E%3Cpath d='M0 90C240 10 420 150 700 80s420-40 660 30v190H0z' fill='%238ccdc8'/%3E%3Cpath d='M0 170c260-70 480 60 760 0s380-30 600 20v110H0z' fill='%235fb0ae'/%3E%3C/svg%3E") bottom / 100% 300px no-repeat fixed;
 }
@@ -51,6 +55,7 @@
   --last: #ffd64099; --picked: #2450c4;
   --white: #ffffff; --white-line: #16181d; --black: #16181d; --black-line: #ffffff; --tray: #cdd5e3; --on-tray: #16181d;
   --arrow: #d3202f; --arrow-shift: #2450c4; --arrow-ctrl: #1f7a43;
+  --trend: var(--picked);
   --font: 'STIX Two Text Variable', Georgia, serif; --radius: 0px;
   --backdrop: linear-gradient(#e4e9f1 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, #e4e9f1 1px, transparent 1px) 0 0 / 24px 24px;
 }
@@ -63,5 +68,6 @@
   --last: #face4a8c; --picked: #33221a;
   --white: #fff8ec; --white-line: #1c100a; --black: #1c100a; --black-line: #fff0d8; --tray: #9c5f35; --on-tray: #fff8ec;
   --arrow: #2f7f5f; --arrow-shift: #d8432f; --arrow-ctrl: #2f5f9f;
+  --trend: var(--mark);
   --font: 'Archivo Variable', system-ui, sans-serif; --radius: 14px; --backdrop: none;
 }

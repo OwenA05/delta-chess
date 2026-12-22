@@ -99,9 +99,9 @@ export default function AddGames({ coaching, first, onAdded }) {
           ))}
         </div>
         <input type="text" aria-label={`${label} username`} placeholder="Username" autoCapitalize="none" autoComplete="off" spellCheck={false} value={name} onChange={(event) => setName(event.target.value)} />
-        <select aria-label="How many games" value={amount} onChange={(event) => setAmount(Number(event.target.value))}>
-          {AMOUNTS.map((value) => <option key={value} value={value}>{value} games</option>)}
-        </select>
+        <div className="views" role="group" aria-label="How many games">
+          {AMOUNTS.map((value) => <button type="button" key={value} aria-pressed={amount === value} onClick={() => setAmount(value)}>{value}</button>)}
+        </div>
         <button className="primary" disabled={Boolean(busy) || !name.trim()}>Get games</button>
       </form>
 

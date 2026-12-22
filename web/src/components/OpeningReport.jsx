@@ -7,6 +7,9 @@ import Mistake from './Mistake.jsx'
 import { Piece } from './pieces.jsx'
 
 const MOST_SHOWN = 12
+const RESULTS = { Won: 'won', Draw: 'draw', Lost: 'lost' }
+const countOf = (games, result) => games.filter((record) => record.result === result).length
+const resultsText = (games) => Object.keys(RESULTS).map((result) => `${result}: ${countOf(games, result)}`).join(', ')
 const sideName = (color) => (color === 'w' ? 'White' : 'Black')
 const ratingFor = (loss) => (loss < 0.02 ? 'excellent' : loss < 0.05 ? 'good' : loss < 0.1 ? 'inaccuracy' : loss < 0.2 ? 'mistake' : 'blunder')
 
@@ -20,27 +23,30 @@ export default function OpeningReport({ records, mistakes, onReview }) {
   )
   const traps = mistakes.filter(({ book }) => book)
   const [all, setAll] = useState(false)
+  const most = openings[0]?.records.length ?? 1
   const shown = all ? openings : openings.slice(0, MOST_SHOWN)
 
   return (
     <>
-      <section>
-        <div className="scroll">
-          <table className="mistakes">
-            <thead>
-              <tr><th scope="col">Opening</th><th scope="col">Games</th><th scope="col">Score</th></tr>
-            </thead>
-            <tbody>
-              {shown.map(({ key, family, color, records: games, score }) => (
-                <tr key={key}>
-                  <th scope="row"><Piece type="k" color={color} role="img" aria-label={sideName(color)}><title>{sideName(color)}</title></Piece> {family}</th>
-                  <td>{games.length}</td>
-                  <td>{(score * 100).toFixed(0)}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <section className="bars openings">
+        <div className="chart-head">
+          <h2><Icon name="lessons" size={24} /> Openings</h2>
+          <ul className="key">{Object.entries(RESULTS).map(([result, name]) => <li key={result}><span className={`swatch ${name}`} /> {result}</li>)}</ul>
         </div>
+        <ul>
+          {shown.map(({ key, family, color, records: games, score }) => (
+            <li key={key}>
+              <span><Piece type="k" color={color} role="img" aria-label={sideName(color)}><title>{sideName(color)}</title></Piece> {family}</span>
+              <span className="bar" role="img" aria-label={resultsText(games)} title={resultsText(games)}>
+                {Object.entries(RESULTS).map(([result, name]) => {
+                  const count = countOf(games, result)
+                  return count > 0 && <span key={result} className={name} style={{ width: `${(count / most) * 100}%` }} />
+                })}
+              </span>
+              <strong>{(score * 100).toFixed(0)}%</strong>
+            </li>
+          ))}
+        </ul>
         {openings.length > MOST_SHOWN && <button onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${openings.length}`}</button>}
       </section>
 

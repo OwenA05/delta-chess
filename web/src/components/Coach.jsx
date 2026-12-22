@@ -4,6 +4,7 @@ import { useCoaching } from '../lib/coaching.js'
 import { Me } from '../lib/me.js'
 import { addResult, isBig, newRun, saveBest } from '../lib/run.js'
 import AddGames from './AddGames.jsx'
+import Icon from './Icon.jsx'
 import OpeningReport from './OpeningReport.jsx'
 import Puzzles from './Puzzles.jsx'
 import Weaknesses from './Weaknesses.jsx'
@@ -55,8 +56,8 @@ export default function Coach({ active, onReview }) {
   }
   const review = ({ record, ply }) => onReview(record, ply)
 
-  const viewButton = (name, label) => (
-    <button aria-pressed={view === name} onClick={() => show(name)}>{label}</button>
+  const viewButton = (name, icon, label) => (
+    <button aria-pressed={view === name} onClick={() => show(name)}><Icon name={icon} size={24} /> {label}</button>
   )
 
   return (
@@ -67,9 +68,9 @@ export default function Coach({ active, onReview }) {
       {games.length > 0 && (
           <div className="coach-head">
             <div className="views" role="group" aria-label="What to show">
-              {viewButton('weaknesses', 'Weaknesses')}
-              {viewButton('puzzles', open ? `Puzzles ${open}` : 'Puzzles')}
-              {viewButton('openings', 'Openings')}
+              {viewButton('weaknesses', 'coach', 'Weaknesses')}
+              {viewButton('puzzles', 'puzzles', open ? `Puzzles ${open}` : 'Puzzles')}
+              {viewButton('openings', 'lessons', 'Openings')}
             </div>
             <button aria-expanded={adding} onClick={() => setAdding(!adding)}>{adding ? 'Close' : 'Add games'}</button>
           </div>

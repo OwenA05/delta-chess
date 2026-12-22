@@ -270,10 +270,17 @@ main.review { grid-template: 'picker them side' auto 'picker board side' auto 'p
 .coach h2 { font-size: 22px; }
 .coach-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .coach-head > :last-child { margin-left: auto; }
+.coach-head .views { gap: 8px; }
+.coach-head button { min-height: 54px; padding: 8px 20px; font-size: 18px; font-weight: 700; box-shadow: inset 0 1px #ffffff14; }
+.coach-head button:not([aria-pressed='true']) .icon { color: var(--mark); }
 .views { display: flex; flex-wrap: wrap; gap: 6px; }
 .coach .add-games { gap: 16px; padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .add-games.first { justify-self: center; max-width: 760px; margin-top: 24px; }
 .add-games > .line { max-width: 62ch; }
+.add-games.first { width: min(100%, 520px); justify-items: stretch; }
+.add-games.first form > * { flex: 1 1 100%; }
+.add-games.first :is(.sites, .views) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; }
+.add-games.first form button { min-height: 50px; font-size: 17px; }
 .add-games form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .add-games label:not(.button) { display: grid; gap: 4px; color: var(--muted); font-size: 14px; }
 .add-games .sites button { min-height: 42px; padding: 8px 14px; font-size: 16px; }
@@ -284,32 +291,72 @@ main.review { grid-template: 'picker them side' auto 'picker board side' auto 'p
 .button:focus-within { outline: 2px solid var(--mark); outline-offset: 2px; }
 .quiet { min-height: 0; padding: 0; color: var(--muted); font-size: 14px; font-weight: 500; text-decoration: underline; background: none; border: 0; }
 .grading { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 18px; }
-.weaknesses { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; width: 100%; }
+.weaknesses { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 18px; width: 100%; }
 .weakness { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 3; gap: 10px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
-.weakness h3 { margin: 0; font-size: 18px; }
+.weakness h3 { margin: 0; font-size: 20px; }
 .weakness-buttons { display: flex; align-items: center; gap: 8px; }
-.weakness-buttons > .primary { margin-left: auto; }
+.weakness-buttons > .primary { flex: 1; min-height: 48px; margin-left: 8px; font-size: 17px; font-weight: 700; }
 .weakness-buttons > button:not(.primary) { min-height: 38px; padding: 2px 8px; }
 .mistake { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; }
 .mistake-moves { display: flex; align-items: center; gap: 14px; font-weight: 600; }
 .mistake-moves button { margin-left: auto; min-height: 36px; padding: 4px 10px; }
 .examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px 18px; width: 100%; }
-.scroll { width: 100%; overflow-x: auto; }
-.mistakes { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: var(--radius); }
-.mistakes :is(th, td) { padding: 6px 14px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.mistakes :is(th, td):first-child { text-align: left; white-space: normal; }
-.mistakes thead th { padding-top: 12px; color: var(--muted); font-size: 14px; font-weight: 500; }
-.mistakes tbody th { font-weight: 500; }
-.mistakes tbody tr > * { border-top: 1px solid var(--raised); }
-.mistakes td button { min-width: 44px; min-height: 34px; padding: 2px 10px; }
-.mistakes td button[aria-pressed='true'] { color: var(--on-mark); background: var(--mark); }
-.mistakes tfoot > tr > * { padding-block: 12px; font-weight: 700; border-top: 2px solid var(--raised); }
-.mistakes .worst { color: var(--error); }
-:is(.mistakes, .exits) .piece { display: inline-block; flex: none; width: 28px; height: 28px; vertical-align: middle; margin-right: 6px; }
-.exits { display: grid; width: 100%; margin: 0; padding: 4px 16px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
-.exits li { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+
+/* The best move and blunder colors, for games won and lost */
+.coach { --above: 301px; --won: #5aa52a; --lost: #e0322a; }
+
+/* The graph and the bars, with the parts of the game to pick from above them */
+.insights { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; }
+.phases { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.phases button { flex-wrap: wrap; justify-content: flex-start; align-content: center; align-items: baseline; gap: 0 12px; min-height: 68px; padding: 10px 20px; font-size: 17px; text-align: left; box-shadow: inset 0 1px #ffffff14; }
+.phases strong { font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.phases button[aria-pressed='true'] { color: var(--on-mark); background: var(--mark); }
+.coach :is(.chart, .bars) { align-content: start; gap: 14px; justify-items: stretch; padding: 18px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.coach .chart { grid-template-rows: auto minmax(280px, 1fr); align-content: stretch; }
+.chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; width: 100%; }
+.chart-head h2 { display: flex; align-items: center; gap: 10px; margin: 0; }
+.chart-head h2 .icon { color: var(--mark); }
+.chart-head > strong { font-size: 22px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 15px; }
+.key li { display: flex; align-items: center; gap: 6px; }
+.plot { position: relative; min-width: 0; cursor: pointer; border-radius: 6px; touch-action: pan-y; }
+.plot > svg { position: absolute; inset: 0; }
+.plot text { fill: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.grid-line { stroke: var(--raised); }
+.cross { stroke: var(--muted); }
+/* A win is a full dot and a loss is a ring, so you don't need the colors. */
+circle.won { fill: var(--won); stroke: var(--won); stroke-width: 1; }
+circle.lost { fill: var(--panel); stroke: var(--lost); stroke-width: 2.2; }
+circle.draw { fill: var(--muted); stroke: var(--muted); stroke-width: 1; }
+.trend { fill: none; stroke: var(--trend); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.tip { position: absolute; top: 14px; display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 12px; max-width: 240px; padding: 10px 14px; background: var(--raised); border: 1px solid var(--line); border-radius: min(var(--radius), 12px); box-shadow: 0 6px 20px #0006; pointer-events: none; }
+.tip .outcome { grid-row: span 3; }
+.tip strong { font-size: 20px; line-height: 1.2; }
+.tip span:not(.outcome) { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+
+.bars ul:not(.key) { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.bars li > button, .openings li:not(.key li) { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 2.6em; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 4px 10px; font-size: 16px; font-weight: 500; text-align: left; }
+.bars li > button { background: none; border-color: transparent; }
+.bars li > button:hover:not(:disabled), .bars li > button[aria-pressed='true'] { background: var(--raised); }
+.bars li > button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--mark); }
+.bars li strong { text-align: right; font-variant-numeric: tabular-nums; }
+.bar { position: relative; height: 14px; }
+.bar > span { position: absolute; inset: 0 auto 0 0; min-width: 3px; background: var(--raised); border-radius: 0 4px 4px 0; }
+.bars button:is(:hover, [aria-pressed='true']) .bar > span:not(.lit) { background: var(--panel); }
+.bar > .lit { background: var(--trend); }
+.openings li:not(.key li) { grid-template-columns: minmax(0, 16em) minmax(0, 1fr) 3em; padding-inline: 0; }
+.openings li > span:first-child { display: flex; align-items: center; }
+.openings .bar { display: flex; gap: 2px; }
+.openings .bar > span { position: static; border-radius: 2px; }
+.bar > .won, .swatch.won { background: var(--won); }
+.bar > .draw, .swatch.draw { background: var(--tray); }
+.bar > .lost, .swatch.lost { background: var(--lost); }
+.swatch { width: 12px; height: 12px; border-radius: 3px; }
+
+:is(.openings, .exits) .piece { display: inline-block; flex: none; width: 28px; height: 28px; margin-right: 6px; padding: 2px; vertical-align: middle; background: var(--tray); border-radius: min(var(--radius), 7px); }
+.exits { overflow: hidden; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); gap: 0 40px; width: 100%; margin: 0; padding: 0 20px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.exits li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--raised); margin-top: -1px; }
 .exits p { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-.exits li + li { border-top: 1px solid var(--raised); }
 .exits button { flex: none; margin-left: auto; }
 .puzzle-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; width: 100%; }
 /* Over the board when a puzzle ends. A miss gets a small one that leaves the middle clear. */
@@ -409,10 +456,18 @@ legend { padding: 0 0 10px; font-weight: 600; }
 .theme-preview .dark { background: var(--board-dark); }
 
 @media (max-width: 1080px) {
+  .insights { grid-template-columns: minmax(0, 1fr); }
   main.review { grid-template: 'them side' auto 'board side' auto 'you side' auto 'picker picker' auto / minmax(0, 1fr) minmax(290px, 320px); }
   .review .game-picker ul { flex: none; max-height: 320px; }
 }
 @media (max-width: 760px) {
+  .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .phases button { padding: 8px 14px; }
+  .phases strong { font-size: 26px; }
+  .coach-head button { padding: 6px 12px; font-size: 16px; min-height: 48px; }
+  .bars li > button { grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) 2em; gap: 8px; padding-inline: 4px; }
+  .openings li:not(.key li) { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; padding-block: 6px; }
+  .openings .bar { grid-row: 2; grid-column: 1 / -1; }
   header, main { padding-inline: 12px; }
   .puzzle { grid-template-columns: minmax(0, 1fr); }
   .puzzle-side > .move-list { flex: none; max-height: 130px; }
