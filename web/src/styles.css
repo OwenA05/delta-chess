@@ -235,8 +235,8 @@ main.review { grid-template: 'picker them side' auto 'picker board side' auto 'p
 .online li button, .game-picker .archive li { justify-content: flex-start; gap: 10px; width: 100%; padding: 9px 10px; text-align: left; font-weight: 500; background: var(--raised); border: 1px solid var(--line); border-radius: min(var(--radius), 12px); box-shadow: inset 0 1px #ffffff14; overflow-wrap: anywhere; }
 .online li button { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; }
 .online li .outcome { grid-row: span 2; }
-.outcome { flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: var(--tray); border-radius: min(var(--radius), 10px); }
-.outcome .piece { width: 32px; height: 32px; }
+.outcome { flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: var(--tray); border: 3px solid transparent; border-radius: min(var(--radius), 10px); }
+.outcome .piece { width: 30px; height: 30px; }
 .online li button:focus-visible { outline-offset: -2px; }
 .game-picker li .muted { display: block; font-size: 13px; }
 .online li strong + .muted { display: inline; }
