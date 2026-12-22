@@ -11,7 +11,7 @@ import Review from './components/Review.jsx'
 import Settings from './components/Settings.jsx'
 import { useArchive } from './lib/archive.js'
 import { useChampion } from './lib/champion.js'
-import famousGame from './lib/carlsen-karjakin-2016.pgn?raw'
+import famousGame from './lib/carlsen-ding-2024.pgn?raw'
 import { readGame } from './lib/game.js'
 import { Me, sameName, useMe } from './lib/me.js'
 

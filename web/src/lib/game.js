@@ -16,7 +16,7 @@ function readClocks(chess, moves, headers) {
   const comments = new Map(chess.getComments().map(({ fen, comment }) => [fen, comment]))
   const times = moves.map((move) => timeLeft(comments.get(move.after)))
   if (!times.some(Boolean)) return null
-  const [, start] = headers.TimeControl?.match(/^(\d+)(?:\+\d+)?$/) ?? []
+  const [, start] = headers.TimeControl?.match(/^(?:\d+\/)?(\d+)/) ?? [] // like 600+5, or 40/7200 for the first 40 moves
   const first = (color) => {
     if (!start) return null
     const seconds = start / (headers[`${color}Berserk`] === 'true' ? 2 : 1) // half the time, on Lichess

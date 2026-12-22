@@ -1,0 +1,26 @@
+[Event "Norway Chess"]
+[Site "Stavanger, Norway"]
+[Date "2024.06.02"]
+[White "Magnus Carlsen"]
+[Black "Ding Liren"]
+[Result "1-0"]
+[WhiteElo "2830"]
+[BlackElo "2762"]
+[TimeControl "40/7200"]
+[GameURL "https://lichess.org/broadcast/norway-chess-2024-open/round-6/Whq5YPU7/6aW7WPcB"]
+
+1. Nf3 {[%clk 1:58:49]} d5 {[%clk 1:59:55]} 2. g3 {[%clk 1:58:39]} Nf6 {[%clk 1:59:45]} 3. Bg2
+{[%clk 1:58:27]} c5 {[%clk 1:59:39]} 4. O-O {[%clk 1:58:13]} e6 {[%clk 1:59:35]} 5. c4
+{[%clk 1:57:58]} d4 {[%clk 1:59:28]} 6. e3 {[%clk 1:57:35]} Nc6 {[%clk 1:59:24]} 7. exd4
+{[%clk 1:57:26]} cxd4 {[%clk 1:59:21]} 8. d3 {[%clk 1:57:13]} Bd6 {[%clk 1:59:17]} 9. Nbd2
+{[%clk 1:56:51]} O-O {[%clk 1:54:17]} 10. Ng5 {[%clk 1:56:09]} Be7 {[%clk 1:52:42]} 11. f4
+{[%clk 1:50:36]} Rb8 {[%clk 1:50:03]} 12. Qe2 {[%clk 1:31:33]} Qc7 {[%clk 1:25:07]} 13. g4
+{[%clk 1:28:29]} b5 {[%clk 1:20:02]} 14. b3 {[%clk 1:27:54]} bxc4 {[%clk 1:09:41]} 15. bxc4
+{[%clk 1:27:24]} Rb6 {[%clk 1:08:55]} 16. Nde4 {[%clk 1:18:12]} Nxe4 {[%clk 1:04:53]} 17. Nxe4
+{[%clk 1:16:09]} Bb7 {[%clk 1:04:36]} 18. f5 {[%clk 1:12:05]} exf5 {[%clk 1:01:33]} 19. gxf5
+{[%clk 1:11:04]} Ne5 {[%clk 0:59:23]} 20. Bf4 {[%clk 1:10:44]} f6 {[%clk 0:59:19]} 21. Rae1
+{[%clk 1:01:26]} Bxe4 {[%clk 0:53:48]} 22. Qxe4 {[%clk 1:00:42]} Bd6 {[%clk 0:51:32]} 23. Kh1
+{[%clk 0:59:00]} Qc5 {[%clk 0:50:59]} 24. Bg3 {[%clk 0:50:47]} Rd8 {[%clk 0:50:22]} 25. Qe2
+{[%clk 0:44:17]} Nd7 {[%clk 0:39:27]} 26. Bf2 {[%clk 0:40:23]} Be5 {[%clk 0:38:18]} 27. Bd5+
+{[%clk 0:35:58]} Kh8 {[%clk 0:38:15]} 28. Qh5 {[%clk 0:26:23]} Qf8 {[%clk 0:34:51]} 29. Re4
+{[%clk 0:25:33]} Rb2 {[%clk 0:31:56]} 30. Qxh7+ {[%clk 0:25:24]} 1-0
