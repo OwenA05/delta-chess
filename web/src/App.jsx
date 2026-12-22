@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Archive from './components/Archive.jsx'
 import Coach from './components/Coach.jsx'
 import Delta from './components/Delta.jsx'
@@ -29,6 +29,7 @@ export default function App() {
   const archive = useArchive()
   const { champion, loadError } = useChampion()
   const you = useMe()
+  const settings = useRef(null)
 
   // `color` is the side to show at the bottom. Without it, look for your name. `ply` is the
   // place to start at, and `lines` are Stockfish's, if the game was graded before.
@@ -41,6 +42,7 @@ export default function App() {
   }
 
   const go = (name) => {
+    if (name === 'settings') return settings.current.showModal()
     setTab(name)
     window.scrollTo(0, 0)
   }
@@ -85,7 +87,7 @@ export default function App() {
           {tabButton('review', 'Review')}
           {tabButton('coach', 'Coach')}
           {tabButton('delta', 'Delta', 'falcon')}
-          <Settings />
+          <Settings dialog={settings} />
         </nav>
       </header>
 

@@ -42,7 +42,7 @@ export default function NewGame({ opponent, onOpponent, level, onLevel, thinkMs,
       )}
 
       <div className="new-game">
-        <button className="primary" onClick={() => onStart('w')}><Piece type="k" color="w" width="38" height="38" /> Play White</button>
+        <button onClick={() => onStart('w')}><Piece type="k" color="w" width="38" height="38" /> Play White</button>
         <button onClick={() => onStart('b')}><Piece type="k" color="b" width="38" height="38" /> Play Black</button>
       </div>
     </section>

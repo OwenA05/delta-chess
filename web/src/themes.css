@@ -3,7 +3,7 @@
 
    bg, panel, raised     the page, a box on it, and a button or field in that box
    line                  borders around boxes
-   accent, mark          the main button and menu; whatever needs your attention
+   accent, mark          the logo at the top; icons and whatever is picked
    good, error           solved or won; missed, lost or a problem
    trend                 lines and bars in graphs, never close to the win and loss colors
    last, picked          squares of the last move, and where you can move
@@ -13,7 +13,7 @@
   color-scheme: dark;
   --bg: #1d1e20; --panel: #28292c; --raised: #393b3f; --line: transparent;
   --text: #f2f2f0; --muted: #b3b5b9; --error: #ff5147; --good: #5fc832;
-  --accent: #ececea; --on-accent: #1d1e20; --mark: #d8c08c; --on-mark: #2a2210;
+  --accent: #ececea; --mark: #d8c08c; --on-mark: #2a2210;
   --board-light: #e8e7e2; --board-dark: #777b82; --board-light-text: #5c6066; --board-dark-text: #ffffff;
   --last: #d9b95a99; --picked: #4f7f95;
   --white: #ffffff; --white-line: #0e0f11; --black: #0e0f11; --black-line: #ffffff; --tray: #82868d; --on-tray: #0e0f11;
@@ -25,7 +25,7 @@
   color-scheme: dark;
   --bg: #0b1426; --panel: #121f38; --raised: #1d2e4f; --line: transparent;
   --text: #eaf2ff; --muted: #9fb3d1; --error: #ff5a5a; --good: #3ddc6b;
-  --accent: #78e2dc; --on-accent: #0b1426; --mark: #ff6b7a; --on-mark: #2a0308;
+  --accent: #78e2dc; --mark: #ff6b7a; --on-mark: #2a0308;
   --board-light: #c9d9ee; --board-dark: #4a6fa5; --board-light-text: #3c5d8f; --board-dark-text: #e4eefb;
   --last: #78e2dc8c; --picked: #14243f;
   --white: #ffffff; --white-line: #081020; --black: #081020; --black-line: #eaf2ff; --tray: #4a6fa5; --on-tray: #ffffff;
@@ -37,7 +37,7 @@
   color-scheme: light;
   --bg: #cfebe6; --panel: #ffffff; --raised: #ddefec; --line: transparent;
   --text: #0c3b44; --muted: #45666b; --error: #d3231b; --good: #137a35;
-  --accent: #0c3b44; --on-accent: #ffffff; --mark: #f0603a; --on-mark: #2b0d04;
+  --accent: #0c3b44; --mark: #f0603a; --on-mark: #2b0d04;
   --board-light: #f3ead6; --board-dark: #4d9a9b; --board-light-text: #2f7374; --board-dark-text: #ffffff;
   --last: #ffc44899; --picked: #0c3b44;
   --white: #ffffff; --white-line: #04242b; --black: #04242b; --black-line: #ffffff; --tray: #a9d3cf; --on-tray: #0c3b44;
@@ -50,7 +50,7 @@
   color-scheme: light;
   --bg: #fbfbf9; --panel: #ffffff; --raised: #eceff5; --line: #16181d;
   --text: #16181d; --muted: #5b5f69; --error: #d3121f; --good: #137a35;
-  --accent: #16181d; --on-accent: #ffffff; --mark: #d3202f; --on-mark: #ffffff;
+  --accent: #16181d; --mark: #d3202f; --on-mark: #ffffff;
   --board-light: #ffffff; --board-dark: #cdd5e3; --board-light-text: #5b5f69; --board-dark-text: #4a4e58;
   --last: #ffd64099; --picked: #2450c4;
   --white: #ffffff; --white-line: #16181d; --black: #16181d; --black-line: #ffffff; --tray: #cdd5e3; --on-tray: #16181d;
@@ -63,7 +63,7 @@
   color-scheme: dark;
   --bg: #231a15; --panel: #30251e; --raised: #43342a; --line: transparent;
   --text: #f6efe6; --muted: #c3b3a2; --error: #ff5f4d; --good: #74c936;
-  --accent: #e9a23b; --on-accent: #231a15; --mark: #e9a23b; --on-mark: #231a15;
+  --accent: #e9a23b; --mark: #e9a23b; --on-mark: #231a15;
   --board-light: #ecd3ac; --board-dark: #a8693d; --board-light-text: #8a5129; --board-dark-text: #fbeed8;
   --last: #face4a8c; --picked: #33221a;
   --white: #fff8ec; --white-line: #1c100a; --black: #1c100a; --black-line: #fff0d8; --tray: #9c5f35; --on-tray: #fff8ec;

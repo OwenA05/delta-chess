@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { playSound, setSoundOn, soundOn } from '../lib/sound.js'
 import { applyTheme, savedTheme, THEMES } from '../lib/themes.js'
 import Icon from './Icon.jsx'
@@ -14,8 +14,8 @@ const Preview = ({ theme }) => (
   </span>
 )
 
-export default function Settings() {
-  const dialog = useRef(null)
+// `dialog` is a ref, so other pages can open it too.
+export default function Settings({ dialog }) {
   const [theme, setTheme] = useState(savedTheme)
   const [sound, setSound] = useState(soundOn)
 

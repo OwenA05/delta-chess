@@ -71,7 +71,7 @@ export default function OnlineGames({ site, onPick }) {
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
-        <button className="primary" disabled={busy || !text.trim()}>{busy ? 'Looking…' : 'Find'}</button>
+        <button disabled={busy || !text.trim()}>{busy ? 'Looking…' : 'Find'}</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
       {search?.note && <p className="line">{search.note}</p>}

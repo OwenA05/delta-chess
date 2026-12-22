@@ -12,7 +12,6 @@ button { display: inline-flex; align-items: center; justify-content: center; gap
 button:hover:not(:disabled) { filter: brightness(1.12); }
 [data-theme='river'] button:hover:not(:disabled), [data-theme='notebook'] button:hover:not(:disabled) { filter: brightness(0.95); }
 button:disabled { opacity: 0.45; cursor: default; }
-.primary { color: var(--on-accent); background: var(--accent); border-color: transparent; }
 :focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
 input[type='number'], input[type='text'], select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent); border-radius: min(var(--radius), 10px); padding: 8px 10px; min-height: 42px; }
 select { max-width: 100%; }
@@ -37,7 +36,8 @@ h1 { font-size: 25px; font-weight: 700; }
 header nav { display: flex; flex-wrap: wrap; gap: 2px; }
 .tab { background: none; border-color: transparent; color: var(--text); opacity: 0.82; }
 .tab:hover { opacity: 1; }
-.tab[aria-current] { opacity: 1; color: var(--on-accent); background: var(--accent); }
+.tab[aria-current] { opacity: 1; background: var(--raised); }
+.tab[aria-current] .icon { color: var(--mark); }
 .banner { margin: 8px 24px; }
 
 /* Boxes */
@@ -196,7 +196,7 @@ h3 { margin: 0 0 4px; font-size: 16px; }
 .opening .icon { grid-row: span 2; color: var(--mark); }
 .opening button { justify-self: start; min-height: 24px; padding: 0; color: var(--muted); font-size: 15px; font-weight: 500; text-align: left; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; }
 .verdict .check, .settings .check { display: flex; color: var(--text); font-size: 16px; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; }
-.check input { margin: 0 0 0 auto; width: 18px; height: 18px; accent-color: var(--accent); }
+.check input { margin: 0 0 0 auto; width: 18px; height: 18px; accent-color: var(--mark); }
 
 .move-list { position: relative; padding: 10px; min-height: 120px; max-height: 300px; overflow-y: auto; }
 .move-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 4px; }
@@ -258,14 +258,13 @@ main.review { grid-template: 'picker them side' auto 'picker board side' auto 'p
 .who-are-you :is(input, button) { min-height: 54px; font-size: 18px; }
 .who-are-you .sites button { padding-inline: 16px; }
 .who-are-you input { flex: 1 1 200px; min-width: 0; padding-inline: 16px; }
-.who-are-you .primary { flex: 0 1 130px; font-size: 20px; }
+.who-are-you form > button { flex: 0 1 130px; font-size: 20px; }
 .account { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 54px; padding-left: 8px; }
 .account strong { font-size: 24px; overflow-wrap: anywhere; }
 .account button { margin-left: auto; min-height: 44px; font-size: 16px; }
 .doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(clamp(64px, 11vh, 108px), auto); gap: 10px; }
 .doors button { justify-content: flex-start; gap: 20px; padding: 10px 26px; font-size: 22px; font-weight: 700; box-shadow: inset 0 1px #ffffff14; }
-.doors .primary { grid-column: 1 / -1; }
-.doors button:not(.primary) .icon { color: var(--mark); }
+.doors .icon { color: var(--mark); }
 
 /* Coach */
 .coach { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 1200px; margin: 0 auto; }
@@ -299,8 +298,9 @@ main.review { grid-template: 'picker them side' auto 'picker board side' auto 'p
 .weakness { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 3; gap: 10px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .weakness h3 { margin: 0; font-size: 20px; }
 .weakness-buttons { display: flex; align-items: center; gap: 8px; }
-.weakness-buttons > .primary { flex: 1; min-height: 48px; margin-left: 8px; font-size: 17px; font-weight: 700; }
-.weakness-buttons > button:not(.primary) { min-height: 38px; padding: 2px 8px; }
+.weakness-buttons > .practice { flex: 1; min-height: 48px; margin-left: 8px; font-size: 17px; font-weight: 700; }
+.practice .icon { color: var(--mark); }
+.weakness-buttons > button:not(.practice) { min-height: 38px; padding: 2px 8px; }
 .mistake { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; }
 .mistake-moves { display: flex; align-items: center; gap: 14px; font-weight: 600; }
 .mistake-moves button { margin-left: auto; min-height: 36px; padding: 4px 10px; }
@@ -384,7 +384,7 @@ circle.draw { fill: var(--muted); stroke: var(--muted); stroke-width: 1; }
 .card-score .up { color: var(--good); }
 .card-score .down { color: var(--error); }
 .card-buttons { display: flex; gap: 8px; width: 100%; }
-.card-buttons .primary { flex: 1; justify-content: center; min-height: 48px; font-size: 18px; }
+.card-buttons button:last-child { flex: 1; justify-content: center; min-height: 48px; font-size: 18px; }
 /* Your rating in the endless puzzles, and what the last one did to it. */
 .climb { display: flex; align-items: baseline; gap: 8px; font-size: 38px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
 .climb .up, .climb .down { font-size: 22px; animation: rise 0.35s ease-out; }
@@ -449,7 +449,7 @@ main.endless { --above: 220px; } /* no buttons above the board */
 .puzzle-buttons { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; }
 .puzzle-buttons button { flex-direction: column; gap: 6px; min-height: 116px; padding: 10px 6px; font-size: 18px; font-weight: 700; line-height: 1.15; box-shadow: inset 0 1px #ffffff14; }
 .puzzle-buttons button:disabled { transition: opacity 0.2s 0.6s; } /* no blink while the other side replies */
-.puzzle-buttons button:not(.primary) .icon { color: var(--mark); }
+.puzzle-buttons .icon { color: var(--mark); }
 .wins { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; width: 100%; }
 .wins button { padding-inline: 2px; font-size: 16px; }
 .wins .right { color: var(--panel); background: var(--good); }
@@ -524,7 +524,7 @@ legend { padding: 0 0 10px; font-weight: 600; }
   .puzzle .eval-bar { width: 22px; }
   .puzzle .eval-bar span { font-size: 9px; }
   .home { min-height: 0; }
-  .who-are-you .primary { flex: 1 1 100%; }
+  .who-are-you form > button { flex: 1 1 100%; }
   .doors button { gap: 12px; padding: 8px 12px; font-size: 17px; text-align: left; }
   .doors .icon { width: 28px; height: 28px; }
   main.review { grid-template: 'them' 'board' 'you' 'side' 'picker' / minmax(0, 1fr); }

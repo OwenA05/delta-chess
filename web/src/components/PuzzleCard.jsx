@@ -30,7 +30,7 @@ export default function PuzzleCard({ result, change, rating, streak, onNext, onB
       </div>
       <div className="card-buttons">
         {onBack && <button onClick={onBack} aria-label="Last puzzle" title="Last puzzle"><Icon name="back" /></button>}
-        <button className="primary" ref={next} onClick={onNext} aria-describedby="card-text">Next <Icon name="next" /></button>
+        <button ref={next} onClick={onNext} aria-describedby="card-text">Next <Icon name="next" /></button>
       </div>
     </div>
   )

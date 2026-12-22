@@ -246,7 +246,7 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
         )}
 
         {path ? (
-          <button className="primary big" onClick={backToGame}><Icon name="back" size={24} /> Back to the game</button>
+          <button className="big" onClick={backToGame}><Icon name="back" size={24} /> Back to the game</button>
         ) : (
           <Summary game={game} reviews={gameReviews} />
         )}

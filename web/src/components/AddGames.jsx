@@ -102,7 +102,7 @@ export default function AddGames({ coaching, first, onAdded }) {
         <div className="views" role="group" aria-label="How many games">
           {AMOUNTS.map((value) => <button type="button" key={value} aria-pressed={amount === value} onClick={() => setAmount(value)}>{value}</button>)}
         </div>
-        <button className="primary" disabled={Boolean(busy) || !name.trim()}>Get games</button>
+        <button disabled={Boolean(busy) || !name.trim()}>Get games</button>
       </form>
 
       {file ? (
@@ -113,7 +113,7 @@ export default function AddGames({ coaching, first, onAdded }) {
               {file.players.slice(0, 50).map(({ name: who, count: games }) => <option key={who} value={who}>{who} ({count(games)})</option>)}
             </select>
           </label>
-          <button className="primary" disabled={Boolean(busy)}>Add</button>
+          <button disabled={Boolean(busy)}>Add</button>
           <button type="button" onClick={() => setFile(null)}>Cancel</button>
         </form>
       ) : (

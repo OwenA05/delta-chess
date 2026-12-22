@@ -335,7 +335,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
             <>
               {onAgain && <button onClick={onAgain}><Icon name="again" size={34} /> Try again</button>}
               {game && <button onClick={() => onReview(game)}><Icon name="review" size={34} /> See the game</button>}
-              <button className="primary" onClick={() => onNext()}><Icon name="next" size={34} /> Next</button>
+              <button onClick={() => onNext()}><Icon name="next" size={34} /> Next</button>
             </>
           ) : (
             <>

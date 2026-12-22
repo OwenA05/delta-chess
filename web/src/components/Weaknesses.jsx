@@ -81,7 +81,7 @@ function Weakness({ group, onReview, onPractice }) {
         <button onClick={() => step(-1)} aria-label="Previous example"><Icon name="back" /></button>
         <span>{shown + 1}/{mistakes.length}</span>
         <button onClick={() => step(1)} aria-label="Next example"><Icon name="next" /></button>
-        {puzzles > 0 && <button className="primary" onClick={() => onPractice({ key, title: TACTICS[kind][side] })}><Icon name="puzzles" /> Practice</button>}
+        {puzzles > 0 && <button className="practice" onClick={() => onPractice({ key, title: TACTICS[kind][side] })}><Icon name="puzzles" /> Practice</button>}
       </div>
     </article>
   )

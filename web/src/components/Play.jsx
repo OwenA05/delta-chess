@@ -366,9 +366,9 @@ export default function Play({ active, archive, champion, onReview }) {
 
           <MoveList moves={moves} ply={ply} onSelect={goTo} />
           <Steps ply={ply} last={moves.length} active={active} onGo={goTo} />
-          {!latest && <button className="primary" onClick={() => goTo(moves.length)}>Back to the game</button>}
+          {!latest && <button onClick={() => goTo(moves.length)}>Back to the game</button>}
           {over ? (
-            <button className="primary big" onClick={() => start('w')}>New game</button>
+            <button className="big" onClick={() => start('w')}>New game</button>
           ) : underway ? (
             <button onClick={() => setGame({ ...game, resigned: true })}><Icon name="flag" /> Resign</button>
           ) : (

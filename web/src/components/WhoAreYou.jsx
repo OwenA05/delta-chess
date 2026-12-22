@@ -35,7 +35,7 @@ export default function WhoAreYou() {
             ))}
           </div>
           <input autoFocus={changing.current} type="text" aria-label={`Your ${SITES[site].label} username`} placeholder={`Your ${SITES[site].label} name`} autoCapitalize="none" autoComplete="off" spellCheck={false} value={name} onChange={(event) => setName(event.target.value)} />
-          <button className="primary" disabled={busy || !name.trim()}>{busy ? 'Loading…' : 'Go'}</button>
+          <button disabled={busy || !name.trim()}>{busy ? 'Loading…' : 'Go'}</button>
         </form>
       )}
       {error && <p className="error" role="alert">{error}</p>}

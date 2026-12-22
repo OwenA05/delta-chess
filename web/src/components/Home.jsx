@@ -8,6 +8,7 @@ const DOORS = [
   { tab: 'review', name: 'Review' },
   { tab: 'coach', name: 'Coach' },
   { tab: 'delta', name: 'Delta' },
+  { tab: 'settings', name: 'Settings' },
 ]
 
 // The first page: who you are, and the way to everything else.
@@ -18,7 +19,7 @@ export default function Home({ active, onGo }) {
       <WhoAreYou />
       <div className="doors">
         {DOORS.map(({ tab, name }) => (
-          <button key={tab} className={tab === 'play' ? 'primary' : undefined} onClick={() => onGo(tab)}>
+          <button key={tab} onClick={() => onGo(tab)}>
             <Icon name={tab === 'delta' ? 'falcon' : tab} size={40} /> {name}
           </button>
         ))}
