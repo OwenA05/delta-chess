@@ -60,20 +60,19 @@ Your games stay on your computer. Games against Delta are in `games/`, and every
 | ![Playing against Falcon, with Stockfish's best move shown as a green arrow](docs/images/play.png) | ![Trying a different path in the win over Stockfish, with the best reply shown as an arrow](docs/images/review.png) |
 | Pick any version from its card, and how strong it plays. You can see what Delta thinks and how far ahead it looked. An arrow can show you Stockfish's best move. | Stockfish or Delta rates every move and shows the best one. Move a piece to try a different path: both grade it as you play and show the best reply. |
 
-| Train | Evolve |
-| --- | --- |
-| ![Training games against Stockfish](docs/images/train.png) | ![The champion's weights](docs/images/evolve.png) |
-| Delta plays Stockfish. Every graded position goes into a notebook, so it doesn't repeat its mistakes. | Ten variants of Delta play a tournament. The best one becomes champion only if it wins a 200-game title match convincingly. |
-
-| Lessons | Matches |
-| --- | --- |
-| ![Training a neural network](docs/images/lessons.png) | ![Results of three 40-game matches: Falcon scored 57.5% against Owl, 67.5% against Hawk and 96.3% against Rocket](docs/images/matches.png) |
-| Make training data, train a network and give it an exam, all from one page. | Play the newest Delta against any older one. |
-
 | Coach | Puzzles |
 | --- | --- |
 | ![The Coach tab grading 50 of Stockfish 2100's games against Delta: a graph of the accuracy in every game, and bars counting each kind of mistake](docs/images/coach.png) | ![A solved puzzle, with a card showing the points won, the new rating and a streak of five](docs/images/puzzles.png) |
 | Your accuracy in every game, and the mistakes you make most. | Endless puzzles that get harder as your rating goes up. |
+
+![The Delta tab: how much Delta has learned, its results against seven Stockfish levels, the four kinds of training, and each evaluation weight next to its original value](docs/images/delta.png)
+
+**Delta** shows what the engine has learned, and has four ways to improve it:
+
+- **Stockfish:** Delta plays Stockfish. Every graded position goes into a notebook, so it doesn't repeat its mistakes.
+- **Evolve:** Ten variants of Delta play a tournament. The best one becomes champion only if it wins a 200-game title match convincingly.
+- **Lessons:** Make training data, train a network and give it an exam.
+- **Matches:** Play the newest Delta against any older one.
 
 **Coach** learns from your own games. It loads your 50 newest games from Lichess or Chess.com, plus any you add yourself or open from a PGN file, and Stockfish grades them. A graph shows your accuracy in every game, your mistakes are sorted by tactic and by part of the game, and your biggest weaknesses are shown with examples. Mistakes with one clear answer become puzzles. You play each one out until the win is clear, with hints if you need them, then see what it won and why, next to what happened in your game. The ones you miss come back later.
 
