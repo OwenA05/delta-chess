@@ -21,8 +21,6 @@ export default function Train({ active, archive, champion, onReview }) {
   const [elo, setElo] = useState(1700)
   const [run, setRun] = useState(null) // { total, played, status: 'playing' | 'done' | 'stopped', error }
   const stop = useRef(null)
-  const notebook = useRef(archive.notebook)
-  notebook.current = archive.notebook
 
   useEffect(() => () => stop.current?.(), [])
 
@@ -34,7 +32,7 @@ export default function Train({ active, archive, champion, onReview }) {
       stockfishElo: elo,
       openingStarts,
       champion,
-      getNotebook: () => notebook.current,
+      lookUp: archive.lookUp,
       onGame: (record) => {
         archive.add(record)
         setRun((current) => ({ ...current, played: [...current.played, record] }))
@@ -124,7 +122,7 @@ export default function Train({ active, archive, champion, onReview }) {
 
         <section className="archive">
           <h2>Notebook</h2>
-          <p><strong>{archive.notebook.size.toLocaleString()}</strong> {archive.notebook.size === 1 ? 'position' : 'positions'}</p>
+          <p><strong>{archive.positions?.toLocaleString() ?? '–'}</strong> {archive.positions === 1 ? 'position' : 'positions'}</p>
           {simulated.length > 0 && (
             <table className="summary">
               <thead>

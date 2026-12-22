@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { analyseGame, reviewMoves } from './analysis.js'
 import { DEPTH, ENGINE_NAME } from './engine.js'
 import { readGame } from './game.js'
-import { buildNotebook } from './notebook.js'
 import { accuracy } from './rating.js'
 
 async function request(options) {
@@ -10,6 +9,20 @@ async function request(options) {
   if (!response.ok) throw new Error(`The archive answered with error ${response.status}.`)
   return response.json()
 }
+
+// The good moves Delta's notebook knows in a position, like ["e2e4"]. The notebook lives on
+// the server, because it's too big to send. If the server can't answer, Delta just thinks.
+export const lookUp = (fen) =>
+  fetch(`/api/notebook?fen=${encodeURIComponent(fen)}`)
+    .then((response) => (response.ok ? response.json() : { moves: [] }))
+    .then(({ moves }) => moves)
+    .catch(() => [])
+
+const notebookSize = () =>
+  fetch('/api/notebook')
+    .then((response) => (response.ok ? response.json() : null))
+    .then((answer) => answer?.size ?? null)
+    .catch(() => null)
 
 const save = (record) =>
   request({
@@ -48,6 +61,8 @@ export function useArchive() {
   const [unsaved, setUnsaved] = useState([])
   const [loadError, setLoadError] = useState(null)
   const [gradeError, setGradeError] = useState(null)
+  const [positions, setPositions] = useState(null) // how many positions the notebook knows
+  const countPositions = () => notebookSize().then((size) => size !== null && setPositions(size))
 
   // Simulated games can finish at the same moment, so check ids against a list
   // that's always up to date.
@@ -59,12 +74,14 @@ export function useArchive() {
     try {
       await save(record)
       setUnsaved((ids) => ids.filter((id) => id !== record.id))
+      if (record.grades) countPositions()
     } catch {
       setUnsaved((ids) => [...new Set([...ids, record.id])])
     }
   }
 
   useEffect(() => {
+    countPositions()
     request()
       .then((saved) => {
         saved.forEach(({ id }) => seen.current.add(id))
@@ -95,12 +112,10 @@ export function useArchive() {
     )
   }, [grading?.id])
 
-  const graded = games.length - waiting.length
-  const notebook = useMemo(() => buildNotebook(games), [graded])
-
   return {
     games,
-    notebook,
+    positions,
+    lookUp,
     waiting: waiting.length,
     gradingId: grading?.id,
     loadError,

@@ -12,11 +12,11 @@ const STOCKFISH_MS = 100
 
 const GAMES_AT_ONCE = Math.max(1, Math.min(6, Math.floor((navigator.hardwareConcurrency || 2) / 4)))
 
-// `getNotebook` returns Delta's latest notebook, so it learns during the run too.
+// `lookUp(fen)` asks Delta's notebook, which keeps learning during the run too.
 // With `openingStarts`, games start from popular openings instead of the first move.
 // Calls onGame(record) after each game and onDone(error) at the end.
 // Returns a function that stops the run. Unfinished games are thrown away.
-export function simulate({ games, stockfishElo, openingStarts, champion, getNotebook, onGame, onDone }) {
+export function simulate({ games, stockfishElo, openingStarts, champion, lookUp, onGame, onDone }) {
   const running = new Set() // everything that must be shut down at the end
   let next = 0
   let stopped = false
@@ -39,7 +39,7 @@ export function simulate({ games, stockfishElo, openingStarts, champion, getNote
     await stockfish.newGame()
     while (!ending) {
       if (chess.turn() === deltaColor) {
-        const known = recall(getNotebook(), chess)
+        const known = recall(await lookUp(chess.fen()), chess)
         if (known) remembered++
         chess.move(known ?? (await delta.choose(chess.history(), { thinkMs: DELTA_MS, weights: champion.weights })))
       } else {

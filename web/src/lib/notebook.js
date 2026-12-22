@@ -33,10 +33,11 @@ export function addToNotebook(notebook, grades) {
 // The good moves the notebook knows for a position, like ["e2e4"].
 export const goodMovesFor = (notebook, fen) => [...(notebook.get(positionKey(fen)) ?? [])]
 
-// The move Delta remembers for this position, or null if it has to think.
-export function recall(notebook, chess) {
-  const good = notebook.get(positionKey(chess.fen()))
-  if (!good) return null
+// The move Delta remembers for this position, or null if it has to think. `goodMoves` is
+// what the notebook knows here, like ["e2e4"]: see lookUp in archive.js.
+export function recall(goodMoves, chess) {
+  if (!goodMoves.length) return null
+  const good = new Set(goodMoves)
   const moves = chess.moves({ verbose: true }).filter((move) => {
     if (!good.has(move.lan)) return false
     // The notebook doesn't know how this game got here, so it could walk into a

@@ -99,33 +99,41 @@ export default function Play({ active, archive, champion, onReview }) {
 
   useEffect(() => {
     if (over || yourTurn) return
-    // The notebook is full of Stockfish's best moves, so it's only for Delta at its best.
-    const known = older || weak ? null : recall(archive.notebook, chess)
-    if (known) {
-      const timer = setTimeout(() => {
-        play(known)
-        setGame((current) => ({ ...current, remembered: current.remembered + 1 }))
-      }, REMEMBER_MS)
-      return () => clearTimeout(timer)
-    }
     let waiting = true // false once this answer is no longer wanted
-    const pause = new Promise((resolve) => setTimeout(resolve, instant ? REMEMBER_MS : 0))
-    const choice = thinker.current.choose(game.moves, {
-      thinkMs,
-      weights: game.champion.weights,
-      opponent: older && game.opponent,
-      level: weak ? game.level : undefined,
-    })
-    Promise.all([choice, pause]).then(
-      ([thought]) => {
+    let timer = null
+    const think = () => {
+      const pause = new Promise((resolve) => setTimeout(resolve, instant ? REMEMBER_MS : 0))
+      const choice = thinker.current.choose(game.moves, {
+        thinkMs,
+        weights: game.champion.weights,
+        opponent: older && game.opponent,
+        level: weak ? game.level : undefined,
+      })
+      Promise.all([choice, pause]).then(
+        ([thought]) => {
+          if (!waiting) return
+          play(chess.move(thought))
+          setGame((current) => ({ ...current, thoughts: { ...current.thoughts, [game.moves.length]: thought } }))
+        },
+        () => waiting && setBrainError(true),
+      )
+    }
+    // The notebook is full of Stockfish's best moves, so it's only for Delta at its best.
+    if (older || weak) think()
+    else {
+      archive.lookUp(chess.fen()).then((good) => {
         if (!waiting) return
-        play(chess.move(thought))
-        setGame((current) => ({ ...current, thoughts: { ...current.thoughts, [game.moves.length]: thought } }))
-      },
-      () => waiting && setBrainError(true),
-    )
+        const known = recall(good, chess)
+        if (!known) return think()
+        timer = setTimeout(() => {
+          play(known)
+          setGame((current) => ({ ...current, remembered: current.remembered + 1 }))
+        }, REMEMBER_MS)
+      })
+    }
     return () => {
       waiting = false
+      clearTimeout(timer)
     }
   }, [chess, over, yourTurn, game.started])
 
