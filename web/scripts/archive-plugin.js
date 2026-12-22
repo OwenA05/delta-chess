@@ -74,6 +74,7 @@ export default function archivePlugin(folder, championFile, cluesFile) {
     typeof player.weights === 'object' &&
     ['wins', 'draws', 'losses'].every((key) => Number.isInteger(player.score?.[key]))
 
+  // Not safe to send twice: each POST adds another line. The website never retries it.
   const saveClue = async (clue) => {
     if (!Array.isArray(clue?.players) || clue.players.length < 2 || !clue.players.every(isPlayer)) return 400
     await mkdir(dirname(cluesFile), { recursive: true })

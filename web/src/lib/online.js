@@ -85,8 +85,19 @@ async function lichessList(username, signal, most) {
     missing: `Lichess has no player called "${username}".`,
   })
   const lines = (await response.text()).split('\n').filter(Boolean)
-  return lichessEntries(lines.map((line) => JSON.parse(line)), username).slice(0, most)
+  return lichessEntries(lines.flatMap(readLine), username).slice(0, most)
 }
+
+// The sites' answers come from outside, so a game that isn't shaped as expected is skipped
+// instead of breaking the whole list.
+function readLine(line) {
+  try {
+    return [JSON.parse(line)]
+  } catch {
+    return []
+  }
+}
+const isObject = (value) => typeof value === 'object' && value !== null
 
 function lichessEntries(games, username) {
   const player = ({ user, rating, aiLevel }) => ({
@@ -94,7 +105,8 @@ function lichessEntries(games, username) {
     rating,
   })
   return games
-    .filter((game) => game.variant === 'standard' && game.moves)
+    .filter((game) => isObject(game) && game.variant === 'standard' && game.moves && typeof game.id === 'string' && typeof game.pgn === 'string')
+    .filter((game) => isObject(game.players?.white) && isObject(game.players?.black))
     .map((game) =>
       entry({
         username,
@@ -116,13 +128,23 @@ async function findOnChessCom(username, signal, most = MOST_GAMES) {
   const { archives } = await get(
     `https://api.chess.com/pub/player/${encodeURIComponent(username.toLowerCase())}/games/archives`,
   )
+  if (!Array.isArray(archives)) throw new Error("Chess.com sent something unexpected. Try again later.")
+  // Each month is a link from Chess.com's answer. Only ever follow links back to Chess.com.
+  const months = archives.filter((month) => typeof month === 'string' && month.startsWith('https://api.chess.com/pub/player/'))
   const found = []
-  for (const month of archives.slice(-MOST_MONTHS).reverse()) {
+  for (const month of months.slice(-MOST_MONTHS).reverse()) {
     const { games } = await get(month)
-    found.push(...games.filter((game) => game.rules === 'chess' && game.pgn).sort((a, b) => b.end_time - a.end_time))
+    if (!Array.isArray(games)) continue
+    const usable = games.filter(
+      (game) =>
+        isObject(game) && game.rules === 'chess' && typeof game.pgn === 'string' && typeof game.url === 'string' &&
+        Number.isFinite(game.end_time) && isObject(game.white) && isObject(game.black),
+    )
+    found.push(...usable.sort((a, b) => b.end_time - a.end_time))
     if (found.length >= most) break
   }
   const time = (control) => {
+    if (typeof control !== 'string') return 'No clock'
     const [, days] = control.split('/') // "1/86400" is one move a day
     if (days) return daysText(Number(days) / 86400)
     const [seconds, extra = 0] = control.split('+').map(Number)
