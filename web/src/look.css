@@ -24,11 +24,12 @@
 /* Every primary color is as dark as the others, so words are just as easy to read on it.
    `tint` is how colorful it is. */
 [data-primary] {
-  --bg: oklch(calc(0.235 - var(--dark, 0)) calc(var(--tint) * 0.65) var(--hue));
-  --panel: oklch(calc(0.28 - var(--dark, 0)) calc(var(--tint) * 0.8) var(--hue));
-  --raised: oklch(calc(0.35 - var(--dark, 0)) var(--tint) var(--hue));
+  --dark: 0;
+  --bg: oklch(calc(0.235 - var(--dark)) calc(var(--tint) * 0.65) var(--hue));
+  --panel: oklch(calc(0.28 - var(--dark)) calc(var(--tint) * 0.8) var(--hue));
+  --raised: oklch(calc(0.35 - var(--dark)) var(--tint) var(--hue));
 }
-[data-primary='gray'] { --tint: 0.007; --hue: 265; }
+[data-primary='charcoal'] { --tint: 0.007; --hue: 265; }
 [data-primary='black'] { --tint: 0; --hue: 0; --dark: 0.09; }
 [data-primary='blue'] { --tint: 0.055; --hue: 260; }
 [data-primary='teal'] { --tint: 0.042; --hue: 200; }

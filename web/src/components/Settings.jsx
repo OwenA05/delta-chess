@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { LOOKS, setLook, useLook } from '../lib/look.js'
 import { playSound, setSoundOn, soundOn } from '../lib/sound.js'
 import Icon from './Icon.jsx'
+import Logo from './Logo.jsx'
 import { Piece } from './pieces.jsx'
 
 // Every card shows the real thing: what you'd get by picking it.
@@ -28,6 +29,7 @@ function Picker({ kind, title }) {
   )
 }
 
+// A tiny page for the primary color, and the logo for the secondary one: what each changes.
 function Colors({ kind, title }) {
   const picked = useLook(kind)
   return (
@@ -36,6 +38,7 @@ function Colors({ kind, title }) {
       {Object.entries(LOOKS[kind]).map(([name, label]) => (
         <label key={name} className="color" title={label} {...{ [`data-${kind}`]: name }}>
           <input type="radio" name={kind} aria-label={label} checked={picked === name} onChange={() => setLook(kind, name)} />
+          {kind === 'primary' ? <span className="tiny-page"><i /><i /><i /></span> : <Logo size={30} />}
         </label>
       ))}
     </fieldset>
