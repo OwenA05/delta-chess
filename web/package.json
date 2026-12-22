@@ -12,6 +12,8 @@
     "lessons": "node scripts/make-lessons.js",
     "book": "node scripts/make-book.js",
     "exam": "node scripts/exam.js",
+    "check-size": "node scripts/check-size.js",
+    "check-delta": "node scripts/check-delta.js",
     "brain": "cd ../engine && cargo build --release --target wasm32-unknown-unknown && cp target/wasm32-unknown-unknown/release/delta.wasm ../web/src/lib/"
   },
   "dependencies": {
