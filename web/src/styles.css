@@ -78,6 +78,11 @@ main.train { display: grid; grid-template-columns: repeat(2, minmax(0, 540px)); 
 .percent { display: flex; align-items: center; font-size: 24px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .percent small { margin-left: 1px; font-size: 14px; color: var(--muted); }
 .accuracy .piece { width: 34px; height: 34px; margin-right: 8px; }
+@media (max-width: 400px) {
+  .accuracy { gap: 6px; }
+  .percent { font-size: 19px; }
+  .accuracy .piece { width: 28px; height: 28px; margin-right: 5px; }
+}
 .summary .piece { flex: none; width: 24px; height: 24px; padding: 1px; background: var(--tray); border-radius: 6px; }
 .summary tbody .piece { margin: 0 auto; }
 section > .summary:not(.archive .summary) { border: 1px solid var(--line); }
@@ -229,7 +234,12 @@ main.review { grid-template: 'picker them side' auto 'picker board side' auto 'p
 .game-picker li + li { margin-top: 6px; }
 .online li button, .game-picker .archive li { justify-content: flex-start; gap: 10px; width: 100%; padding: 9px 10px; text-align: left; font-weight: 500; background: var(--raised); border: 1px solid var(--line); border-radius: min(var(--radius), 12px); box-shadow: inset 0 1px #ffffff14; overflow-wrap: anywhere; }
 .online li button { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; }
-.online li .mark { grid-row: span 2; }
+.online li .outcome { grid-row: span 2; }
+.outcome { flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: var(--tray); border-radius: min(var(--radius), 10px); }
+.outcome .piece { width: 32px; height: 32px; }
+.outcome.won { background: var(--good); }
+.outcome.lost { background: var(--error); }
+.outcome.lost .piece { transform: rotate(75deg); }
 .online li button:focus-visible { outline-offset: -2px; }
 .game-picker li .muted { display: block; font-size: 13px; }
 .online li strong + .muted { display: inline; }
@@ -339,14 +349,12 @@ main.endless { --above: 220px; } /* no buttons above the board */
 .run-top > .climb ~ .streak, .run-top > .muted { margin-left: auto; }
 .run-top > .climb ~ .muted { margin-left: 0; }
 .dots { display: grid; grid-template-columns: repeat(10, minmax(0, 30px)); justify-content: space-between; gap: 5px; }
-.dots .mark { width: auto; height: auto; aspect-ratio: 1; }
-.mark { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--raised); }
+.mark { aspect-ratio: 1; border-radius: 50%; background: var(--raised); }
 .mark svg { display: block; padding: 15%; fill: none; stroke: var(--bg); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .mark.solved { background: var(--good); }
 .mark.hinted { background: #ffc02e; }
 .mark.hinted svg { stroke: #1d1e20; }
 .mark.missed { background: var(--error); }
-.mark.draw { background: var(--muted); }
 .streak { display: flex; align-items: center; gap: 5px; color: var(--muted); }
 .streak.lit { color: var(--text); }
 .run .streak { font-size: 26px; line-height: 1; }

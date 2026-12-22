@@ -1,7 +1,7 @@
 import { OPPONENTS } from '../../scripts/opponents/index.js'
 import { levelName } from '../lib/levels.js'
 import { deltaOutcome } from '../lib/record.js'
-import Mark from './Mark.jsx'
+import Outcome from './Outcome.jsx'
 
 const MOST_SHOWN = 30
 
@@ -34,11 +34,11 @@ export default function Archive({ title, empty, games, archive, onReview }) {
       <ul>
         {games.slice(0, MOST_SHOWN).map((record) => (
           <li key={record.id}>
-            {!record.stockfishElo && <Mark result={{ win: 'missed', draw: 'draw', loss: 'solved' }[deltaOutcome(record)]} />}
+            {!record.stockfishElo && <Outcome result={{ win: 'lost', draw: 'draw', loss: 'won' }[deltaOutcome(record)]} color={record.deltaColor === 'w' ? 'b' : 'w'} />}
             <div>
               <strong>{outcome(record)}</strong>{' '}
               <span className="muted">
-                {new Date(record.playedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                {new Date(record.playedAt).toLocaleString([], { dateStyle: 'medium', ...(record.stockfishElo && { timeStyle: 'short' }) })}
               </span>
               {OPPONENTS[record.deltaVersion] && !record.stockfishElo && (
                 <p className="line">{OPPONENTS[record.deltaVersion].label}</p>

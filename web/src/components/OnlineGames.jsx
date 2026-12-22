@@ -1,12 +1,11 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { Me } from '../lib/me.js'
 import { fetchLichessGame, readLichessLink, savedUsername, saveUsername, SITES } from '../lib/online.js'
-import Mark from './Mark.jsx'
+import Outcome from './Outcome.jsx'
 
 // The last list from each site, kept because opening a game starts this box afresh.
 const lastSearches = {}
 const MOST_SHOWN = 20
-const MARKS = { Won: 'solved', Lost: 'missed', Draw: 'draw' }
 
 // Finds your recent games on one site. Calls onPick with a PGN and your color.
 export default function OnlineGames({ site, onPick }) {
@@ -81,13 +80,13 @@ export default function OnlineGames({ site, onPick }) {
           {search.games.map((game) => (
             <li key={game.id}>
               <button type="button" onClick={() => open(game.pgn, game.color)}>
-                <Mark result={MARKS[game.result]} label={game.result} />
+                <Outcome result={game.result.toLowerCase()} color={game.color} />
                 <span>
                   <strong>{game.opponent.name}</strong>
                   {game.opponent.rating && <span className="muted"> {game.opponent.rating}</span>}
                 </span>
                 <span className="muted">
-                  {new Date(game.playedAt).toLocaleDateString([], { dateStyle: 'medium' })} · {game.time} · {game.color === 'w' ? 'White' : 'Black'}
+                  {new Date(game.playedAt).toLocaleDateString([], { dateStyle: 'medium' })} · {game.time}
                 </span>
               </button>
             </li>
