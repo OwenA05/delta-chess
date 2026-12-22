@@ -72,10 +72,10 @@ Your games stay on your computer. Games against Delta are in `games/`, and every
 
 | Coach | Puzzles |
 | --- | --- |
-| ![The Coach tab grading 50 of Stockfish 2100's games against Delta: the costliest kinds of mistakes, with an example of each](docs/images/coach.png) | ![A solved puzzle, with a card showing the points won, the new rating and a streak of five](docs/images/puzzles.png) |
-| Your biggest weaknesses, each with an example from your games. | Endless puzzles that get harder as your rating goes up. |
+| ![The Coach tab grading 50 of Stockfish 2100's games against Delta: a graph of the accuracy in every game, and bars counting each kind of mistake](docs/images/coach.png) | ![A solved puzzle, with a card showing the points won, the new rating and a streak of five](docs/images/puzzles.png) |
+| Your accuracy in every game, and the mistakes you make most. | Endless puzzles that get harder as your rating goes up. |
 
-**Coach** learns from your own games. It loads your 50 newest games from Lichess or Chess.com, plus any you add yourself or open from a PGN file, and Stockfish grades them. Your mistakes are sorted by tactic and by part of the game, and your biggest weaknesses are shown with examples. Mistakes with one clear answer become puzzles. You play each one out until the win is clear, with hints if you need them, then see what it won and why, next to what happened in your game. The ones you miss come back later.
+**Coach** learns from your own games. It loads your 50 newest games from Lichess or Chess.com, plus any you add yourself or open from a PGN file, and Stockfish grades them. A graph shows your accuracy in every game, your mistakes are sorted by tactic and by part of the game, and your biggest weaknesses are shown with examples. Mistakes with one clear answer become puzzles. You play each one out until the win is clear, with hints if you need them, then see what it won and why, next to what happened in your game. The ones you miss come back later.
 
 **Puzzles** never run out: there are 185,083 of them, chosen from [Lichess](https://database.lichess.org)'s public domain set. Your rating starts at 1000, and puzzles are picked close to it, so they get harder as you climb. A win is worth 10 points, growing to 50 at ten in a row. A loss costs 10, growing to 25 at five in a row. Using half the hints or fewer still earns 5. No puzzle comes back, and the same kind, such as a fork or a pin, waits at least five puzzles.
 
