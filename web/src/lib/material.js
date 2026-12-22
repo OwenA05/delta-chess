@@ -3,10 +3,11 @@ const VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
 const ORDER = 'pnbrq'
 
 // Returns { w, b }, each with `taken` (pieces of the other color, cheapest first) and
-// `lead`, the points that side is ahead by, or 0.
-export function material(chess) {
+// `lead`, the points that side is ahead by, or 0. Give `moves` if `chess` was set up from a
+// position and doesn't know how the game got there.
+export function material(chess, moves = chess.history({ verbose: true })) {
   const taken = { w: [], b: [] }
-  for (const { color, captured } of chess.history({ verbose: true })) if (captured) taken[color].push(captured)
+  for (const { color, captured } of moves) if (captured) taken[color].push(captured)
 
   // Counted from the board and not from what was taken, because pawns can become queens.
   let white = 0

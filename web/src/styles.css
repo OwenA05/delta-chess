@@ -158,6 +158,7 @@ h3 { margin: 0 0 4px; font-size: 16px; }
 .move-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 4px; }
 .move-number { color: var(--muted); font-size: 14px; text-align: right; padding-right: 6px; }
 .move { justify-content: flex-start; min-height: 34px; background: none; border-color: transparent; padding: 3px 8px; font-weight: 500; }
+.move:is(span) { display: flex; align-items: center; gap: 8px; border-radius: min(var(--radius), 12px); }
 .move.selected { color: var(--on-mark); background: var(--mark); font-weight: 700; }
 
 .eval-bar { position: relative; width: 28px; flex: none; background: #111417; border-radius: min(var(--radius), 8px); outline: 1px solid var(--line); overflow: hidden; }
@@ -270,7 +271,18 @@ main.review { grid-template-rows: auto minmax(330px, 1fr) auto; }
 .exits li + li { border-top: 1px solid var(--raised); }
 .exits button { flex: none; margin-left: auto; }
 .puzzle-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; width: 100%; }
-.puzzle { display: grid; grid-template-columns: min(100vh - 190px, 62vw, 760px) minmax(260px, 1fr); align-items: start; gap: 20px; width: 100%; }
+/* The board leaves room for the two thin player bars, so everything fits on the screen. */
+.puzzle { display: grid; grid-template-columns: min(max(100vh - 272px, 320px), 62vw, 760px) minmax(260px, 440px); justify-content: center; gap: 20px; width: 100%; }
+.puzzle-board { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; }
+.puzzle .player { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; min-height: 44px; padding: 5px 10px; }
+.puzzle .picture { width: 32px; height: 32px; border-radius: min(var(--radius), 9px); }
+.puzzle .picture .piece { width: 24px; height: 24px; }
+.puzzle .who strong { overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.puzzle .taken { grid-column: auto; min-height: 32px; padding: 2px 10px; }
+.puzzle .taken .piece { flex-basis: 26px; width: 26px; height: 26px; }
+.puzzle .taken:not(:has(*)) { display: none; }
+.puzzle-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.puzzle-side > .move-list { flex: 1 1 120px; height: 0; min-height: 120px; max-height: none; }
 .puzzle-text { gap: 14px; }
 .puzzle-text .ask { font-size: 21px; line-height: 1.25; }
 .puzzle-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -312,6 +324,7 @@ legend { padding: 0 0 10px; font-weight: 600; }
 @media (max-width: 760px) {
   header, main { padding-inline: 12px; }
   .puzzle { grid-template-columns: minmax(0, 1fr); }
+  .puzzle-side > .move-list { flex: none; height: 130px; }
   .home-top { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .home-top .board { order: 1; }
   main.train { grid-template-columns: minmax(0, 1fr); }

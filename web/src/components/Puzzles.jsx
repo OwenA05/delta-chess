@@ -23,27 +23,34 @@ export default function Puzzles({ active, puzzles, progress, grading, practice, 
 
   const waiting = puzzles.filter(({ id }) => puzzleState(progress[id]) === 'again').map(({ id }) => progress[id].due)
 
+  // Only a skill you picked yourself is named, because a name like "Forks" gives the answer away.
+  const head = (
+    <div className="puzzle-head">
+      <h2>{practice?.title ?? 'Find the best move'}</h2>
+      {practice && <button onClick={onAll}>All puzzles</button>}
+    </div>
+  )
+
   return (
     <section>
-      {practice && (
-        <div className="puzzle-head">
-          <h2>{practice.title}</h2>
-          <button onClick={onAll}>All puzzles</button>
-        </div>
-      )}
       {puzzle ? (
-        <Puzzle key={`${puzzle.id} ${tries}`} active={active} puzzle={puzzle} progress={progress[puzzle.id]} onAnswer={onAnswer} onNext={next} onReview={onReview} />
+        <Puzzle key={`${puzzle.id} ${tries}`} active={active} puzzle={puzzle} progress={progress[puzzle.id]} onAnswer={onAnswer} onNext={next} onReview={onReview}>
+          {head}
+        </Puzzle>
       ) : (
-        <div className="verdict puzzle-empty">
-          {waiting.length > 0 ? (
-            <>
-              <p>Next puzzle in {waitText(Math.min(...waiting) - Date.now())}</p>
-              <button onClick={() => next({ early: true, not: undefined })}>Practice now</button>
-            </>
-          ) : (
-            <p>{puzzles.length ? 'All solved!' : grading ? 'Looking for puzzles…' : 'No puzzles yet'}</p>
-          )}
-        </div>
+        <>
+          {practice && head}
+          <div className="verdict puzzle-empty">
+            {waiting.length > 0 ? (
+              <>
+                <p>Next puzzle in {waitText(Math.min(...waiting) - Date.now())}</p>
+                <button onClick={() => next({ early: true, not: undefined })}>Practice now</button>
+              </>
+            ) : (
+              <p>{puzzles.length ? 'All solved!' : grading ? 'Looking for puzzles…' : 'No puzzles yet'}</p>
+            )}
+          </div>
+        </>
       )}
     </section>
   )

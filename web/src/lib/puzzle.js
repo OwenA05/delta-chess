@@ -79,18 +79,6 @@ export function explainPuzzle(fen, pv, end, line) {
   return `${first.san} is the only move that holds the position (${score}).`
 }
 
-// Moves written out with their numbers, like "12… Qd7 13. Nf6+ Kh8".
-export function lineText(fen, moves) {
-  let number = Number(fen.split(' ')[5])
-  return moves
-    .map((move, i) => {
-      const text = move.color === 'w' ? `${number}. ${move.san}` : i === 0 ? `${number}… ${move.san}` : move.san
-      if (move.color === 'b') number++
-      return text
-    })
-    .join(' ')
-}
-
 // "5 minutes", "2 hours" or "3 days".
 export function waitText(ms) {
   const minutes = Math.max(1, Math.ceil(ms / 60_000))
