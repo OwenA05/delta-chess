@@ -34,18 +34,25 @@ export default function archivePlugin(folder, championFile, cluesFile) {
     // The id becomes a file name, so only allow harmless characters.
     if (!/^[\w-]{1,80}$/.test(game?.id) || typeof game.pgn !== 'string') return 400
     await writeJson(join(folder, `${game.id}.json`), game)
-    if (notebook) addToNotebook(await notebook, game.grades)
+    // The game is saved either way. If the notebook couldn't be built, it's rebuilt later.
+    if (notebook) await notebook.then((book) => addToNotebook(book, game.grades), () => {})
     return 200
   }
 
-  // Delta's notebook, built from every graded game the first time it's asked for, then kept
+  // Delta's notebook, built from every graded game when the server starts, then kept
   // up to date as graded games are saved. The page asks about one position at a time,
   // because the whole notebook is too big to send.
   let notebook = null
+  const loadNotebook = () =>
+    (notebook ??= list()
+      .then(buildNotebook)
+      .catch((error) => {
+        notebook = null // try again next time
+        throw error
+      }))
   const readNotebook = async (request) => {
-    notebook ??= list().then(buildNotebook)
     const fen = new URL(request.url, 'http://here').searchParams.get('fen')
-    const book = await notebook
+    const book = await loadNotebook()
     return { size: book.size, moves: fen ? goodMovesFor(book, fen) : [] }
   }
 
@@ -97,6 +104,8 @@ export default function archivePlugin(folder, championFile, cluesFile) {
   }
 
   const attach = (server) => {
+    // Start on the notebook straight away, so the page doesn't wait for it.
+    loadNotebook().catch((error) => console.error('Building the notebook:', error))
     server.middlewares.use('/api/games', handle(async () => (await list()).map(summarize), saveGame))
     server.middlewares.use('/api/champion', handle(readChampion, saveChampion))
     server.middlewares.use('/api/clues', handle(readClues, saveClue))
