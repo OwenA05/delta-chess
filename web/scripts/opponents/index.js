@@ -1,8 +1,10 @@
 // The older Deltas, newest first. The number goes up with each new way of thinking. The
 // names in quotes, like 'rust-1', are in saved games, so they never change.
 // You can play them yourself, and so can the champion, in the Matches tab or with `npm run match`.
-import { createDelta } from '../../src/lib/delta.js'
 import { ORIGINAL_WEIGHTS } from '../../src/lib/weights.js'
+
+// Loaded only when a Delta is made, so pages that just show the names stay small.
+const createDelta = async (...args) => (await import('../../src/lib/delta.js')).createDelta(...args)
 
 // `create(weights)` makes a player, given the champion's weights. A player is a function
 // that takes a game and a thinking time, and returns a move.

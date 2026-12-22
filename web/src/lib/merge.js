@@ -3,7 +3,7 @@
 // A clue is the result of one contest: { deltaVersion, kind, players: [{ weights, score }] }
 // where everyone in `players` met everyone else equally often, and `kind` is
 // 'tournament', 'title' or 'merge'.
-import { DELTA_VERSION } from './delta.js'
+import { DELTA_VERSION } from './version.js'
 import { WEIGHT_INFO } from './weights.js'
 
 // With fewer rounds than this, luck drowns out most of the clues.

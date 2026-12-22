@@ -1,15 +1,31 @@
 // Opening names and book moves, from Lichess's public list. `npm run book` makes book.json.
 import { Chess } from 'chess.js'
-import BOOK from './book.json' with { type: 'json' }
+import { useEffect, useState } from 'react'
 import { positionKey } from './position.js'
 
-const inBook = (fen) => positionKey(fen) in BOOK.positions
+// The book is big, so it loads the first time something needs it. Until then nothing is
+// in the book.
+let BOOK = null
+let loading = null
+export const loadBook = () => (loading ??= import('./book.json').then((module) => { BOOK = module.default }))
+
+// Whether the book has loaded. Starts loading it, and re-renders once it's there.
+export function useBook() {
+  const [ready, setReady] = useState(BOOK !== null)
+  useEffect(() => {
+    if (!ready) loadBook().then(() => setReady(true))
+  }, [ready])
+  return ready
+}
+
+const inBook = (fen) => BOOK !== null && positionKey(fen) in BOOK.positions
 
 // Follows a game through the book, in the form { name, eco, ply, book, left }:
 //   ply    how many moves had been played when the opening got its name
 //   book   for each move, whether it led to a book position
 //   left   the index of the first move that left the book for good, or null if none did
 export function findOpening(moves) {
+  if (BOOK === null) return { name: null, eco: null, ply: 0, book: moves.map(() => false), left: null }
   const book = moves.map((move) => inBook(move.after))
   const last = book.lastIndexOf(true)
   const found = { name: null, eco: null, ply: 0, book, left: last + 1 < moves.length ? last + 1 : null }

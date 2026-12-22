@@ -8,15 +8,10 @@
 import { loadBrain } from './brain.js'
 import { reviewPosition } from './delta-review.js'
 import { chooseWeakly } from './strength.js'
+import { THINK_MS } from './version.js'
 import { ORIGINAL_WEIGHTS } from './weights.js'
 
-// Saved with every game, so you can tell which Delta played it. Change it
-// whenever you change how Delta chooses moves.
-export const DELTA_VERSION = 'falcon-1'
-
-// How long Delta usually thinks about a move. Easy moves take less and hard ones up to
-// two and a half times as long. More time means a stronger Delta.
-export const THINK_MS = 1000
+export { DELTA_VERSION, THINK_MS } from './version.js'
 
 const SHELVES = 2 ** 19 // room to remember 2 million positions
 

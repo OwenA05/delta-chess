@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { bookMoves } from '../lib/book.js'
+import { bookMoves, useBook } from '../lib/book.js'
 import { bookExits, openingStats } from '../lib/coach.js'
 import Badge from './Badge.jsx'
 import Icon from './Icon.jsx'
@@ -13,9 +13,10 @@ const ratingFor = (loss) => (loss < 0.02 ? 'excellent' : loss < 0.05 ? 'good' : 
 // How your openings go, and where you stop following the book.
 export default function OpeningReport({ records, mistakes, onReview }) {
   const openings = useMemo(() => openingStats(records), [records])
+  const bookReady = useBook()
   const exits = useMemo(
     () => bookExits(records).slice(0, MOST_SHOWN).map((exit) => ({ ...exit, options: bookMoves(exit.fen).map((move) => move.san) })),
-    [records],
+    [records, bookReady],
   )
   const traps = mistakes.filter(({ book }) => book)
   const [all, setAll] = useState(false)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { DELTA_VERSION } from './delta.js'
+import { DELTA_VERSION } from './version.js'
 import { ORIGINAL_WEIGHTS } from './weights.js'
 
 // Adds what isn't saved: a name for the game records, and a starting number for

@@ -1,6 +1,7 @@
 // Keeps your own games for the Coach tab, and has Stockfish grade them one at a time.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { analyseGame } from './analysis.js'
+import { loadBook } from './book.js'
 import { answered, makeReport, puzzlePlaces, REPORT_VERSION } from './coach.js'
 import { Engine } from './engine.js'
 import { readGame } from './game.js'
@@ -37,6 +38,7 @@ function grade(record, onProgress, onDone, onError) {
         for (const place of places) graded.checks[place] = trim(await checker.analyse(game.fens[place], CHECK_DEPTH))
         checker.stop()
       }
+      await loadBook()
       if (!cancelled) onDone({ ...graded, report: makeReport(graded, game) })
     } catch (error) {
       checker?.stop()

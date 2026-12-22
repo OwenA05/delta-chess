@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import { analyseGame, reviewMoves } from '../lib/analysis.js'
-import { bookMoves, findOpening, labelBook } from '../lib/book.js'
+import { bookMoves, findOpening, labelBook, useBook } from '../lib/book.js'
 import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles, PROMOTIONS } from '../lib/board.js'
 import { readableLine } from '../lib/game.js'
 import { material } from '../lib/material.js'
@@ -82,6 +82,7 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
   }
   const live = useLiveReviews({ stockfish: toGrade('stockfish'), delta: toGrade('delta') }, weights, showError)
 
+  const bookReady = useBook()
   const graded = useMemo(
     () =>
       Object.fromEntries(
@@ -93,14 +94,14 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
           return [name, { analysis, reviews: labelBook(shown.moves, reviewMoves(shown, analysis)) }]
         }),
       ),
-    [shown, path, analyses, live],
+    [shown, path, analyses, live, bookReady],
   )
   const { analysis, reviews } = graded[reviewer]
   // The accuracy box is always about the real game.
-  const gameReviews = useMemo(() => labelBook(game.moves, reviewMoves(game, analyses[reviewer] ?? NOTHING_YET)), [game, analyses, reviewer])
+  const gameReviews = useMemo(() => labelBook(game.moves, reviewMoves(game, analyses[reviewer] ?? NOTHING_YET)), [game, analyses, reviewer, bookReady])
 
   // The opening's name, and where the game left the list of known openings.
-  const opening = useMemo(() => findOpening(shown.moves), [shown])
+  const opening = useMemo(() => findOpening(shown.moves), [shown, bookReady])
   const left = shown.moves[opening.left]
   const leaving = opening.left !== null && ply === opening.left + 1
   const bookChoices = useMemo(() => (leaving ? bookMoves(left.before).map((known) => known.san) : []), [leaving, left])

@@ -1,5 +1,5 @@
 // Finds better weights for Delta by letting slightly different Deltas fight it out.
-import { DELTA_VERSION } from './delta.js'
+import { DELTA_VERSION } from './version.js'
 import { mergeClues, ROUNDS_TO_MERGE, roundsIn } from './merge.js'
 import { addResult, emptyScore, gamesIn, pointsIn, provenBetter } from './proof.js'
 import { makeVariant } from './weights.js'
