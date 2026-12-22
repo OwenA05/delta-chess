@@ -4,6 +4,7 @@ import { deltaOutcome } from '../lib/record.js'
 import Outcome from './Outcome.jsx'
 
 const MOST_SHOWN = 30
+const FEWEST_MOVES = 3 // a score for fewer moves than this says nothing
 
 export default function Archive({ title, empty, games, archive, onReview }) {
   const { gradingId, loadError, gradeError, unsaved, retrySave } = archive
@@ -20,9 +21,9 @@ export default function Archive({ title, empty, games, archive, onReview }) {
   }
   const grade = (record) => {
     if (!record.grades) return record.id === gradingId ? 'Grading…' : 'Not graded yet'
-    const { player, delta } = record.grades.accuracy
-    const show = (value) => value?.toFixed(0) ?? '–'
-    return `${record.stockfishElo ? 'Stockfish' : 'You'} ${show(player)}% · Delta ${show(delta)}%`
+    const { accuracy: { player, delta }, deltaMoves } = record.grades
+    if (deltaMoves < FEWEST_MOVES || player === null || delta === null) return null
+    return `${record.stockfishElo ? 'Stockfish' : 'You'} ${player.toFixed(0)}% · Delta ${delta.toFixed(0)}%`
   }
 
   return (
@@ -38,24 +39,27 @@ export default function Archive({ title, empty, games, archive, onReview }) {
       )}
       {!games.length && !loadError && <p className="line">{empty}</p>}
       <ul>
-        {games.slice(0, MOST_SHOWN).map((record) => (
-          <li key={record.id}>
-            <Outcome {...outcome(record)} />
-            <div>
-              <strong>{name(record)}</strong>{' '}
-              <span className="muted">
-                {new Date(record.playedAt).toLocaleDateString([], { dateStyle: 'medium' })}
-              </span>
-              {OPPONENTS[record.deltaVersion] && !record.stockfishElo && (
-                <p className="line">{OPPONENTS[record.deltaVersion].label}</p>
-              )}
-              {record.level && <p className="line">Level {record.level}</p>}
-              {record.opening && <p className="line">{record.opening.name}</p>}
-              <p className="line">{grade(record)}</p>
-            </div>
-            <button onClick={() => onReview(record.pgn)} aria-label={`Review game from ${record.playedAt}`}>Review</button>
-          </li>
-        ))}
+        {games.slice(0, MOST_SHOWN).map((record) => {
+          const score = grade(record)
+          return (
+            <li key={record.id}>
+              <Outcome {...outcome(record)} />
+              <div>
+                <strong>{name(record)}</strong>{' '}
+                <span className="muted">
+                  {new Date(record.playedAt).toLocaleDateString([], { dateStyle: 'medium' })}
+                </span>
+                {OPPONENTS[record.deltaVersion] && !record.stockfishElo && (
+                  <p className="line">{OPPONENTS[record.deltaVersion].label}</p>
+                )}
+                {record.level && <p className="line">Level {record.level}</p>}
+                {record.opening && <p className="line">{record.opening.name}</p>}
+                {score && <p className="line">{score}</p>}
+              </div>
+              <button onClick={() => onReview(record.pgn)} aria-label={`Review game from ${record.playedAt}`}>Review</button>
+            </li>
+          )
+        })}
       </ul>
       {games.length > MOST_SHOWN && (
         <p className="line">{MOST_SHOWN} of {games.length}</p>
