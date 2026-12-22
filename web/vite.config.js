@@ -29,8 +29,7 @@ export default defineConfig({
   // Delta's workers load its brain in separate pieces, which needs the modern format.
   worker: { format: 'es' },
   server: {
-    // The review tab opens ../game.pgn by default, and sounds are in ../gamesounds. Both sit
-    // outside this folder.
-    fs: { allow: [here('.'), here('../game.pgn'), here('../gamesounds')] },
+    // The sounds sit outside this folder.
+    fs: { allow: [here('.'), here('../gamesounds')] },
   },
 })

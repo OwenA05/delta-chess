@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
-import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles, PROMOTIONS } from '../lib/board.js'
+import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles } from '../lib/board.js'
 import { Engine } from '../lib/engine.js'
 import { readableLine, readGame } from '../lib/game.js'
 import { material } from '../lib/material.js'
@@ -13,6 +13,7 @@ import Icon from './Icon.jsx'
 import MoveList from './MoveList.jsx'
 import { Piece } from './pieces.jsx'
 import Player from './Player.jsx'
+import Promotion from './Promotion.jsx'
 import PuzzleEnd from './PuzzleEnd.jsx'
 import Steps from './Steps.jsx'
 
@@ -289,13 +290,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
               <p className="ask">{color === 'w' ? 'White' : 'Black'} to move</p>
               {yourTurn && theirs && <span className="unseen">They played {theirs.san}</span>}
               {promotion && (
-                <div className="promote">
-                  {Object.entries(PROMOTIONS).map(([piece, name]) => (
-                    <button key={piece} aria-label={name} title={name} onClick={() => play(new Chess(now).move({ ...promotion, promotion: piece }))}>
-                      <Piece type={piece} color={color} width="44" height="44" />
-                    </button>
-                  ))}
-                </div>
+                <Promotion color={color} onPick={(piece) => play(new Chess(now).move({ ...promotion, promotion: piece }))} />
               )}
               {trying && <p className="line">Checking {trying.san}…</p>}
               {wrong && <p className="error">Not {wrong.san}. Try again.</p>}

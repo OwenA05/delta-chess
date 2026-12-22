@@ -13,16 +13,16 @@ export default function Summary({ game, reviews }) {
 
   return (
     <table className="summary">
-      {/* Names can be long, so each gets a full line here and only a king beside its counts. */}
       <caption>
-        <span className="side-name">Accuracy</span>
-        {sides.map(({ color, name, list }) => (
-          <span className="side-name" key={color}>
-            <Piece type="k" color={color} aria-hidden="true" />
-            <span className={name.length > 18 ? 'long' : undefined}>{name}</span>
-            <span className="percent">{score(list)}<small>%</small></span>
-          </span>
-        ))}
+        <span className="accuracy">
+          {sides.map(({ color, name, list }) => (
+            <span className="percent" key={color}>
+              <Piece type="k" color={color} role="img" aria-label={name} />
+              {score(list)}<small>%</small>
+            </span>
+          ))}
+          <span className="muted">Accuracy</span>
+        </span>
       </caption>
       <thead>
         <tr>

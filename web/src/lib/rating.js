@@ -3,15 +3,15 @@ import { isEndgame, isSacrifice } from './sacrifice.js'
 
 // `color` tints the board square, and `ring` is the brighter color of the icon.
 export const RATINGS = {
-  brilliant: { label: 'Brilliant', color: '#8a63d2', ring: '#c3a3ff', text: 'is brilliant' },
-  great: { label: 'Great', color: '#3f86c4', ring: '#7db8ec', text: 'is a great move' },
-  best: { label: 'Best', color: '#6f9f3c', ring: '#a3d16b', text: 'is the best move' },
-  excellent: { label: 'Excellent', color: '#6f9f3c', ring: '#a3d16b', text: 'is excellent' },
+  brilliant: { label: 'Brilliant', color: '#8b4dff', ring: '#b98aff', text: 'is brilliant' },
+  great: { label: 'Great', color: '#2f86e0', ring: '#58b0ff', text: 'is a great move' },
+  best: { label: 'Best', color: '#5aa52a', ring: '#7ed83f', text: 'is the best move' },
+  excellent: { label: 'Excellent', color: '#5aa52a', ring: '#7ed83f', text: 'is excellent' },
   good: { label: 'Good', color: '#7c8a80', ring: '#b4c0b8', text: 'is good' },
-  book: { label: 'Book', color: '#9a7650', ring: '#d6b07f', text: 'is a book move' },
-  inaccuracy: { label: 'Inaccuracy', color: '#c8950f', ring: '#eec04a', text: 'is an inaccuracy' },
-  mistake: { label: 'Mistake', color: '#e07b34', ring: '#f7a063', text: 'is a mistake' },
-  blunder: { label: 'Blunder', color: '#d1453b', ring: '#f5837a', text: 'is a blunder' },
+  book: { label: 'Book', color: '#a8743a', ring: '#e0ad68', text: 'is a book move' },
+  inaccuracy: { label: 'Inaccuracy', color: '#e0a000', ring: '#ffc02e', text: 'is an inaccuracy' },
+  mistake: { label: 'Mistake', color: '#f07a1f', ring: '#ff9440', text: 'is a mistake' },
+  blunder: { label: 'Blunder', color: '#e0322a', ring: '#ff6156', text: 'is a blunder' },
 }
 
 // White's chance of winning, 0 to 1. Uses Lichess's formula.

@@ -3,7 +3,6 @@ import Archive from './components/Archive.jsx'
 import Coach from './components/Coach.jsx'
 import Endless from './components/Endless.jsx'
 import Evolve from './components/Evolve.jsx'
-import GamePicker from './components/GamePicker.jsx'
 import Home from './components/Home.jsx'
 import Icon from './components/Icon.jsx'
 import Lessons from './components/Lessons.jsx'
@@ -15,27 +14,15 @@ import Settings from './components/Settings.jsx'
 import Train from './components/Train.jsx'
 import { useArchive } from './lib/archive.js'
 import { useChampion } from './lib/champion.js'
+import famousGame from './lib/carlsen-karjakin-2016.pgn?raw'
 import { readGame } from './lib/game.js'
 import { Me, sameName, useMe } from './lib/me.js'
-
-// The game.pgn in the main project folder, if there is one.
-const [defaultPgn] = Object.values(
-  import.meta.glob('../../game.pgn', { query: '?raw', import: 'default', eager: true }),
-)
-
-function openDefaultGame() {
-  try {
-    return readGame(defaultPgn)
-  } catch {
-    return null
-  }
-}
 
 export default function App() {
   // Remembered, because the page reloads when Delta gets new eyes.
   const [tab, setTab] = useState(() => sessionStorage.getItem('tab') ?? 'home')
   useEffect(() => sessionStorage.setItem('tab', tab), [tab])
-  const [review, setReview] = useState(() => ({ key: 0, game: openDefaultGame() }))
+  const [review, setReview] = useState(() => ({ key: 0, game: readGame(famousGame) }))
   const archive = useArchive()
   const { champion, ...championship } = useChampion()
   const you = useMe()
@@ -122,13 +109,7 @@ export default function App() {
       <Coach active={tab === 'coach'} onReview={reviewCoachGame} />
       <Lessons active={tab === 'lessons'} />
 
-      {review.game ? (
-        <Review key={review.key} game={review.game} startFlipped={review.flipped} startPly={review.ply} savedLines={review.lines} active={tab === 'review'} champion={champion} onLoad={load} pastGames={pastGames} />
-      ) : (
-        <main className="empty" hidden={tab !== 'review'}>
-          <GamePicker onLoad={load} pastGames={pastGames} />
-        </main>
-      )}
+      <Review key={review.key} game={review.game} startFlipped={review.flipped} startPly={review.ply} savedLines={review.lines} active={tab === 'review'} champion={champion} onLoad={load} pastGames={pastGames} />
     </Me>
   )
 }

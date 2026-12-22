@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import { CURRENT_NAME, OPPONENTS } from '../../scripts/opponents/index.js'
-import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles, PROMOTIONS } from '../lib/board.js'
+import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles } from '../lib/board.js'
 import { THINK_MS } from '../lib/version.js'
 import { readableLine } from '../lib/game.js'
 import { useYourName } from '../lib/me.js'
@@ -18,8 +18,8 @@ import { describeThought, hasScore, scoreLine, thoughtScore } from '../lib/thoug
 import Icon from './Icon.jsx'
 import MoveList from './MoveList.jsx'
 import NewGame, { CHAMPION, pictureOf } from './NewGame.jsx'
-import { Piece } from './pieces.jsx'
 import Player from './Player.jsx'
+import Promotion from './Promotion.jsx'
 import Steps from './Steps.jsx'
 
 const REMEMBER_MS = 500 // a short pause before playing a remembered move
@@ -303,13 +303,7 @@ export default function Play({ active, archive, champion, onReview }) {
             </div>
           )}
           {promotion && (
-            <div className="verdict promote">
-              {Object.entries(PROMOTIONS).map(([piece, name]) => (
-                <button key={piece} aria-label={name} title={name} onClick={() => play(chess.move({ ...promotion, promotion: piece }))}>
-                  <Piece type={piece} color={game.playerColor} width="44" height="44" />
-                </button>
-              ))}
-            </div>
+            <Promotion className="verdict" color={game.playerColor} onPick={(piece) => play(chess.move({ ...promotion, promotion: piece }))} />
           )}
           {brainError && <p className="verdict error" role="alert">Delta hit a problem and can't move. Resign to start a new game.</p>}
           <section className="verdict">

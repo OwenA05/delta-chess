@@ -4,7 +4,7 @@ import { BEST_ARROW, BOARD_LOOK, moveArrow } from '../lib/board.js'
 import Badge from './Badge.jsx'
 import Icon from './Icon.jsx'
 
-const YOUR_ARROW = '#d1453b'
+const YOUR_ARROW = '#e0322a'
 
 // One mistake on a small board: your move in red, and the better one in green.
 export default function Mistake({ mistake, onReview }) {

@@ -3,7 +3,7 @@ import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import { analyseGame, reviewMoves } from '../lib/analysis.js'
 import { bookMoves, findOpening, labelBook, useBook } from '../lib/book.js'
-import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles, PROMOTIONS } from '../lib/board.js'
+import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles } from '../lib/board.js'
 import { readableLine } from '../lib/game.js'
 import { material } from '../lib/material.js'
 import { formatScore, RATINGS } from '../lib/rating.js'
@@ -15,11 +15,13 @@ import GamePicker from './GamePicker.jsx'
 import Icon from './Icon.jsx'
 import MoveList from './MoveList.jsx'
 import Player from './Player.jsx'
+import Promotion from './Promotion.jsx'
 import Steps from './Steps.jsx'
 import Summary from './Summary.jsx'
 
-const REPLY_ARROW = '#e07b34' // what the other side can answer
+const REPLY_ARROW = '#f07a1f' // what the other side can answer
 
+const PICTURES = { stockfish: 'fish', delta: 'falcon' }
 const NOTHING_YET = []
 
 export default function Review({ game, startFlipped = false, startPly = 0, savedLines, active, champion, onLoad, pastGames }) {
@@ -200,12 +202,7 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
     <main className="game review" hidden={!active}>
       {player(flipped ? 'w' : 'b', 'them')}
 
-      <div className="controls">
-        <Steps ply={ply} last={last} active={active} onGo={goTo}>
-          <button onClick={() => setFlipped(!flipped)} aria-label="Flip board" title="Flip board"><Icon name="flip" /></button>
-        </Steps>
-        <GamePicker onLoad={onLoad} pastGames={pastGames} />
-      </div>
+      <GamePicker onLoad={onLoad} pastGames={pastGames} />
 
       <div className="board-row">
         <EvalBar line={now} flipped={flipped} />
@@ -229,11 +226,10 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
 
       {player(flipped ? 'b' : 'w', 'you')}
 
-      <section className="review-side fitted">
+      <section className="review-side">
         <div className="reviewer" role="group" aria-label="Who reviews the game">
-          <span>Reviewed by</span>
           {Object.entries(REVIEWERS).map(([name, { label }]) => (
-            <button key={name} aria-pressed={reviewer === name} onClick={() => chooseReviewer(name)}>{label}</button>
+            <button key={name} aria-pressed={reviewer === name} onClick={() => chooseReviewer(name)}><Icon name={PICTURES[name]} size={28} /> {label}</button>
           ))}
         </div>
         {engineError ? (
@@ -248,14 +244,12 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
         )}
 
         {path ? (
-          <div className="verdict own-path">
-            <p><strong>Your moves</strong></p>
-            <button className="primary" onClick={backToGame}>Back to the game</button>
-          </div>
+          <button className="primary big" onClick={backToGame}><Icon name="back" size={24} /> Back to the game</button>
         ) : (
           <Summary game={game} reviews={gameReviews} />
         )}
         <div className="opening" hidden={!opening.name}>
+          <Icon name="lessons" size={24} />
           <strong>{opening.name}</strong>
           {left && (
             <button onClick={() => goTo(opening.left + 1)}>
@@ -267,12 +261,7 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
 
         <div className="verdict review-text" aria-live="polite" hidden={!move && !promotion}>
           {promotion ? (
-            <div className="choices">
-              <span>Promote to:</span>
-              {Object.entries(PROMOTIONS).map(([piece, name]) => (
-                <button key={piece} onClick={() => play(new Chess(shown.fens[ply]).move({ ...promotion, promotion: piece }))}>{name}</button>
-              ))}
-            </div>
+            <Promotion color={chess.turn()} onPick={(piece) => play(new Chess(shown.fens[ply]).move({ ...promotion, promotion: piece }))} />
           ) : (
             <>
               {move && !review && <p>{move.san} …</p>}
@@ -317,6 +306,9 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
             </>
           )}
         </div>
+        <Steps ply={ply} last={last} active={active} onGo={goTo}>
+          <button onClick={() => setFlipped(!flipped)} aria-label="Flip board" title="Flip board"><Icon name="flip" /></button>
+        </Steps>
       </section>
     </main>
   )

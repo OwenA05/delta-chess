@@ -1,6 +1,7 @@
 import { OPPONENTS } from '../../scripts/opponents/index.js'
 import { levelName } from '../lib/levels.js'
 import { deltaOutcome } from '../lib/record.js'
+import Mark from './Mark.jsx'
 
 const MOST_SHOWN = 30
 
@@ -33,6 +34,7 @@ export default function Archive({ title, empty, games, archive, onReview }) {
       <ul>
         {games.slice(0, MOST_SHOWN).map((record) => (
           <li key={record.id}>
+            {!record.stockfishElo && <Mark result={{ win: 'missed', draw: 'draw', loss: 'solved' }[deltaOutcome(record)]} />}
             <div>
               <strong>{outcome(record)}</strong>{' '}
               <span className="muted">
