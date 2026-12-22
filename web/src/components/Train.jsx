@@ -47,7 +47,7 @@ export default function Train({ active, archive, champion, onReview }) {
 
   // Delta's moves, and how many of them it already knew.
   const memory = (list) => {
-    const moves = list.reduce((sum, record) => sum + record.grades.moves.filter(({ by }) => by === 'delta').length, 0)
+    const moves = list.reduce((sum, record) => sum + record.grades.deltaMoves, 0)
     const remembered = list.reduce((sum, record) => sum + record.remembered, 0)
     return moves ? `${Math.round((100 * remembered) / moves)}%` : '–'
   }

@@ -3,6 +3,7 @@ import { analyseGame, reviewMoves } from './analysis.js'
 import { DEPTH, ENGINE_NAME } from './engine.js'
 import { readGame } from './game.js'
 import { accuracy } from './rating.js'
+import { summarize } from './summary.js'
 
 async function request(options) {
   const response = await fetch('/api/games', options)
@@ -67,12 +68,18 @@ export function useArchive() {
   // Simulated games can finish at the same moment, so check ids against a list
   // that's always up to date.
   const seen = useRef(new Set())
+  // Full records that couldn't be saved yet. The list only keeps summaries, so a retry must
+  // send these, or the file would lose its grades.
+  const notSaved = useRef(new Map())
 
   const put = async (record) => {
     seen.current.add(record.id)
-    setGames((all) => [record, ...all.filter(({ id }) => id !== record.id)].sort((a, b) => b.id.localeCompare(a.id)))
+    notSaved.current.set(record.id, record)
+    // The page keeps the summary, as if it came from the server. The full record is saved.
+    setGames((all) => [summarize(record), ...all.filter(({ id }) => id !== record.id)].sort((a, b) => b.id.localeCompare(a.id)))
     try {
       await save(record)
+      if (notSaved.current.get(record.id) === record) notSaved.current.delete(record.id)
       setUnsaved((ids) => ids.filter((id) => id !== record.id))
       if (record.grades) countPositions()
     } catch {
@@ -126,6 +133,6 @@ export function useArchive() {
     add: (record) => {
       if (!seen.current.has(record.id)) put(record)
     },
-    retrySave: () => games.filter(({ id }) => unsaved.includes(id)).forEach(put),
+    retrySave: () => [...notSaved.current.values()].forEach(put),
   }
 }

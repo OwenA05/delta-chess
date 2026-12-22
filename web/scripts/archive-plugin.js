@@ -3,6 +3,7 @@
 import { appendFile, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { addToNotebook, buildNotebook, goodMovesFor } from '../src/lib/notebook.js'
+import { summarize } from '../src/lib/summary.js'
 import { handle } from './api.js'
 
 // Write beside the file and swap it in, so a crash can't leave half of it behind.
@@ -96,7 +97,7 @@ export default function archivePlugin(folder, championFile, cluesFile) {
   }
 
   const attach = (server) => {
-    server.middlewares.use('/api/games', handle(list, saveGame))
+    server.middlewares.use('/api/games', handle(async () => (await list()).map(summarize), saveGame))
     server.middlewares.use('/api/champion', handle(readChampion, saveChampion))
     server.middlewares.use('/api/clues', handle(readClues, saveClue))
     server.middlewares.use('/api/notebook', handle(readNotebook, async () => 405))
