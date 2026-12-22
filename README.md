@@ -67,7 +67,7 @@ Your games stay on your computer. Games against Delta are in `games/`, and every
 
 | Lessons | Matches |
 | --- | --- |
-| ![Training a neural network](docs/images/lessons.png) | ![Results against older versions](docs/images/matches.png) |
+| ![Training a neural network](docs/images/lessons.png) | ![Results of three 40-game matches: Falcon scored 57.5% against Owl, 67.5% against Hawk and 96.3% against Rocket](docs/images/matches.png) |
 | Make training data, train a network and give it an exam, all from one page. | Play the newest Delta against any older one. |
 
 | Coach | Puzzles |
