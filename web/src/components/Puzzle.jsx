@@ -187,7 +187,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer, onFinish, o
   return (
     <div className="puzzle">
       <div className="puzzle-board">
-        {bar(other, game.record.opponent.name)}
+        {bar(other, 'Opponent')}
         <div className="puzzle-row">
           <EvalBar line={score} flipped={color === 'b'} score={score && scoreFor(color, score)} />
           <div className={`board ${cheer}`}>
