@@ -3,6 +3,9 @@ import { FULL_STRENGTH } from './levels.js'
 
 const ENGINE_URL = '/stockfish/stockfish-19-lite-single.js'
 export const DEPTH = 16
+// Nearly every position takes less than a second, but when one side is far ahead, Stockfish
+// can get lost for minutes.
+const LONGEST_MS = 10_000
 export const ENGINE_NAME = 'Stockfish 19 lite'
 
 export class Engine {
@@ -52,7 +55,7 @@ export class Engine {
   async analyse(fen, depth = DEPTH, only = []) {
     await this.newGame()
     this.worker.postMessage(`position fen ${fen}`)
-    const output = await this.ask(`go depth ${depth}${only.length ? ` searchmoves ${only.join(' ')}` : ''}`, 'bestmove')
+    const output = await this.ask(`go depth ${depth} movetime ${LONGEST_MS}${only.length ? ` searchmoves ${only.join(' ')}` : ''}`, 'bestmove')
 
     const sign = fen.split(' ')[1] === 'w' ? 1 : -1
     const lines = []
