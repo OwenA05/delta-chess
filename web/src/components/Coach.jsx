@@ -19,6 +19,7 @@ export default function Coach({ active, onReview }) {
   const { games, graded, progress, loaded, error, paused, grading, part, waiting, minutesLeft, pause } = coaching
   const [view, setView] = useState('weaknesses')
   const [practice, setPractice] = useState(null) // { key, title } to only get one kind of puzzle
+  const [why, setWhy] = useState(false) // which of the two kinds of puzzle
   const [run, setRun] = useState(newRun) // kept here so it lasts when you look at another tab
   const [adding, setAdding] = useState(false)
 
@@ -55,6 +56,11 @@ export default function Coach({ active, onReview }) {
     return isBig(next)
   }
   const review = ({ record, ply }) => onReview(record, ply)
+
+  const chosen = practice ? puzzles.filter(({ kind, side }) => `${kind}-${side}` === practice.key) : puzzles
+  // If there's only one kind, that's the one you get.
+  const kinds = [false, true].filter((kind) => chosen.some((puzzle) => puzzle.why === kind))
+  const showWhy = kinds.length === 1 ? kinds[0] : why
 
   const viewButton = (name, icon, label) => (
     <button aria-pressed={view === name} onClick={() => show(name)}><Icon name={icon} size={24} /> {label}</button>
@@ -103,9 +109,11 @@ export default function Coach({ active, onReview }) {
               )}
               {view === 'puzzles' && (
                 <Puzzles
-                  key={practice?.key ?? 'all'}
+                  key={`${practice?.key ?? 'all'} ${showWhy}`}
                   active={active}
-                  puzzles={practice ? puzzles.filter(({ kind, side }) => `${kind}-${side}` === practice.key) : puzzles}
+                  puzzles={chosen.filter((puzzle) => puzzle.why === showWhy)}
+                  why={showWhy}
+                  onWhy={kinds.length > 1 ? setWhy : null}
                   progress={progress}
                   grading={waiting > 0}
                   practice={practice}

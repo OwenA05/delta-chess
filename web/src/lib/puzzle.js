@@ -12,11 +12,11 @@ const loud = (move) => Boolean(move && (move.captured || move.promotion || move.
 
 // How many half-moves of `pv` the puzzle is, and what it wins. It plays on until you've won the
 // most you can within five of your moves, and only stops when nothing is being taken or checked,
-// so a trade is always finished. `atLeast` is how many half-moves have already been played.
-export function puzzleEnd(fen, pv, atLeast = 0) {
+// so a trade is always finished. `atLeast` is how many half-moves have already been played, and
+// `start` is how many points you were ahead by before it all began.
+export function puzzleEnd(fen, pv, atLeast = 0, start = balance(fen, fen.split(' ')[1])) {
   const us = fen.split(' ')[1]
   const moves = readableLine(fen, pv, pv.length)
-  const start = balance(fen, us)
   let best = null
   for (let k = 1; k <= MOST && 2 * k - 1 <= moves.length; k++) {
     const plies = Math.min(2 * k, moves.length)
@@ -74,6 +74,16 @@ const HOW = {
   promotion: 'makes a new queen',
 }
 const AHEAD = { pawn: 'a pawn', piece: 'a piece', rook: 'a rook', queen: 'a queen' }
+
+// One sentence on why your move was bad: what the other side's answer does to you.
+export function explainMistake(san, fen, pv, end, start) {
+  const [first] = readableLine(fen, pv, 1)
+  if (end.mate) return end.plies === 1 ? `${san} allows checkmate with ${first.san}.` : `After ${san}, ${first.san} leads to checkmate in ${Math.ceil(end.plies / 2)}.`
+  const won = whatItWins(end)
+  const how = HOW[findTactic(fen, { pv: pv.slice(0, end.plies) }, start)]
+  const behind = won ? `${AHEAD[won]} behind` : 'behind in material'
+  return how ? `After ${san}, ${first.san} ${how}. You end up ${behind}.` : `After ${san}, ${first.san} leaves you ${behind}.`
+}
 
 // One sentence on why the line works. `line` is Stockfish's score for it.
 export function explainPuzzle(fen, pv, end, line) {

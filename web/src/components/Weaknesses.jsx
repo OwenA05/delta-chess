@@ -71,7 +71,7 @@ function Weakness({ group, onReview, onPractice }) {
   const { kind, side, mistakes, key } = group
   const [shown, setShown] = useState(0)
   const mistake = mistakes[Math.min(shown, mistakes.length - 1)]
-  const puzzles = mistakes.filter(({ puzzle }) => puzzle).length
+  const puzzles = mistakes.filter(({ puzzle, punish }) => puzzle || punish).length
   const step = (by) => setShown((shown + by + mistakes.length) % mistakes.length)
   return (
     <article className="weakness">

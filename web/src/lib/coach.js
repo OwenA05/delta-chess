@@ -2,11 +2,12 @@
 import { findOpening } from './book.js'
 import { readableLine, readGame } from './game.js'
 import { positionKey } from './position.js'
+import { puzzleEnd } from './puzzle.js'
 import { accuracy, rateMove, winChance } from './rating.js'
 import { isEndgame } from './sacrifice.js'
 import { balance, findTactic } from './tactics.js'
 
-export const REPORT_VERSION = 3 // go up by one when reports change, so saved ones are redone
+export const REPORT_VERSION = 4 // go up by one when reports change, so saved ones are redone
 export const PHASES = { opening: 'Opening', middlegame: 'Middlegame', endgame: 'Endgame' }
 const OPENING_MOVES = 10
 const SHORTEST = 6 // games with fewer moves than this were called off
@@ -115,7 +116,7 @@ function hasOneAnswer(color, lines) {
 // side have one. If it was both, go by how you stood afterwards.
 function explain(move, before, after) {
   if (!/[nbrq]/i.test(move.before.split(' ')[0])) return { kind: 'pawnending', side: 'missed' }
-  const them = move.color === 'w' ? 'b' : 'w'
+  const them = other(move.color)
   const missed = findTactic(move.before, before[0])
   const allowed = findTactic(move.after, after[0], balance(move.before, them))
   const onlyPawn = missed === 'pawn' && allowed && allowed !== 'pawn'
@@ -124,13 +125,31 @@ function explain(move, before, after) {
   return { kind: 'quiet', side: 'missed' }
 }
 
-// Places in a game worth a deeper look, because they might make a puzzle.
+const other = (color) => (color === 'w' ? 'b' : 'w')
+
+// True if your move let the other side win something, and there's one way to do it.
+const hasOnePunishment = (move, before, after) =>
+  hasOneAnswer(other(move.color), after) && explain(move, before, after).side === 'allowed'
+
+// Places in a game worth a deeper look, because they might make a puzzle: before a mistake, to
+// find the best move, and after it, to find out why it was bad.
 export const puzzlePlaces = (record, game) =>
   game.moves.flatMap((move, i) => {
-    if (move.color !== record.color || !hasOneAnswer(record.color, record.lines[i])) return []
-    const { loss } = rateMove(move, game.moves[i - 1], record.lines[i], record.lines[i + 1])
-    return loss >= 0.1 ? [i] : []
+    if (move.color !== record.color) return []
+    const [before, after] = [record.lines[i], record.lines[i + 1]]
+    if (rateMove(move, game.moves[i - 1], before, after).loss < 0.1) return []
+    return [...(hasOneAnswer(record.color, before) ? [i] : []), ...(hasOnePunishment(move, before, after) ? [i + 1] : [])]
   })
+
+// Stockfish's line for punishing a mistake, if a deeper look agrees it's the only good one and
+// that it really wins something.
+function punishment(move, before, after, check) {
+  if (!check || !hasOnePunishment(move, before, after)) return null
+  const them = other(move.color)
+  if (!hasOneAnswer(them, check) || check[0].pv[0] !== after[0].pv[0]) return null
+  const { mate, gain } = puzzleEnd(move.after, check[0].pv, 0, balance(move.before, them))
+  return mate || gain > 0 ? check[0] : null
+}
 
 // Everything the Coach tab needs to know about a graded game.
 export function makeReport(record, game) {
@@ -170,6 +189,8 @@ export function makeReport(record, game) {
       book: opening.book[i],
       previous: game.moves[i - 1]?.lan,
       puzzle: sure ? check[0] : null, // Stockfish's line and score for the puzzle
+      after: move.after,
+      punish: punishment(move, lines[i], lines[i + 1], checks[i + 1]), // the same, for the other side
     })
   })
   const { name, eco, ply } = opening
@@ -259,14 +280,18 @@ const DAY = 24 * 60 * MINUTE
 const WAITS = [10 * MINUTE, DAY, 4 * DAY] // how long until a missed puzzle comes back
 const SOLVES_NEEDED = WAITS.length
 
-// One puzzle for each position, even if you went wrong there in several games.
+// One puzzle for each position, even if you went wrong there in several games. There are two
+// kinds. In one you find the best move. In the other, marked `why`, you play the other side and
+// punish the move you made.
 export function makePuzzles(mistakes) {
   const puzzles = new Map()
-  for (const mistake of mistakes) {
-    if (!mistake.puzzle) continue
-    const id = positionKey(mistake.fen)
-    if (!puzzles.has(id)) puzzles.set(id, { id, ...mistake, from: [] })
+  const add = (id, mistake, extra) => {
+    if (!puzzles.has(id)) puzzles.set(id, { ...mistake, ...extra, id, from: [] })
     puzzles.get(id).from.push(mistake)
+  }
+  for (const mistake of mistakes) {
+    if (mistake.puzzle) add(positionKey(mistake.fen), mistake, { why: false })
+    if (mistake.punish) add(`why ${positionKey(mistake.after)}`, mistake, { why: true, fen: mistake.after, puzzle: mistake.punish })
   }
   return [...puzzles.values()]
 }

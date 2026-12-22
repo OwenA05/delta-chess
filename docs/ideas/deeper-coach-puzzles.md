@@ -44,12 +44,20 @@ Grading change: save longer lines for puzzle checks, and bump REPORT_VERSION so 
 games are checked again.
 Out: "Why was my move bad?" puzzles (next), playing on against Delta.
 
+## Second Version: "Why was it bad?"
+Built on the same screen. The player's mistake is played on the board, then the player takes
+the other side and punishes it. A mistake becomes one of these when it let the other side win
+material or give mate, exactly one reply does it, and a deeper search (depth 20) agrees. What
+the mistake itself captured is counted, so a bad trade shows its real cost. At the end the
+player can compare their move with the better one.
+The full deep search over every game wasn't needed: the saved depth-16 lines already show which
+positions qualify, so only those are searched again. REPORT_VERSION is 4.
+
 ## Not Doing (and Why)
 - Playing on against Delta after the puzzle: keeps puzzles short; revisit later.
 - Notes on every move of the line: too much to read; one sentence plus a replay instead.
 - Only accepting Stockfish's exact move: marks equal moves wrong, which feels unfair.
-- "Why was my move bad?" in the first version: needs a new deep search over every game.
-  Comes second.
+- "Why was my move bad?" in the first version: it came second, see above.
 
 ## Open Questions
 - Does a puzzle with a hint come back later like a missed one, or sooner? (For now a hint

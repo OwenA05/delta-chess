@@ -7,7 +7,10 @@ import { readableLine, readGame } from '../lib/game.js'
 import { material } from '../lib/material.js'
 import { useYourName } from '../lib/me.js'
 import { CHECK_DEPTH, chanceFor, GIVE_AWAY, puzzleEnd, scoreFor, settledGain } from '../lib/puzzle.js'
+import { RATINGS } from '../lib/rating.js'
 import { playSound, soundOf } from '../lib/sound.js'
+import { balance } from '../lib/tactics.js'
+import Badge from './Badge.jsx'
 import EvalBar from './EvalBar.jsx'
 import Icon from './Icon.jsx'
 import MoveList from './MoveList.jsx'
@@ -25,7 +28,8 @@ const REPLY_MS = 600 // how long the other side waits before replying
 // One puzzle. You find your moves, and the other side's replies are played for you, until
 // whatever the first move wins has been won. `children` goes above the text.
 //
-// A puzzle from your own games has `from`. An endless one has a fixed answer with a `history` and
+// A puzzle from your own games has `from`. With `why` too, you play the other side, and punish the
+// move you made. An endless one has a fixed answer with a `history` and
 // a `finalFen` instead (see endless.js), and too many hints make it a miss. `onMiss` is called as
 // soon as it's missed.
 //
@@ -33,16 +37,18 @@ const REPLY_MS = 600 // how long the other side waits before replying
 // end, for a puzzle you've already done. `onBack` and `onAgain` get a button if they're given.
 export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, onMiss = () => {}, onFinish, onNext, onBack, onAgain, onReview, card, lookBack = false, children }) {
   const yourName = useYourName()
-  const { fen, finalFen } = puzzle
+  const { fen, finalFen, why } = puzzle
   const game = puzzle.from?.[0]
   const color = fen.split(' ')[1]
   const other = color === 'w' ? 'b' : 'w'
   // The moves that led here. The last one is played for you when the puzzle opens.
-  const history = useMemo(() => puzzle.history ?? readGame(game.record.pgn).moves.slice(0, game.ply), [puzzle])
+  const history = useMemo(() => puzzle.history ?? readGame(game.record.pgn).moves.slice(0, game.ply + (why ? 1 : 0)), [puzzle])
   const previous = history.at(-1)
+  // Counted from before your mistake, so what it took itself isn't forgotten.
+  const start = useMemo(() => balance(why ? game.fen : fen, color), [puzzle])
   const [opening, setOpening] = useState(Boolean(previous) && !lookBack)
   const [line, setLine] = useState(puzzle.puzzle) // Stockfish's line and score, which changes if you find another way
-  const [end, setEnd] = useState(() => (finalFen ? { plies: puzzle.puzzle.pv.length, mate: Boolean(puzzle.puzzle.mate), gain: 0 } : puzzleEnd(fen, puzzle.puzzle.pv)))
+  const [end, setEnd] = useState(() => (finalFen ? { plies: puzzle.puzzle.pv.length, mate: Boolean(puzzle.puzzle.mate), gain: 0 } : puzzleEnd(fen, puzzle.puzzle.pv, 0, start)))
   const [scoring, setScoring] = useState(Boolean(finalFen) && !end.mate) // Stockfish is working out what it won
   const [played, setPlayed] = useState(lookBack ? end.plies : 0) // how many moves of the line are on the board
   const [result, setResult] = useState('solved') // or 'hinted', or 'missed', which stays
@@ -90,14 +96,20 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
   const now = played ? moves[played - 1].after : fen
   const chess = useMemo(() => new Chess(now), [now])
 
-  // What happened after the move you played in your game, for comparing.
-  const gameLine = useMemo(() => {
+  // The other line to look at when it's over: what happened after the move you played in your
+  // game, or the better move if you've just seen why yours was bad.
+  const otherLine = useMemo(() => {
     if (!game) return null
     const { lan, ply, record } = game
+    if (why) {
+      const better = record?.lines?.[ply]?.[0]
+      if (!better?.pv?.length) return null
+      return { score: better, fen: game.fen, history: history.slice(0, -1), moves: readableLine(game.fen, better.pv, puzzleEnd(game.fen, better.pv).plies) }
+    }
     const after = record?.lines?.[ply + 1]?.[0]
     if (!after?.pv?.length) return null
     const [yours] = readableLine(fen, [lan], 1)
-    return { score: after, moves: readableLine(fen, [lan, ...after.pv], 1 + puzzleEnd(yours.after, after.pv).plies) }
+    return { score: after, fen, history, moves: readableLine(fen, [lan, ...after.pv], 1 + puzzleEnd(yours.after, after.pv).plies) }
   }, [fen, game])
 
   // A hint brings the puzzle back later, like a miss, but it isn't one.
@@ -193,7 +205,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
     playSound(soundOf(move))
     if (found !== line) {
       setLine(found)
-      setEnd(mates ? { plies: played + 1, mate: true, gain: 0 } : puzzleEnd(fen, found.pv, played + 1))
+      setEnd(mates ? { plies: played + 1, mate: true, gain: 0 } : puzzleEnd(fen, found.pv, played + 1, start))
     }
     setHint(0)
     setPlayed(played + 1)
@@ -220,23 +232,26 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
   }
 
   // Once it's over, the board shows one of the two lines, at any point.
-  const lookingBack = replay.which === 'game' ? gameLine : null
+  const lookingBack = replay.which === 'other' ? otherLine : null
+  const base = lookingBack ?? { fen, history }
   const shownMoves = lookingBack?.moves ?? moves
   const scored = line.cp !== undefined || line.mate !== undefined
   const score = done ? (lookingBack?.score ?? (scored ? line : null)) : null
   const ply = replay.ply ?? shownMoves.length
   const onBoard = opening ? [] : done ? shownMoves.slice(0, ply) : [...moves.slice(0, played), ...(trying ? [trying] : [])]
-  const position = opening ? previous.before : (onBoard.at(-1)?.after ?? fen)
-  const last = opening ? history.at(-2)?.lan : (onBoard.at(-1) ?? previous)?.lan
-  const sides = material(new Chess(position), opening ? history.slice(0, -1) : [...history, ...onBoard])
+  const position = opening ? previous.before : (onBoard.at(-1)?.after ?? base.fen)
+  const last = opening ? history.at(-2)?.lan : (onBoard.at(-1) ?? base.history.at(-1))?.lan
+  const sides = material(new Chess(position), opening ? history.slice(0, -1) : [...base.history, ...onBoard])
 
   const listed = done ? shownMoves : onBoard
   const theirs = onBoard.at(-1) ?? previous
 
   const next = yourTurn ? line.pv[played] : ''
   const arrows = useMemo(() => moveArrow(hint >= 2 ? next : '', BEST_ARROW), [hint, next])
+  const yourMistake = why && !opening && !lookingBack && !onBoard.length
+  const tint = { backgroundColor: yourMistake ? `${RATINGS[puzzle.rating].color}99` : 'var(--last)' }
   const styles = {
-    ...(last ? { [last.slice(0, 2)]: { backgroundColor: 'var(--last)' }, [last.slice(2, 4)]: { backgroundColor: 'var(--last)' } } : {}),
+    ...(last ? { [last.slice(0, 2)]: tint, [last.slice(2, 4)]: tint } : {}),
     ...(hint && next ? { [next.slice(0, 2)]: { boxShadow: 'inset 0 0 0 5px var(--mark)' } } : {}),
     ...pickedStyles(chess, yourTurn ? selected : null),
   }
@@ -246,7 +261,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
   return (
     <div className="puzzle">
       <div className="puzzle-board">
-        {bar(other, 'Opponent')}
+        {bar(other, why ? yourName : 'Opponent')}
         <div className="puzzle-row">
           <EvalBar line={score} flipped={color === 'b'} score={score && scoreFor(color, score)} />
           <div className={`board ${cheer}`}>
@@ -267,7 +282,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
             {carded && card(result, () => setCarded(false))}
           </div>
         </div>
-        {bar(color, yourName)}
+        {bar(color, why ? 'Opponent' : yourName)}
       </div>
       <div className="puzzle-side">
         {children}
@@ -280,15 +295,23 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
               progress={progress}
               line={line}
               end={end}
+              start={start}
               which={replay.which}
-              hasGame={Boolean(gameLine)}
+              hasOther={Boolean(otherLine)}
               ask={!finalFen}
               onWhich={(which) => setReplay({ which, ply: null })}
             />
           ) : (
             <>
-              <p className="ask">{color === 'w' ? 'White' : 'Black'} to move</p>
-              {yourTurn && theirs && <span className="unseen">They played {theirs.san}</span>}
+              {why ? (
+                <>
+                  <p className="ask"><Badge rating={puzzle.rating} /> Why was {puzzle.san} bad?</p>
+                  <p className="line">Play as {color === 'w' ? 'White' : 'Black'}</p>
+                </>
+              ) : (
+                <p className="ask">{color === 'w' ? 'White' : 'Black'} to move</p>
+              )}
+              {!why && yourTurn && theirs && <span className="unseen">They played {theirs.san}</span>}
               {promotion && (
                 <Promotion color={color} onPick={(piece) => play(new Chess(now).move({ ...promotion, promotion: piece }))} />
               )}
