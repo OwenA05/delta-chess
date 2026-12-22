@@ -155,13 +155,12 @@ main.play { grid-template: 'them side' auto 'board side' auto 'you side' auto / 
 .piece.black > * { fill: var(--black); stroke: var(--black-line); }
 .piece > :is(.piece-detail, .piece-inlay, .piece-line) { fill: none; }
 .piece > .piece-line { stroke-width: 2.4; }
-.piece > .thick { stroke-width: 3.4; }
 .piece > .piece-detail { stroke-width: 1.4; }
 .white > .piece-inlay { display: none; }
 .white > .piece-eye { fill: var(--white-line); stroke: none; }
 .black > .piece-eye { fill: var(--black-line); stroke: none; }
-/* On a board the black pieces are solid. Anywhere else, a light edge keeps them easy to see. */
-:is(.board, .look) .piece.black > :not(.piece-detail, .piece-inlay, .piece-eye) { stroke: var(--black); }
+/* On a board the black Classic pieces are solid. Anywhere else, a light edge keeps them easy to see. */
+:is(.board, .look) .classic.black > :not(.piece-detail, .piece-inlay, .piece-eye) { stroke: var(--black); }
 .piece.black.art:not(.board *, .look *) { filter: drop-shadow(0 0 0.6px #fff) drop-shadow(0 0 0.6px #fff); }
 
 /* Read out by screen readers, but not drawn. */

@@ -91,7 +91,7 @@ const MODERN = {
   ),
   k: (
     <>
-      <path d="M22.5 4v11M18 8h9" className="piece-line thick" />
+      <path d="M20.8 3.5h3.4v3h3.3v3.3h-3.3V15h-3.4V9.8h-3.3V6.5h3.3z" />
       <path d="M14 14.5h17a3 3 0 0 1 2.9 3.7L31 32H14l-2.9-13.8a3 3 0 0 1 2.9-3.7z" />
       {BASE}
     </>
@@ -105,7 +105,7 @@ export function Piece({ type, color, look, className = '', children, ...rest }) 
   const style = look ?? picked
   const shapes = { classic: CLASSIC, modern: MODERN }[style]
   return (
-    <svg viewBox="0 0 45 45" className={`piece ${color === 'w' ? 'white' : 'black'} ${shapes ? '' : 'art'} ${className}`} {...rest}>
+    <svg viewBox="0 0 45 45" className={`piece ${color === 'w' ? 'white' : 'black'} ${shapes ? style : 'art'} ${className}`} {...rest}>
       {children}
       {shapes ? shapes[type] : <image href={`/looks/${style}/${color}${type.toUpperCase()}.svg`} width="45" height="45" />}
     </svg>
