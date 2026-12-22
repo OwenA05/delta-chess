@@ -2,6 +2,7 @@
 // champion Delta, and one for the clues its variants leave behind.
 import { appendFile, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { addToNotebook, buildNotebook, goodMovesFor } from '../src/lib/notebook.js'
 import { handle } from './api.js'
 
 // Write beside the file and swap it in, so a crash can't leave half of it behind.
@@ -32,7 +33,19 @@ export default function archivePlugin(folder, championFile, cluesFile) {
     // The id becomes a file name, so only allow harmless characters.
     if (!/^[\w-]{1,80}$/.test(game?.id) || typeof game.pgn !== 'string') return 400
     await writeJson(join(folder, `${game.id}.json`), game)
+    if (notebook) addToNotebook(await notebook, game.grades)
     return 200
+  }
+
+  // Delta's notebook, built from every graded game the first time it's asked for, then kept
+  // up to date as graded games are saved. The page asks about one position at a time,
+  // because the whole notebook is too big to send.
+  let notebook = null
+  const readNotebook = async (request) => {
+    notebook ??= list().then(buildNotebook)
+    const fen = new URL(request.url, 'http://here').searchParams.get('fen')
+    const book = await notebook
+    return { size: book.size, moves: fen ? goodMovesFor(book, fen) : [] }
   }
 
   const readChampion = async () => {
@@ -86,6 +99,7 @@ export default function archivePlugin(folder, championFile, cluesFile) {
     server.middlewares.use('/api/games', handle(list, saveGame))
     server.middlewares.use('/api/champion', handle(readChampion, saveChampion))
     server.middlewares.use('/api/clues', handle(readClues, saveClue))
+    server.middlewares.use('/api/notebook', handle(readNotebook, async () => 405))
   }
   return { name: 'game-archive', configureServer: attach, configurePreviewServer: attach }
 }

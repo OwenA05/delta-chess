@@ -15,17 +15,23 @@ const positionKey = (fen) => fen.split(' ').slice(0, 4).join(' ')
 // Returns a Map from each known position to a Set of good moves like "e2e4".
 export function buildNotebook(games) {
   const notebook = new Map()
-  for (const { grades } of games) {
-    for (const { fen, move, bestMove, loss } of grades?.moves ?? []) {
-      const key = positionKey(fen)
-      if (!notebook.has(key)) notebook.set(key, new Set())
-      const good = notebook.get(key)
-      good.add(bestMove)
-      if (loss < GOOD_ENOUGH) good.add(move)
-    }
-  }
+  for (const { grades } of games) addToNotebook(notebook, grades)
   return notebook
 }
+
+// Adds one graded game. Adding the same game twice changes nothing.
+export function addToNotebook(notebook, grades) {
+  for (const { fen, move, bestMove, loss } of grades?.moves ?? []) {
+    const key = positionKey(fen)
+    if (!notebook.has(key)) notebook.set(key, new Set())
+    const good = notebook.get(key)
+    good.add(bestMove)
+    if (loss < GOOD_ENOUGH) good.add(move)
+  }
+}
+
+// The good moves the notebook knows for a position, like ["e2e4"].
+export const goodMovesFor = (notebook, fen) => [...(notebook.get(positionKey(fen)) ?? [])]
 
 // The move Delta remembers for this position, or null if it has to think.
 export function recall(notebook, chess) {

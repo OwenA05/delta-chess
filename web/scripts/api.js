@@ -14,14 +14,14 @@ async function readBody(request) {
   }
 }
 
-// `read()` answers a GET, and `save(data)` handles a POST and returns an HTTP status.
+// `read(request)` answers a GET, and `save(data)` handles a POST and returns an HTTP status.
 export const handle = (read, save) => async (request, response) => {
   const reply = (status, data) => {
     response.writeHead(status, { 'Content-Type': 'application/json' })
     response.end(JSON.stringify(data))
   }
   try {
-    if (request.method === 'GET') return reply(200, await read())
+    if (request.method === 'GET') return reply(200, await read(request))
     if (request.method !== 'POST') return reply(405, {})
     // Insisting on JSON stops other websites from quietly posting here.
     if (!request.headers['content-type']?.startsWith('application/json')) return reply(415, {})
