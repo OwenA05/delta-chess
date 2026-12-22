@@ -237,9 +237,6 @@ main.review { grid-template: 'picker them side' auto 'picker board side' auto 'p
 .online li .outcome { grid-row: span 2; }
 .outcome { flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: var(--tray); border-radius: min(var(--radius), 10px); }
 .outcome .piece { width: 32px; height: 32px; }
-.outcome.won { background: var(--good); }
-.outcome.lost { background: var(--error); }
-.outcome.lost .piece { transform: rotate(75deg); }
 .online li button:focus-visible { outline-offset: -2px; }
 .game-picker li .muted { display: block; font-size: 13px; }
 .online li strong + .muted { display: inline; }
