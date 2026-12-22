@@ -31,10 +31,10 @@ export default function Puzzles({ active, puzzles, progress, grading, practice, 
   const waiting = puzzles.filter(({ id }) => puzzleState(progress[id]) === 'again').map(({ id }) => progress[id].due)
 
   // Only a skill you picked yourself is named, because a name like "Forks" gives the answer away.
-  const head = (
+  const head = practice && (
     <div className="puzzle-head">
-      <h2>{practice?.title ?? 'Find the best move'}</h2>
-      {practice && <button onClick={onAll}>All puzzles</button>}
+      <h2>{practice.title}</h2>
+      <button onClick={onAll}>All puzzles</button>
     </div>
   )
 
@@ -42,12 +42,12 @@ export default function Puzzles({ active, puzzles, progress, grading, practice, 
     <section>
       {puzzle ? (
         <Puzzle key={`${puzzle.id} ${tries}`} active={active} puzzle={puzzle} progress={progress[puzzle.id]} onAnswer={onAnswer} onFinish={finish} onNext={next} onReview={onReview}>
-          {head}
+          {head ?? <h2 className="unseen">Find the best move</h2>}
           <PuzzleRun run={run} finished={finished} />
         </Puzzle>
       ) : (
         <>
-          {practice && head}
+          {head}
           <div className="verdict puzzle-empty">
             {waiting.length > 0 ? (
               <>

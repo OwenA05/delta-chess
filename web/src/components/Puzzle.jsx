@@ -11,6 +11,7 @@ import { playSound, soundOf } from '../lib/sound.js'
 import EvalBar from './EvalBar.jsx'
 import Icon from './Icon.jsx'
 import MoveList from './MoveList.jsx'
+import { Piece } from './pieces.jsx'
 import Player from './Player.jsx'
 import PuzzleEnd from './PuzzleEnd.jsx'
 import Steps from './Steps.jsx'
@@ -270,7 +271,9 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
       </div>
       <div className="puzzle-side">
         {children}
-        <div className="verdict puzzle-text" aria-live="polite">
+        <div className={`verdict puzzle-text ${done ? 'over' : ''}`} aria-live="polite">
+          {/* Whose move it is, and then the piece that solves it */}
+          <Piece type={done ? moves[0].piece : 'k'} color={color} />
           {done && scoring ? null : done ? (
             <PuzzleEnd
               puzzle={puzzle}
@@ -287,10 +290,11 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
               <p className="ask">{color === 'w' ? 'White' : 'Black'} to move</p>
               {yourTurn && listed.length > 0 && <span className="unseen">They played {listed.at(-1).san}</span>}
               {promotion && (
-                <div className="choices">
-                  <span>Promote to:</span>
+                <div className="promote">
                   {Object.entries(PROMOTIONS).map(([piece, name]) => (
-                    <button key={piece} onClick={() => play(new Chess(now).move({ ...promotion, promotion: piece }))}>{name}</button>
+                    <button key={piece} aria-label={name} title={name} onClick={() => play(new Chess(now).move({ ...promotion, promotion: piece }))}>
+                      <Piece type={piece} color={color} width="44" height="44" />
+                    </button>
                   ))}
                 </div>
               )}
@@ -306,19 +310,19 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
         />
         {done && <Steps ply={ply} last={shownMoves.length} active={active} onGo={(at) => setReplay({ which: replay.which, ply: at })} />}
         <div className="puzzle-buttons">
+          {onBack && <button onClick={onBack}><Icon name="back" size={34} /> Back</button>}
           {done ? (
             <>
-              <button className="primary" onClick={() => onNext()}>Next</button>
-              {onAgain && <button onClick={onAgain}>Try again</button>}
-              {game && <button onClick={() => onReview(game)} aria-label="See the game" title="See the game"><Icon name="review" /></button>}
+              {onAgain && <button onClick={onAgain}><Icon name="again" size={34} /> Try again</button>}
+              {game && <button onClick={() => onReview(game)}><Icon name="review" size={34} /> See the game</button>}
+              <button className="primary" onClick={() => onNext()}><Icon name="next" size={34} /> Next</button>
             </>
           ) : (
             <>
-              <button onClick={askHint} disabled={!yourTurn || hint >= 2}>Hint</button>
-              <button onClick={() => { miss(); setOpening(false); setPromotion(null); setSelected(null); setPlayed(end.plies) }} disabled={Boolean(trying)}>Show answer</button>
+              <button onClick={askHint} disabled={!yourTurn || hint >= 2}><Icon name="hint" size={34} /> Hint</button>
+              <button onClick={() => { miss(); setOpening(false); setPromotion(null); setSelected(null); setPlayed(end.plies) }} disabled={Boolean(trying)}><Icon name="peek" size={34} /> Show answer</button>
             </>
           )}
-          {onBack && <button onClick={onBack}>Back</button>}
         </div>
       </div>
     </div>

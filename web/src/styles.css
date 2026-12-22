@@ -100,8 +100,8 @@ main.play { grid-template: 'them side' auto 'board side' auto 'you side' auto / 
 .result { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .result strong { font-size: 24px; }
 .result button { margin-left: auto; }
-.promote { grid-template-columns: repeat(4, 1fr); }
-.promote button { background: var(--tray); }
+.promote { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.promote button { padding-inline: 0; background: var(--tray); }
 .big { min-height: 56px; font-size: 19px; }
 /* Choosing who to play. The choices are radio buttons, so the arrow keys work. */
 .set-up .value { margin-left: auto; font-size: 20px; }
@@ -324,8 +324,8 @@ main.review { grid-template-rows: auto minmax(330px, 1fr) auto; }
 .card-buttons { display: flex; gap: 8px; width: 100%; }
 .card-buttons .primary { flex: 1; justify-content: center; min-height: 48px; font-size: 18px; }
 /* Your rating in the endless puzzles, and what the last one did to it. */
-.climb { display: flex; align-items: baseline; gap: 8px; margin-left: auto; font-size: 25px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.climb .up, .climb .down { font-size: 17px; animation: rise 0.35s ease-out; }
+.climb { display: flex; align-items: baseline; gap: 8px; font-size: 38px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.climb .up, .climb .down { font-size: 22px; animation: rise 0.35s ease-out; }
 .climb .up { color: var(--good); }
 .climb .down { color: var(--error); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
@@ -336,21 +336,27 @@ main.endless { --above: 220px; } /* no buttons above the board */
 .puzzle-row { display: flex; gap: 10px; min-width: 0; }
 .eval-bar.waiting { opacity: 0.35; }
 .puzzle .board { position: relative; }
-.puzzle .board.won::after { content: ''; position: absolute; inset: 0; z-index: 40; background: color-mix(in srgb, #6f9f3c 30%, transparent); box-shadow: inset 0 0 0 6px #6f9f3c; opacity: 0; pointer-events: none; animation: won 0.7s ease-out; }
+.puzzle .board.won::after { content: ''; position: absolute; inset: 0; z-index: 40; background: color-mix(in srgb, var(--good) 30%, transparent); box-shadow: inset 0 0 0 6px var(--good); opacity: 0; pointer-events: none; animation: won 0.7s ease-out; }
 .puzzle .board.big::after { animation-iteration-count: 3; animation-duration: 0.5s; }
 @keyframes won { 15% { opacity: 1; } }
-.run { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.dots { display: flex; gap: 5px; }
-.run-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--raised); }
-.run-dot svg { display: block; padding: 3px; fill: none; stroke: var(--bg); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.run { gap: 14px; }
+.run-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.run-top > .icon { color: var(--mark); }
+.run-top > .climb ~ .streak, .run-top > .muted { margin-left: auto; }
+.run-top > .climb ~ .muted { margin-left: 0; }
+.dots { display: grid; grid-template-columns: repeat(10, minmax(0, 30px)); justify-content: space-between; gap: 5px; }
+.run-dot { aspect-ratio: 1; border-radius: 50%; background: var(--raised); }
+.run-dot svg { display: block; padding: 15%; fill: none; stroke: var(--bg); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .run-dot.solved { background: var(--good); }
-.run-dot.hinted { background: #eec04a; }
+.run-dot.hinted { background: #ffc02e; }
 .run-dot.hinted svg { stroke: #1d1e20; }
 .run-dot.missed { background: var(--error); }
 .streak { display: flex; align-items: center; gap: 5px; color: var(--muted); }
 .streak.lit { color: var(--text); }
-.streak.lit svg { color: #e07b34; fill: #eec04a; }
-.streak.big { font-weight: 700; }
+.run .streak { font-size: 26px; line-height: 1; }
+.run .streak > :last-child { font-size: 17px; }
+.streak.lit svg { color: #ff7a1a; fill: #ffc02e; }
+.streak.big { min-height: 0; font-weight: 700; }
 .streak.big svg { animation: pop 0.6s ease-out; }
 @keyframes pop { 40% { transform: scale(1.7) rotate(-8deg); } }
 .puzzle .player { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; min-height: 44px; padding: 5px 10px; }
@@ -361,13 +367,26 @@ main.endless { --above: 220px; } /* no buttons above the board */
 .puzzle .taken .piece { flex-basis: 26px; width: 26px; height: 26px; }
 .puzzle .taken:not(:has(*)) { display: none; }
 .puzzle-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.puzzle-side > .move-list { flex: 1 1 120px; height: 0; min-height: 120px; max-height: none; }
-.puzzle-text { gap: 14px; }
-.puzzle-text .ask { font-size: 21px; line-height: 1.25; }
-.puzzle-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
-.wins { display: flex; flex-wrap: wrap; gap: 8px; }
-.wins .right { color: var(--good); box-shadow: inset 0 0 0 2px var(--good); }
-.wins .wrong { color: var(--error); box-shadow: inset 0 0 0 2px var(--error); }
+/* The text takes the room that's left, so the buttons stay put while the moves come in. */
+.puzzle-side > .move-list { flex: 0 1 auto; min-height: 90px; max-height: 158px; }
+.puzzle-text { flex: 1 0 auto; align-content: center; justify-items: center; gap: 14px; font-size: 19px; text-align: center; text-wrap: balance; }
+.puzzle-text .ask { font-size: 28px; font-weight: 700; line-height: 1.2; }
+.puzzle-text > .piece { width: 104px; height: 104px; padding: 9px; background: var(--tray); border-radius: min(var(--radius), 18px); }
+.puzzle-text.over > .piece { width: 80px; height: 80px; padding: 7px; }
+/* There's more to say about a puzzle from your own games, so the rest gets smaller. */
+.coach .puzzle-text.over > .piece { display: none; }
+.coach .puzzle-text.over ~ .move-list { max-height: 90px; }
+.coach .puzzle-text.over ~ .puzzle-buttons button { flex-direction: row; gap: 8px; min-height: 64px; }
+.puzzle-text .views { justify-content: center; }
+.puzzle-text .promote { width: 100%; }
+.puzzle-buttons { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; }
+.puzzle-buttons button { flex-direction: column; gap: 6px; min-height: 116px; padding: 10px 6px; font-size: 18px; font-weight: 700; line-height: 1.15; box-shadow: inset 0 1px #ffffff14; }
+.puzzle-buttons button:disabled { transition: opacity 0.2s 0.6s; } /* no blink while the other side replies */
+.puzzle-buttons button:not(.primary) .icon { color: var(--mark); }
+.wins { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; width: 100%; }
+.wins button { padding-inline: 2px; font-size: 16px; }
+.wins .right { color: var(--panel); background: var(--good); }
+.wins .wrong { color: var(--panel); background: var(--error); }
 .puzzle-empty { justify-items: start; width: 100%; }
 
 /* Settings */
@@ -401,7 +420,9 @@ legend { padding: 0 0 10px; font-weight: 600; }
 @media (max-width: 760px) {
   header, main { padding-inline: 12px; }
   .puzzle { grid-template-columns: minmax(0, 1fr); }
-  .puzzle-side > .move-list { flex: none; height: 130px; }
+  .puzzle-side > .move-list { flex: none; max-height: 130px; }
+  .puzzle-buttons button { min-height: 80px; font-size: 16px; }
+  .puzzle-text > .piece, .puzzle-text.over > .piece { width: 52px; height: 52px; padding: 4px; }
   .puzzle-row { gap: 6px; }
   .puzzle .eval-bar { width: 22px; }
   .puzzle .eval-bar span { font-size: 9px; }
@@ -416,6 +437,11 @@ legend { padding: 0 0 10px; font-weight: 600; }
   .play .review-side > .move-list { flex: none; height: 200px; }
   .controls { grid-row: auto; }
   .review .game-picker ul { min-height: 260px; }
+}
+@media (max-height: 740px) {
+  .puzzle-text > .piece { width: 60px; height: 60px; padding: 5px; }
+  .puzzle-text.over > .piece { display: none; }
+  .puzzle-buttons button { min-height: 84px; }
 }
 @media (hover: none) { .mouse-only { display: none; } }
 

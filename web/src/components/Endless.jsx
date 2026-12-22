@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { newClimb, openPuzzle, pickPuzzle, score } from '../lib/endless.js'
 import { isBig } from '../lib/run.js'
+import Icon from './Icon.jsx'
 import Puzzle from './Puzzle.jsx'
 import PuzzleCard from './PuzzleCard.jsx'
 import PuzzleRun from './PuzzleRun.jsx'
@@ -88,14 +89,14 @@ export default function Endless({ active }) {
   )
   const head = (counted) => (
     <>
-      <div className="puzzle-head">
-        <h2>Find the best move</h2>
+      <h2 className="unseen">Find the best move</h2>
+      <PuzzleRun run={{ results: climb.results, streak: climb.wins, best: climb.best }} finished={change !== null}>
+        <Icon name="puzzles" size={36} />
         <span className="climb" title="Your puzzle rating" aria-live="polite">
           <span className="unseen">Rating</span> {climb.rating}
           {counted && change !== null && <span key={change} className={change < 0 ? 'down' : 'up'}>{change < 0 ? '−' : '+'}{Math.abs(change)}</span>}
         </span>
-      </div>
-      <PuzzleRun run={{ results: climb.results, streak: climb.wins, best: climb.best }} finished={change !== null} />
+      </PuzzleRun>
     </>
   )
 

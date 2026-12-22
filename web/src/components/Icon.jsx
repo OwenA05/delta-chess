@@ -160,6 +160,11 @@ const SHAPES = {
       <circle cx="12" cy="12" r="3"/>
     </>
   ),
+  again: (
+    <>
+      <path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5L20 9M20 4v5h-5"/>
+    </>
+  ),
   dice: (
     <>
       <rect x="4" y="4" width="16" height="16" rx="3.5"/>
