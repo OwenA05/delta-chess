@@ -16,7 +16,7 @@
   --last: #d9b95a99; --picked: #4f7f95;
   --white: #ffffff; --white-line: #2b2c2f; --black: #2b2c2f; --black-line: #dededa; --tray: #888c92; --on-tray: #17181a;
   --arrow: #e2902f; --arrow-shift: #3f8f5b; --arrow-ctrl: #c9473d;
-  --font: 'Figtree Variable', system-ui, sans-serif; --radius: 14px; --backdrop: none;
+  --font: 'Archivo Variable', system-ui, sans-serif; --radius: 14px; --backdrop: none;
 }
 [data-theme='midnight'] {
   color-scheme: dark;
@@ -27,7 +27,7 @@
   --last: #78e2dc8c; --picked: #14243f;
   --white: #ffffff; --white-line: #14243f; --black: #14243f; --black-line: #c9d9ee; --tray: #4a6fa5; --on-tray: #ffffff;
   --arrow: #ff6b7a; --arrow-shift: #78e2dc; --arrow-ctrl: #ffc861;
-  --font: 'Sora Variable', system-ui, sans-serif; --radius: 18px; --backdrop: none;
+  --font: 'Archivo Variable', system-ui, sans-serif; --radius: 18px; --backdrop: none;
 }
 [data-theme='river'] {
   color-scheme: light;
@@ -38,7 +38,7 @@
   --last: #ffc44899; --picked: #0c3b44;
   --white: #ffffff; --white-line: #0c3b44; --black: #0c3b44; --black-line: #d9efec; --tray: #a9d3cf; --on-tray: #0c3b44;
   --arrow: #f0603a; --arrow-shift: #0c3b44; --arrow-ctrl: #c98a00;
-  --font: 'Outfit Variable', system-ui, sans-serif; --radius: 18px;
+  --font: 'Archivo Variable', system-ui, sans-serif; --radius: 18px;
   --backdrop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1360 300' preserveAspectRatio='none'%3E%3Cpath d='M0 90C240 10 420 150 700 80s420-40 660 30v190H0z' fill='%238ccdc8'/%3E%3Cpath d='M0 170c260-70 480 60 760 0s380-30 600 20v110H0z' fill='%235fb0ae'/%3E%3C/svg%3E") bottom / 100% 300px no-repeat fixed;
 }
 [data-theme='notebook'] {
@@ -62,5 +62,5 @@
   --last: #face4a8c; --picked: #33221a;
   --white: #fff8ec; --white-line: #3a2417; --black: #33221a; --black-line: #e8cfae; --tray: #9c5f35; --on-tray: #fff8ec;
   --arrow: #2f7f5f; --arrow-shift: #d8432f; --arrow-ctrl: #2f5f9f;
-  --font: 'Figtree Variable', system-ui, sans-serif; --radius: 14px; --backdrop: none;
+  --font: 'Archivo Variable', system-ui, sans-serif; --radius: 14px; --backdrop: none;
 }

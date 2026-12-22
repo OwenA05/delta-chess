@@ -18,9 +18,7 @@
     "brain": "cd ../engine && cargo build --release --target wasm32-unknown-unknown && cp target/wasm32-unknown-unknown/release/delta.wasm ../web/src/lib/"
   },
   "dependencies": {
-    "@fontsource-variable/figtree": "^5.3.1",
-    "@fontsource-variable/outfit": "^5.3.1",
-    "@fontsource-variable/sora": "^5.3.1",
+    "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/stix-two-text": "^5.3.1",
     "chess.js": "1.4.0",
     "react": "^19.3.1",
