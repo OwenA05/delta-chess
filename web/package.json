@@ -11,6 +11,7 @@
     "match": "node scripts/match.js",
     "lessons": "node scripts/make-lessons.js",
     "book": "node scripts/make-book.js",
+    "puzzles": "node scripts/make-puzzles.js",
     "exam": "node scripts/exam.js",
     "check-size": "node scripts/check-size.js",
     "check-delta": "node scripts/check-delta.js",

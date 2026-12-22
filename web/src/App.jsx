@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Archive from './components/Archive.jsx'
 import Coach from './components/Coach.jsx'
+import Endless from './components/Endless.jsx'
 import Evolve from './components/Evolve.jsx'
 import GamePicker from './components/GamePicker.jsx'
 import Home from './components/Home.jsx'
@@ -87,6 +88,7 @@ export default function App() {
         </h1>
         <nav>
           {tabButton('play', 'Play')}
+          {tabButton('puzzles', 'Puzzles')}
           {tabButton('train', 'Train')}
           {tabButton('evolve', 'Evolve')}
           {tabButton('lessons', 'Lessons')}
@@ -113,6 +115,7 @@ export default function App() {
         </>
       )}
 
+      <Endless active={tab === 'puzzles'} />
       <Coach active={tab === 'coach'} onReview={reviewCoachGame} />
       <Lessons active={tab === 'lessons'} />
 

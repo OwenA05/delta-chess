@@ -50,6 +50,7 @@ export default function Home({ active, games, onGo, onReview }) {
           <h2>Can you beat {CURRENT_NAME}?</h2>
           <div className="home-buttons">
             <button className="primary" onClick={() => onGo('play')}><Icon name="play" /> Play Delta</button>
+            <button onClick={() => onGo('puzzles')}><Icon name="puzzles" /> Puzzles</button>
             <button onClick={() => onGo('review')}><Icon name="review" /> Review</button>
             <button onClick={() => onGo('coach')}><Icon name="coach" /> Coach</button>
           </div>

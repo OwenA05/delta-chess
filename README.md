@@ -77,6 +77,8 @@ Your games stay on your computer. Games against Delta are in `games/`, and every
 
 **Coach** learns from your own games. It loads your newest games from Lichess or Chess.com, or from a PGN file, and Stockfish grades them. Your mistakes are sorted by tactic and by part of the game, and your biggest weaknesses are shown with examples. Mistakes with one clear answer become puzzles. You play each one out until the win is clear, with hints if you need them, then see what it won and why, next to what happened in your game. The ones you miss come back later.
 
+**Puzzles** never run out: there are 185,083 of them, chosen from [Lichess](https://database.lichess.org)'s public domain set. Your rating starts at 1000, and puzzles are picked close to it, so they get harder as you climb. A win is worth 10 points, growing to 50 at ten in a row. A loss costs 10, growing to 25 at five in a row. Using half the hints or fewer still earns 5. No puzzle comes back, and the same kind, such as a fork or a pin, waits at least five puzzles.
+
 Review and Coach also know 3,865 named openings. They name the opening, mark book moves, and show who left the book and where. A book move that Stockfish calls a mistake still gets a warning.
 
 There are five themes:
@@ -93,7 +95,7 @@ npm install
 npm run dev
 ```
 
-Then open <http://localhost:5173>. The trained network and the compiled engine are included, so you don't need Rust, Python or a GPU to play. Your games are saved in a `games` folder on your computer.
+Then open <http://localhost:5173>. The trained network and the compiled engine are included, so you don't need Rust, Python or a GPU to play. Your games are saved in a `games` folder on your computer, and your puzzle rating in `puzzles`.
 
 ### Change the engine or train a network
 
@@ -105,6 +107,7 @@ Then open <http://localhost:5173>. The trained network and the compiled engine a
 | Train a network | `uv run train_eyes.py --hidden 512` | [uv](https://docs.astral.sh/uv/), and ideally an NVIDIA GPU |
 | Test the new network, and install it if it wins | `npm run exam` in `web` | |
 | Update the list of openings | `npm run book` in `web` | |
+| Update the endless puzzles | `npm run puzzles` in `web` (downloads about 300 MB) | [zstd](https://facebook.github.io/zstd/) |
 | Play an older version | `npm run match -- rust-1 100` in `web` | |
 | Check the website's main file is under 200 KB gzipped | `npm run build`, then `npm run check-size`, in `web` | |
 | Check Delta still loads and plays a legal move | `npm run check-delta` in `web` | |

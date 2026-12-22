@@ -271,8 +271,15 @@ main.review { grid-template-rows: auto minmax(330px, 1fr) auto; }
 .exits li + li { border-top: 1px solid var(--raised); }
 .exits button { flex: none; margin-left: auto; }
 .puzzle-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; width: 100%; }
+/* Your rating in the endless puzzles, and what the last one did to it. */
+.climb { display: flex; align-items: baseline; gap: 8px; margin-left: auto; font-size: 25px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.climb .up, .climb .down { font-size: 17px; animation: rise 0.35s ease-out; }
+.climb .up { color: var(--good); }
+.climb .down { color: var(--error); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+main.endless { --above: 206px; } /* no buttons above the board */
 /* The board leaves room for the two thin player bars, so everything fits on the screen. */
-.puzzle { display: grid; grid-template-columns: calc(min(max(100vh - 272px, 320px), 62vw - 38px, 760px) + 38px) minmax(260px, 440px); justify-content: center; gap: 20px; width: 100%; }
+.puzzle { display: grid; grid-template-columns: calc(min(max(100vh - var(--above, 272px), 320px), 62vw - 38px, 760px) + 38px) minmax(260px, 440px); justify-content: center; gap: 20px; width: 100%; }
 .puzzle-board { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; }
 .puzzle-row { display: flex; gap: 10px; min-width: 0; }
 .eval-bar.waiting { opacity: 0.35; }

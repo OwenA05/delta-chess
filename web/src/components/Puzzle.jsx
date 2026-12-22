@@ -5,7 +5,7 @@ import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles, PROMOTIONS } f
 import { Engine } from '../lib/engine.js'
 import { readableLine, readGame } from '../lib/game.js'
 import { material } from '../lib/material.js'
-import { CHECK_DEPTH, chanceFor, GIVE_AWAY, puzzleEnd, scoreFor } from '../lib/puzzle.js'
+import { CHECK_DEPTH, chanceFor, GIVE_AWAY, puzzleEnd, scoreFor, settledGain } from '../lib/puzzle.js'
 import { playSound, soundOf } from '../lib/sound.js'
 import EvalBar from './EvalBar.jsx'
 import Icon from './Icon.jsx'
@@ -20,22 +20,29 @@ const REPLY_MS = 600 // how long the other side waits before replying
 
 // One puzzle. You find your moves, and the other side's replies are played for you, until
 // whatever the first move wins has been won. `children` goes above the text.
-export default function Puzzle({ active, puzzle, progress, onAnswer, onFinish, onNext, onReview, children }) {
-  const { fen, from: [game] } = puzzle
+//
+// A puzzle from your own games has `from`. An endless one has a fixed answer with a `history` and
+// a `finalFen` instead (see endless.js), and too many hints make it a miss. `onMiss` is called as
+// soon as it's missed.
+export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, onMiss = () => {}, onFinish, onNext, onReview, children }) {
+  const { fen, finalFen } = puzzle
+  const game = puzzle.from?.[0]
   const color = fen.split(' ')[1]
   const other = color === 'w' ? 'b' : 'w'
   // The moves that led here. The last one is played for you when the puzzle opens.
-  const history = useMemo(() => readGame(game.record.pgn).moves.slice(0, game.ply), [game])
+  const history = useMemo(() => puzzle.history ?? readGame(game.record.pgn).moves.slice(0, game.ply), [puzzle])
   const previous = history.at(-1)
   const [opening, setOpening] = useState(Boolean(previous))
   const [line, setLine] = useState(puzzle.puzzle) // Stockfish's line and score, which changes if you find another way
-  const [end, setEnd] = useState(() => puzzleEnd(fen, puzzle.puzzle.pv))
+  const [end, setEnd] = useState(() => (finalFen ? { plies: puzzle.puzzle.pv.length, mate: Boolean(puzzle.puzzle.mate), gain: 0 } : puzzleEnd(fen, puzzle.puzzle.pv)))
+  const [scoring, setScoring] = useState(Boolean(finalFen) && !end.mate) // Stockfish is working out what it won
   const [played, setPlayed] = useState(0) // how many moves of the line are on the board
   const [result, setResult] = useState('solved') // or 'hinted', or 'missed', which stays
   const [cheer, setCheer] = useState('') // 'won', or 'won big' for several in a row
   const [trying, setTrying] = useState(null) // a move being checked
   const [wrong, setWrong] = useState(null) // the last move that wasn't right
   const [hint, setHint] = useState(0) // 1 marks the piece to move, 2 also shows where it goes
+  const [hints, setHints] = useState(0) // how many you've used in this puzzle
   const [selected, setSelected] = useState(null)
   const [promotion, setPromotion] = useState(null) // { from, to } while choosing a piece
   const [replay, setReplay] = useState({ which: 'best', ply: null }) // what the board shows once it's over
@@ -51,6 +58,22 @@ export default function Puzzle({ active, puzzle, progress, onAnswer, onFinish, o
     }
   }, [])
 
+  // Looked at while you think, so it's ready when you finish.
+  useEffect(() => {
+    if (!scoring) return
+    const look = async () => {
+      const helper = new Engine()
+      engine.current = helper
+      await helper.start()
+      const [best] = await helper.analyse(finalFen, CHECK_DEPTH)
+      if (!alive.current || !best) return
+      const { pv, ...score } = best
+      setLine((now) => (now === puzzle.puzzle ? { ...now, ...score } : now))
+      setEnd((now) => (now.mate ? now : { ...now, gain: settledGain(fen, finalFen, pv) }))
+    }
+    look().catch(() => {}).finally(() => alive.current && setScoring(false))
+  }, [])
+
   const moves = useMemo(() => readableLine(fen, line.pv, end.plies), [fen, line.pv, end.plies])
   const done = played >= end.plies
   const yourTurn = !opening && !done && played % 2 === 0 && !trying
@@ -59,6 +82,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer, onFinish, o
 
   // What happened after the move you played in your game, for comparing.
   const gameLine = useMemo(() => {
+    if (!game) return null
     const { lan, ply, record } = game
     const after = record?.lines?.[ply + 1]?.[0]
     if (!after?.pv?.length) return null
@@ -70,7 +94,15 @@ export default function Puzzle({ active, puzzle, progress, onAnswer, onFinish, o
   const miss = (how = 'missed') => {
     if (!missed.current) onAnswer(puzzle.id, false)
     missed.current = true
-    if (result !== 'missed') setResult(how)
+    if (result === 'missed') return
+    setResult(how)
+    if (how === 'missed') onMiss()
+  }
+  const askHint = () => {
+    // Each of your moves has two hints. In an endless puzzle, using more than half is a miss.
+    miss(finalFen && hints + 1 > Math.ceil(end.plies / 2) ? 'missed' : 'hinted')
+    setHints(hints + 1)
+    setHint(Math.min(2, hint + 1))
   }
   useEffect(() => {
     if (!done) return
@@ -118,7 +150,10 @@ export default function Puzzle({ active, puzzle, progress, onAnswer, onFinish, o
     setPromotion(null)
     setWrong(null)
     let found = move.lan === line.pv[played] ? line : null
-    if (!found && played > 0) {
+    // Every other move is worse in an endless puzzle, except another way to give mate.
+    const mates = Boolean(finalFen) && move.san.endsWith('#')
+    if (!found && mates) found = { pv: [...line.pv.slice(0, played), move.lan], mate: color === 'w' ? 1 : -1 }
+    if (!found && !finalFen && played > 0) {
       setTrying(move)
       const ours = await judge(move.lan, line.pv[played]).catch(() => null)
       if (!alive.current) return
@@ -134,7 +169,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer, onFinish, o
     playSound(soundOf(move))
     if (found !== line) {
       setLine(found)
-      setEnd(puzzleEnd(fen, found.pv, played + 1))
+      setEnd(mates ? { plies: played + 1, mate: true, gain: 0 } : puzzleEnd(fen, found.pv, played + 1))
     }
     setHint(0)
     setPlayed(played + 1)
@@ -163,7 +198,8 @@ export default function Puzzle({ active, puzzle, progress, onAnswer, onFinish, o
   // Once it's over, the board shows one of the two lines, at any point.
   const lookingBack = replay.which === 'game' ? gameLine : null
   const shownMoves = lookingBack?.moves ?? moves
-  const score = done ? (lookingBack?.score ?? line) : null
+  const scored = line.cp !== undefined || line.mate !== undefined
+  const score = done ? (lookingBack?.score ?? (scored ? line : null)) : null
   const ply = replay.ply ?? shownMoves.length
   const onBoard = opening ? [] : done ? shownMoves.slice(0, ply) : [...moves.slice(0, played), ...(trying ? [trying] : [])]
   const position = opening ? previous.before : (onBoard.at(-1)?.after ?? fen)
@@ -212,7 +248,7 @@ export default function Puzzle({ active, puzzle, progress, onAnswer, onFinish, o
       <div className="puzzle-side">
         {children}
         <div className="verdict puzzle-text" aria-live="polite">
-          {done ? (
+          {done && scoring ? null : done ? (
             <PuzzleEnd
               puzzle={puzzle}
               progress={progress}
@@ -249,11 +285,11 @@ export default function Puzzle({ active, puzzle, progress, onAnswer, onFinish, o
           {done ? (
             <>
               <button className="primary" onClick={() => onNext()}>Next</button>
-              <button onClick={() => onReview(game)} aria-label="See the game" title="See the game"><Icon name="review" /></button>
+              {game && <button onClick={() => onReview(game)} aria-label="See the game" title="See the game"><Icon name="review" /></button>}
             </>
           ) : (
             <>
-              <button onClick={() => { miss('hinted'); setHint(Math.min(2, hint + 1)) }} disabled={!yourTurn || hint >= 2}>Hint</button>
+              <button onClick={askHint} disabled={!yourTurn || hint >= 2}>Hint</button>
               <button onClick={() => { miss(); setOpening(false); setPromotion(null); setSelected(null); setPlayed(end.plies) }} disabled={Boolean(trying)}>Show answer</button>
             </>
           )}

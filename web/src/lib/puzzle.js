@@ -31,6 +31,18 @@ export function puzzleEnd(fen, pv, atLeast = 0) {
   return best ?? { plies: Math.max(atLeast, Math.min(2, moves.length)), mate: false, gain: 0 }
 }
 
+// What a finished puzzle won, after any trade that was still going on. `pv` is how Stockfish
+// would play on from `finalFen`.
+export function settledGain(fen, finalFen, pv) {
+  const us = fen.split(' ')[1]
+  let after = finalFen
+  for (const move of readableLine(finalFen, pv, pv.length)) {
+    if (!loud(move)) break
+    after = move.after
+  }
+  return balance(after, us) - balance(fen, us)
+}
+
 // The answers to "What did it win?", or null when it isn't a clear amount.
 export const WINS = { pawn: 'A pawn', piece: 'A piece', rook: 'A rook', queen: 'A queen', mate: 'Mate' }
 export function whatItWins({ mate, gain }) {
@@ -73,8 +85,10 @@ export function explainPuzzle(fen, pv, end, line) {
   const start = how ? `${first.san} ${how}. You` : `After ${first.san}, you`
   if (won) return `${start} end up ${AHEAD[won]} ahead.`
   if (end.gain > 0) return `${start} come out ahead in material.`
+  if (line.cp === undefined && line.mate === undefined) return `${first.san} was the best move.`
   const score = scoreFor(color, line)
   const chance = chanceFor(color, line)
+  if (chance >= 0.85) return `${first.san} leaves you winning (${score}).`
   if (chance >= 0.6) return `Nothing is won yet, but ${first.san} leaves you ${chance >= 0.75 ? 'much ' : ''}better (${score}).`
   return `${first.san} is the only move that holds the position (${score}).`
 }
