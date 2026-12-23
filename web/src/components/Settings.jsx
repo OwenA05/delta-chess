@@ -5,24 +5,32 @@ import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
 import { Piece } from './pieces.jsx'
 
-// Every card shows the real thing: what you'd get by picking it.
+// One choice, drawn as a card. `card` is what else the card's label needs.
+function Choice({ kind, name, children, ...card }) {
+  const picked = useLook(kind)
+  const label = LOOKS[kind][name]
+  return (
+    <label title={label} {...card}>
+      <input type="radio" name={kind} aria-label={label} checked={picked === name} onChange={() => setLook(kind, name)} />
+      {children}
+    </label>
+  )
+}
+
+// Two squares of a board on every card, looking just like they would if you picked it.
 function Picker({ kind, title }) {
   const picked = { board: useLook('board'), texture: useLook('texture'), pieces: useLook('pieces') }
   return (
     <fieldset>
       <legend>{title}</legend>
-      {Object.entries(LOOKS[kind]).map(([name, label]) => {
-        const shown = { ...picked, [kind]: name }
+      {Object.keys(LOOKS[kind]).map((name) => {
+        const { board, texture, pieces } = { ...picked, [kind]: name }
+        const showPieces = kind !== 'texture' // they would only hide it
         return (
-          <label key={name} className="look" title={label} data-board={shown.board} data-texture={shown.texture}>
-            <input type="radio" name={kind} aria-label={label} checked={picked[kind] === name} onChange={() => setLook(kind, name)} />
-            {['light', 'dark'].map((square) => (
-              <span key={square} className={square}>
-                {/* Pieces would only hide the texture. */}
-                {kind !== 'texture' && <Piece type={square === 'light' ? 'n' : 'q'} color={square === 'light' ? 'b' : 'w'} look={shown.pieces} aria-hidden="true" />}
-              </span>
-            ))}
-          </label>
+          <Choice key={name} kind={kind} name={name} className="look" data-board={board} data-texture={texture}>
+            <span className="light">{showPieces && <Piece type="n" color="b" look={pieces} aria-hidden="true" />}</span>
+            <span className="dark">{showPieces && <Piece type="q" color="w" look={pieces} aria-hidden="true" />}</span>
+          </Choice>
         )
       })}
     </fieldset>
@@ -31,15 +39,13 @@ function Picker({ kind, title }) {
 
 // A tiny page for the primary color, and the logo for the secondary one: what each changes.
 function Colors({ kind, title }) {
-  const picked = useLook(kind)
   return (
     <fieldset className="colors">
       <legend>{title}</legend>
-      {Object.entries(LOOKS[kind]).map(([name, label]) => (
-        <label key={name} className="color" title={label} {...{ [`data-${kind}`]: name }}>
-          <input type="radio" name={kind} aria-label={label} checked={picked === name} onChange={() => setLook(kind, name)} />
+      {Object.keys(LOOKS[kind]).map((name) => (
+        <Choice key={name} kind={kind} name={name} className="color" {...{ [`data-${kind}`]: name }}>
           {kind === 'primary' ? <span className="tiny-page"><i /><i /><i /></span> : <Logo size={30} />}
-        </label>
+        </Choice>
       ))}
     </fieldset>
   )
