@@ -1,28 +1,58 @@
 # Makes the board textures in public/looks/textures: gray pictures that are blended onto the
 # colors of the squares. Needs numpy, scipy and pillow. Run it from that folder.
+#
+# The random numbers are always the same, but only while they're asked for in the same order.
 import numpy as np
-from scipy.ndimage import gaussian_filter as G, map_coordinates
 from PIL import Image
-N=1024
-def noise(rng,sx,sy): 
-    a=G(rng.standard_normal((N,N)),(sy,sx),mode='wrap'); return a/a.std()
-def fbm(rng,s,o=6,p=.55): return sum(noise(rng,s/2**i,s/2**i)*p**i for i in range(o))
-def warp(a,dx,dy):
-    y,x=np.mgrid[:N,:N]; return map_coordinates(a,[(y+dy)%N,(x+dx)%N],order=1,mode='wrap')
-def save(a,name,lo=0,hi=255):
-    Image.fromarray(np.clip(a,lo,hi).astype('uint8')).save(name+'.webp',quality=60,method=6); print(name,round(a.mean()),round(a.std()))
-r=np.random.default_rng(7)
-# marble: soft clouds with thin veins
-c=fbm(r,70); c/=c.std()
-def vein(s,w,seed):
-    q=np.random.default_rng(seed); f=fbm(q,s,7,.6); f/=f.std(); return np.exp(-(f/w)**2)*np.clip(.5+noise(q,60,60)*.5,0,1.3)
-cl=np.tanh(c*.8); cl=np.where(cl<0,cl*20,cl*34)
-save(132+cl-42*vein(110,.03,1)-26*vein(60,.02,5)+40*vein(80,.024,2)+noise(r,.8,.8)*2,'marble')
-# wood: long grain, bent a little, with growth rings
-y,x=np.mgrid[:N,:N]; b=noise(r,220,90)
-ring=np.sin((y/N*22*2*np.pi)+b*7+noise(r,340,26)*1.6)
-pores=np.clip(noise(r,26,.9)-1.5,0,2)
-save(132+11*ring+6*noise(r,200,2.2)+4*noise(r,90,1.2)+10*noise(r,260,90)-13*pores,'wood')
-# stone: granite speckles
-g=noise(r,2.2,2.2); g2=noise(r,4,4); 
-save(131+7*noise(r,1.3,1.3)+20*np.clip(g-1.1,0,2)-30*np.clip(g2-1.4,0,2)+9*noise(r,50,50),'stone')
+from scipy.ndimage import gaussian_filter
+
+SIZE = 1024
+GRAY = 131  # about the middle, which leaves the color of a square as it is
+
+
+def noise(random, width, height):
+    """Random blobs about this wide and high, going from about -2 to 2."""
+    blobs = gaussian_filter(random.standard_normal((SIZE, SIZE)), (height, width), mode='wrap')
+    return blobs / blobs.std()
+
+
+def clouds(random, size, layers=6, fade=0.55):
+    """Blobs with smaller and smaller ones on top, each layer fainter than the last."""
+    total = sum(noise(random, size / 2**i, size / 2**i) * fade**i for i in range(layers))
+    return total / total.std()
+
+
+def veins(size, width, seed):
+    """Thin lines where clouds cross zero, stronger in some places than in others."""
+    random = np.random.default_rng(seed)
+    lines = np.exp(-((clouds(random, size, layers=7, fade=0.6) / width) ** 2))
+    return lines * np.clip(0.5 + noise(random, 60, 60) * 0.5, 0, 1.3)
+
+
+def marble(random):
+    soft = np.tanh(clouds(random, 70) * 0.8)
+    soft = np.where(soft < 0, soft * 20, soft * 34)
+    dark_veins = 42 * veins(110, 0.03, seed=1) + 26 * veins(60, 0.02, seed=5)
+    light_veins = 40 * veins(80, 0.024, seed=2)
+    return GRAY + 1 + soft - dark_veins + light_veins + 2 * noise(random, 0.8, 0.8)
+
+
+def wood(random):
+    down = np.arange(SIZE)[:, None] / SIZE
+    bend = noise(random, 220, 90)
+    rings = np.sin(down * 22 * 2 * np.pi + bend * 7 + noise(random, 340, 26) * 1.6)
+    pores = np.clip(noise(random, 26, 0.9) - 1.5, 0, 2)
+    grain = 6 * noise(random, 200, 2.2) + 4 * noise(random, 90, 1.2) + 10 * noise(random, 260, 90)
+    return GRAY + 1 + 11 * rings + grain - 13 * pores
+
+
+def stone(random):
+    light = np.clip(noise(random, 2.2, 2.2) - 1.1, 0, 2)
+    dark = np.clip(noise(random, 4, 4) - 1.4, 0, 2)
+    return GRAY + 7 * noise(random, 1.3, 1.3) + 20 * light - 30 * dark + 9 * noise(random, 50, 50)
+
+
+random = np.random.default_rng(7)
+for texture in (marble, wood, stone):
+    pixels = np.clip(texture(random), 0, 255).astype('uint8')
+    Image.fromarray(pixels).save(f'{texture.__name__}.webp', quality=60, method=6)
