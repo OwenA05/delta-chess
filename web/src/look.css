@@ -3,9 +3,8 @@
 
    bg, panel, raised     the page, a box on it, and a button or field in that box
    line                  borders around boxes
-   accent, mark          the logo at the top; icons and whatever is picked
+   accent, mark          the logo at the top; icons, graphs and whatever is picked
    good, error           solved or won; missed, lost or a problem
-   trend                 lines and bars in graphs, never close to the win and loss colors
    best, wrong           arrows for the best move and for your mistake; darker on a board
                          of the same color
    white-*, black-*      the pieces drawn in pieces.jsx: inside and outline
@@ -14,7 +13,7 @@
   color-scheme: dark;
   --line: transparent;
   --text: #f2f2f0; --muted: #b3b5b9; --error: #ff5147; --good: #5fc832;
-  --accent: #ececea; --trend: var(--mark);
+  --accent: #ececea;
   --tray: #82868d; --on-tray: #0e0f11;
   --white: #ffffff; --white-line: #0e0f11; --black: #0e0f11; --black-line: #ffffff;
   --arrow: #e2902f; --arrow-shift: #3f8f5b; --arrow-ctrl: #c9473d; --best: #5aa52a; --wrong: #e0322a;
