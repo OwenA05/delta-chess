@@ -65,5 +65,14 @@ fn finds_the_quickest_checkmate() {
 
 #[test]
 fn finishes_with_bishop_and_knight() {
-    assert!(moves_to_win("8/8/8/4k3/8/8/8/KBN5 w - - 0 1") < 50);
+    for fen in [
+        "8/8/8/4k3/8/8/8/KBN5 w - - 0 1",
+        "8/8/3k4/8/8/8/8/KBN5 w - - 0 1",
+        "8/8/8/3k4/8/8/8/2BNK3 w - - 0 1",
+        "7k/8/8/8/8/8/8/KBN5 w - - 0 1",
+        "k7/8/8/8/8/8/8/KBN5 w - - 0 1",
+        "8/5k2/8/8/8/8/8/KNB5 w - - 0 1",
+    ] {
+        assert!(moves_to_win(fen) < 50);
+    }
 }

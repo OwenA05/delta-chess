@@ -124,8 +124,8 @@ const fn rays() -> [[u64; 64]; 8] {
     all
 }
 
-/// How far a piece can slide in one direction before something is in the way.
-#[inline(always)]
+/// How far a piece can slide in one direction before something is in the way. Too slow to
+/// use while thinking, so the answers are all worked out once, in `prepare`.
 fn slide(direction: usize, square: usize, occupied: u64) -> u64 {
     let ray = RAYS[direction][square];
     // The extra bit is past every real blocker, so there's always something to find.
@@ -138,12 +138,90 @@ fn slide(direction: usize, square: usize, occupied: u64) -> u64 {
     }
 }
 
+/// Where to find a sliding piece's attacks from one square. Multiplying the blockers that
+/// matter by the right number (a "magic" one) gives each pattern of them its own place.
+#[derive(Clone, Copy)]
+struct Lines {
+    matters: u64, // squares where a blocker would make a difference
+    magic: u64,
+    shift: u32,
+    first: usize,
+}
+const LINE_ANSWERS: usize = 107_648; // for every square and every pattern of blockers
+struct Slides {
+    lines: [[Lines; 64]; 2], // rook, then bishop
+    answers: [u64; LINE_ANSWERS],
+}
+static mut SLIDES: Slides =
+    Slides { lines: [[Lines { matters: 0, magic: 0, shift: 0, first: 0 }; 64]; 2], answers: [0; LINE_ANSWERS] };
+static PREPARED: std::sync::Once = std::sync::Once::new();
+
+/// Every board starts from `from_fen`, which calls this first.
+fn prepare() {
+    PREPARED.call_once(|| {
+        // Safe because nobody reads it until this is done.
+        let slides = unsafe { &mut *std::ptr::addr_of_mut!(SLIDES) };
+        let mut seed: u64 = 0x9e37_79b9_7f4a_7c15;
+        let mut random = || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed
+        };
+        let mut first = 0;
+        for (kind, directions) in [[0, 1, 4, 5], [2, 3, 6, 7]].into_iter().enumerate() {
+            for square in 0..64 {
+                let all = |occupied| directions.iter().fold(0, |all, &direction| all | slide(direction, square, occupied));
+                // A piece on the edge can't be in the way of anything.
+                let edges = (0xff | 0xff << 56) & !(0xff << (square / 8 * 8)) | (FILE_A | FILE_A << 7) & !column_of(square);
+                let matters = all(0) & !edges;
+                let bits = matters.count_ones();
+                let mut patterns = Vec::with_capacity(1 << bits);
+                let mut blockers = 0u64;
+                loop {
+                    patterns.push((blockers, all(blockers)));
+                    blockers = blockers.wrapping_sub(matters) & matters;
+                    if blockers == 0 {
+                        break;
+                    }
+                }
+                let answers = &mut slides.answers[first..][..1 << bits];
+                let magic = 'search: loop {
+                    let magic = random() & random() & random();
+                    answers.fill(0); // no real answer is 0, because a piece can always reach something
+                    for &(blockers, answer) in &patterns {
+                        let place = &mut answers[(blockers.wrapping_mul(magic) >> (64 - bits)) as usize];
+                        if *place != 0 && *place != answer {
+                            continue 'search;
+                        }
+                        *place = answer;
+                    }
+                    break magic;
+                };
+                slides.lines[kind][square] = Lines { matters, magic, shift: 64 - bits, first };
+                first += 1 << bits;
+            }
+        }
+    });
+}
+
+#[inline(always)]
+fn slides(kind: usize, square: usize, occupied: u64) -> u64 {
+    // Safe because it never changes after `prepare`, and the place is always inside:
+    // `shift` leaves just enough bits for the patterns of this square.
+    unsafe {
+        let slides = &*std::ptr::addr_of!(SLIDES);
+        let line = &slides.lines[kind][square];
+        *slides.answers.get_unchecked(line.first + ((occupied & line.matters).wrapping_mul(line.magic) >> line.shift) as usize)
+    }
+}
+
 pub fn rook_attacks(square: usize, occupied: u64) -> u64 {
-    slide(0, square, occupied) | slide(1, square, occupied) | slide(4, square, occupied) | slide(5, square, occupied)
+    slides(0, square, occupied)
 }
 
 pub fn bishop_attacks(square: usize, occupied: u64) -> u64 {
-    slide(2, square, occupied) | slide(3, square, occupied) | slide(6, square, occupied) | slide(7, square, occupied)
+    slides(1, square, occupied)
 }
 
 /// Random numbers that are combined into one `key` per position, so positions can be
@@ -222,6 +300,7 @@ pub struct Board {
 
 impl Board {
     pub fn from_fen(fen: &str) -> Option<Board> {
+        prepare();
         let mut board = Board {
             kinds: [0; 6],
             colors: [0; 2],
@@ -449,6 +528,31 @@ impl Board {
             self.add_castling(&mut moves, occupied);
         }
         moves
+    }
+
+    /// Whether `moves` would list this move, without listing them all.
+    pub fn could_play(&self, step: Move) -> bool {
+        let (from, to) = (step.from(), step.to());
+        let us = self.colors[self.turn];
+        if us >> from & 1 == 0 || us >> to & 1 != 0 {
+            return false;
+        }
+        let occupied = self.occupied();
+        let kind = self.on[from] as usize;
+        if step.promotion() > 0 && kind != PAWN {
+            return false;
+        }
+        let reach = match kind {
+            // Pawns and castling have too many special cases to be worth repeating here.
+            PAWN => return self.moves(false).as_slice().contains(&step),
+            KING if from.abs_diff(to) == 2 => return self.moves(false).as_slice().contains(&step),
+            KNIGHT => KNIGHT_MOVES[from],
+            BISHOP => bishop_attacks(from, occupied),
+            ROOK => rook_attacks(from, occupied),
+            QUEEN => rook_attacks(from, occupied) | bishop_attacks(from, occupied),
+            _ => KING_MOVES[from],
+        };
+        reach >> to & 1 != 0
     }
 
     fn add_castling(&self, moves: &mut Moves, occupied: u64) {

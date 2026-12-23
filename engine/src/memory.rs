@@ -11,16 +11,17 @@ pub enum Kind {
     AtMost,
 }
 
+/// 16 bytes, so that a shelf of 4 is exactly what a processor fetches at once.
 #[derive(Clone, Copy)]
 pub struct Found {
     check: u32, // part of the position's key, to tell positions in the same place apart
     pub score: i32,
     pub step: Move,
+    pub calm: i16, // what the eyes said, or UNSEEN
     pub depth: i8,
     pub kind: Kind,
     age: u8,
     pub main: bool, // it was once on a line worth studying properly
-    pub calm: i16, // what the eyes said, or UNSEEN
 }
 
 pub const UNSEEN: i16 = i16::MIN;
@@ -28,18 +29,22 @@ pub const UNSEEN: i16 = i16::MIN;
 const PLACES: usize = 4; // positions that share each shelf
 const NOTHING: Found = Found { check: 0, score: 0, step: Move::NONE, depth: 0, kind: Kind::Nothing, age: 0, main: false, calm: UNSEEN };
 
+#[derive(Clone, Copy)]
+#[repr(align(64))]
+struct Shelf([Found; PLACES]);
+
 pub struct Memory {
-    shelves: Vec<[Found; PLACES]>, // always a power of two
+    shelves: Vec<Shelf>, // always a power of two
     age: u8,
 }
 
 impl Memory {
     pub fn new(shelves: usize) -> Memory {
-        Memory { shelves: vec![[NOTHING; PLACES]; shelves.next_power_of_two()], age: 0 }
+        Memory { shelves: vec![Shelf([NOTHING; PLACES]); shelves.next_power_of_two()], age: 0 }
     }
 
     pub fn forget(&mut self) {
-        self.shelves.fill([NOTHING; PLACES]);
+        self.shelves.fill(Shelf([NOTHING; PLACES]));
         self.age = 0;
     }
 
@@ -52,9 +57,20 @@ impl Memory {
         key as usize & (self.shelves.len() - 1)
     }
 
+    /// Memory is slow to reach, so ask for a position as soon as we know we'll need it.
+    pub fn fetch(&self, key: u64) {
+        #[cfg(target_arch = "x86_64")]
+        unsafe {
+            use core::arch::x86_64::*;
+            _mm_prefetch::<_MM_HINT_T0>(self.shelves.as_ptr().add(self.shelf(key)).cast());
+        }
+        #[cfg(not(target_arch = "x86_64"))]
+        let _ = key;
+    }
+
     pub fn get(&self, key: u64) -> Option<Found> {
         let check = (key >> 32) as u32;
-        self.shelves[self.shelf(key)].iter().find(|found| found.check == check && found.kind != Kind::Nothing).copied()
+        self.shelves[self.shelf(key)].0.iter().find(|found| found.check == check && found.kind != Kind::Nothing).copied()
     }
 
     pub fn set(&mut self, key: u64, mut step: Move, score: i32, depth: i32, kind: Kind, calm: i16, main: bool) {
@@ -67,7 +83,7 @@ impl Memory {
             }
             found.depth as i32 - 4 * age.wrapping_sub(found.age) as i32
         };
-        let place = self.shelves[shelf].iter_mut().min_by_key(|found| usefulness(found)).unwrap();
+        let place = self.shelves[shelf].0.iter_mut().min_by_key(|found| usefulness(found)).unwrap();
         if place.check == check && place.kind != Kind::Nothing {
             if step == Move::NONE {
                 step = place.step;
@@ -80,3 +96,5 @@ impl Memory {
         *place = Found { check, score, step, depth: depth as i8, kind, age, main, calm };
     }
 }
+
+const _: () = assert!(std::mem::size_of::<Shelf>() == 64);

@@ -28,36 +28,19 @@ pub unsafe extern "C" fn release(room: *mut u64, bytes: usize) {
     drop(unsafe { Box::from_raw(std::ptr::slice_from_raw_parts_mut(room, bytes.div_ceil(8))) });
 }
 
-/// Makes a Delta. `hidden` is the size of its neural network, or 0 for none.
+/// Makes a Delta. `network` is a file made by lab/trainer, and may be empty for none.
+/// Gives back nothing if the file is broken.
 ///
 /// # Safety
-/// `weights` must point to all 19 weights. With a network, `look` must point to 769 rows
-/// of `hidden` numbers (the last is where it starts), and `compare` to twice `hidden` for each
-/// stage, then one more for each stage. `hidden` must be a multiple of 8.
+/// `weights` must point to all 19 weights, and `network` to `bytes` bytes
+/// that stay the same as long as this Delta is around. They can be shared.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn create(
-    weights: *const Weights,
-    hidden: usize,
-    whole: i32,
-    stages: usize,
-    squared: bool,
-    look: *const i16,
-    compare: *const f32,
-    shelves: usize,
-) -> *mut Brain {
-    let network = (hidden > 0).then(|| unsafe {
-        let look = from_raw_parts(look, 769 * hidden);
-        let compare = from_raw_parts(compare, (2 * hidden + 1) * stages);
-        Network {
-            hidden,
-            whole: whole as i16,
-            look: look[..768 * hidden].to_vec(),
-            look_start: look[768 * hidden..].to_vec(),
-            squared,
-            compare: compare[..2 * hidden * stages].to_vec(),
-            compare_start: compare[2 * hidden * stages..].to_vec(),
-        }
-    });
+pub unsafe extern "C" fn create(weights: *const Weights, network: *const u8, bytes: usize, shelves: usize) -> *mut Brain {
+    let file: &'static [u8] = unsafe { from_raw_parts(network, bytes) };
+    let network = Network::read(file);
+    if bytes > 0 && network.is_none() {
+        return std::ptr::null_mut();
+    }
     Box::into_raw(Box::new(Brain::new(Eyes::new(unsafe { *weights }, network), shelves)))
 }
 

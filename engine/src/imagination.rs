@@ -7,7 +7,7 @@
 
 use crate::board::*;
 use crate::clock::now;
-use crate::eyes::{DEEPEST, Eyes};
+use crate::eyes::{DEEPEST, Eyes, is_settled};
 use crate::memory::{Found, Kind, Memory, UNSEEN};
 
 /// Rough piece values, only used to guess which moves to look at first.
@@ -66,34 +66,35 @@ macro_rules! tunes { ($($name:ident = $value:expr, $low:expr, $high:expr;)*) => 
 } }
 
 tunes! {
-    sure_by = 52, 30, 200;
-    sure_depth = 7, 4, 12;
+    eyes_scale = 74, 50, 200;
+    sure_by = 45, 30, 200;
+    sure_depth = 6, 4, 12;
     sure_mix = 0, 0, 1;
-    hope_base = 22, 0, 300;
-    hope_each = 56, 30, 250;
+    hope_base = 0, 0, 300;
+    hope_each = 36, 30, 250;
     hope_depth = 6, 4, 12;
-    late_base = 3, 1, 10;
-    see_quiet = 58, 10, 120;
-    see_trade = 54, 30, 200;
-    skip_base = 4, 2, 6;
-    skip_each = 3, 2, 6;
-    skip_ahead = 163, 80, 400;
+    late_base = 4, 1, 10;
+    see_quiet = 66, 10, 120;
+    see_trade = 67, 30, 200;
+    skip_base = 5, 2, 6;
+    skip_each = 2, 2, 6;
+    skip_ahead = 162, 80, 400;
     skip_loose = 0, 0, 40;
-    glance_base = 1056, 0, 1600;
-    glance_div = 254, 120, 400;
-    glance_improving = 666, 0, 2048;
-    glance_main = 1024, 0, 3072;
-    glance_killer = 1024, 0, 2048;
-    glance_check = 1024, 0, 2048;
-    glance_history = 11215, 3000, 20000;
-    glance_cut = 713, 0, 3072;
-    glance_trade = 0, 0, 2048;
-    glance_fails = 730, 0, 2048;
-    glance_was_main = 0, 0, 2048;
+    glance_base = 1105, 0, 1600;
+    glance_div = 256, 120, 400;
+    glance_improving = 622, 0, 2048;
+    glance_main = 967, 0, 3072;
+    glance_killer = 1103, 0, 2048;
+    glance_check = 1021, 0, 2048;
+    glance_history = 11246, 3000, 20000;
+    glance_cut = 793, 0, 3072;
+    glance_trade = 59, 0, 2048;
+    glance_fails = 696, 0, 2048;
+    glance_was_main = 26, 0, 2048;
     learn_each = 33, 4, 64;
-    learn_most = 1663, 600, 4000;
+    learn_most = 1777, 600, 4000;
     only_goal = 12, 6, 40;
-    only_twice = 25, 5, 60;
+    only_twice = 26, 5, 60;
     only_cut = 0, 0, 3;
     start_depth = 3, 2, 8;
     start_cut = 1, 0, 1;
@@ -102,16 +103,26 @@ tunes! {
     probe = 0, 0, 400;
     deeper = 0, 0, 120;
     shallower = 0, 0, 20;
-    past_prune = 3807, 0, 8000;
+    past_prune = 4027, 0, 8000;
     danger = 0, 0, 1;
     surprise = 0, 0, 40;
     follow_four = 0, 0, 1;
-    trade_history = 14, 0, 64;
-    fix_pawns = 64, 0, 160;
-    fix_pieces = 81, 0, 160;
+    trade_history = 13, 0, 64;
+    fix_pawns = 60, 0, 160;
+    fix_pieces = 82, 0, 160;
     fix_follow = 0, 0, 160;
     window = 10, 6, 60;
-    trade_swing = 200, 60, 400;
+    trade_swing = 229, 60, 400;
+    calm_fifty = 0, 0, 1;
+    trade_hope = 0, 0, 600;
+    trade_each = 100, 30, 300;
+    blend_high = 0, 0, 1;
+    rethink_less = 0, 0, 1;
+    blame_each = 34, 4, 64;
+    blame_most = 1577, 600, 4000;
+    past_first = 0, 0, 200;
+    slow_look = 0, 0, 1;
+    skip_worse = 0, 0, 60;
 }
 
 pub struct Limits {
@@ -156,6 +167,7 @@ struct Search {
     excluded: [Move; DEEPEST + 2], // a move to leave out, to see how good the others are
     corrections: Vec<i32>, // how wrong the eyes tend to be, by where the pawns are
     root_depth: i32,
+    less: [i32; DEEPEST + 3], // how much less each move was looked at
     trades: Vec<i32>, // how well captures have worked: [this move][what it takes]
     fix_pieces: Vec<i32>,
     fix_follow: Vec<i16>,
@@ -168,33 +180,21 @@ struct Search {
     deadline: f64,
 }
 
-/// What the list of moves is sorted by.
+/// The moves for a board, most promising first. Often the first is enough, so they're only
+/// listed once someone asks for a second.
 struct Ordered {
     moves: Moves,
     order: [i32; 256],
     next: usize,
+    listed: bool,
+    only_captures: bool,
+    first: Move, // the one memory liked, or `NONE`
+    worked: [Move; 2],
+    worth: i32, // the order of the last move given
 }
 
-impl Ordered {
-    /// Picks the most promising move left. That's quicker than sorting them all,
-    /// because the first few are often enough.
-    fn next(&mut self) -> Option<Move> {
-        let count = self.moves.count;
-        if self.next == count {
-            return None;
-        }
-        let mut best = self.next;
-        for i in self.next + 1..count {
-            if self.order[i] > self.order[best] {
-                best = i;
-            }
-        }
-        self.order.swap(self.next, best);
-        self.moves.list.swap(self.next, best);
-        self.next += 1;
-        Some(self.moves.list[self.next - 1])
-    }
-}
+const LIKED: i32 = 1_000_000_000;
+const GOOD_TRADE: i32 = 100_000_000; // and bad ones are this much below 0
 
 impl Brain {
     pub fn new(eyes: Eyes, shelves: usize) -> Brain {
@@ -218,6 +218,7 @@ impl Brain {
                 excluded: [Move::NONE; DEEPEST + 2],
                 corrections: vec![0; 2 * CORRECTIONS],
                 root_depth: 0,
+                less: [0; DEEPEST + 3],
                 killers: [[Move::NONE; 2]; DEEPEST + 1],
                 positions: 0,
                 max_positions: 0,
@@ -280,7 +281,7 @@ impl Brain {
     /// What the eyes say about the board right now, and whether it's already settled.
     pub fn look(&mut self) -> (i32, bool) {
         self.eyes.start(&self.board);
-        (self.eyes.evaluate(&self.board, 0), self.eyes.simple(&self.board).1)
+        (self.eyes.evaluate(&self.board, 0), is_settled(&self.board))
     }
 
     /// Finds a move. There must be at least one.
@@ -292,18 +293,20 @@ impl Brain {
         // What worked last time probably still does, but let it fade.
         self.search.history.as_flattened_mut().as_flattened_mut().as_flattened_mut().iter_mut().for_each(|n| *n /= 2);
         self.search.excluded.fill(Move::NONE);
+        self.search.less.fill(0);
         self.search.positions = 0;
         self.search.max_positions = limits.positions;
         self.search.deadline = began + limits.think_ms * if limits.flexible { LONGEST } else { 1.0 };
         self.memory.grow_older();
         self.eyes.start(&board);
         self.search.threats[0] = if self.t.danger > 0 { attacked(&board) } else { 0 };
+        self.search.calms[0] = if board.in_check() { 0 } else { self.calm(&board, 0, None).1 };
 
         let mut luck = limits.luck;
         let lucky = luck != 0 && board.number <= OPENING_MOVES;
         let mut choices = Vec::new();
-        let mut list = self.in_order(&board, board.moves(false), Move::NONE, [Move::NONE; 2]);
-        while let Some(step) = list.next() {
+        let mut list = self.in_order(&board, false, Move::NONE, [Move::NONE; 2]);
+        while let Some(step) = self.next(&board, &mut list) {
             if let Some((next, changes)) = board.play(step) {
                 luck ^= luck << 13;
                 luck ^= luck >> 17;
@@ -328,6 +331,7 @@ impl Brain {
                 (low, high) = (answer.score - width, answer.score + width);
             }
             let mut alpha;
+            let mut less_deep = 0;
             'window: loop {
                 alpha = low;
                 for i in 0..choices.len() {
@@ -344,13 +348,13 @@ impl Brain {
                         if depth >= 3 && i > ALWAYS_STUDY && quiet && !next.in_check() {
                             less = (self.glance[depth.min(63) as usize][i.min(63)] / 1024 - 1).clamp(0, depth - 2);
                         }
-                        result = self.imagine(&next, depth - 1 - less, limit - 1, limit, true, true);
+                        result = self.imagine(&next, (depth - less_deep - 1 - less).max((depth - 1).min(1)), limit - 1, limit, true, true);
                         if less > 0 && matches!(result, Ok(score) if luck - score > alpha) {
-                            result = self.imagine(&next, depth - 1, limit - 1, limit, true, true);
+                            result = self.imagine(&next, depth - less_deep - 1, limit - 1, limit, true, true);
                         }
                     }
                     if i == 0 || matches!(result, Ok(score) if luck - score > alpha) {
-                        result = self.imagine(&next, depth - 1, luck - high, limit, true, false);
+                        result = self.imagine(&next, depth - less_deep - 1, luck - high, limit, true, false);
                     }
                     let Ok(score) = result else { break 'deeper };
                     self.search.path.pop();
@@ -368,8 +372,10 @@ impl Brain {
                 width *= 3;
                 if alpha <= low && low > -ENDLESS {
                     low = if width > WIDEST { -ENDLESS } else { low - width };
+                    less_deep = 0;
                 } else if alpha >= high {
                     high = if width > WIDEST { ENDLESS } else { high + width };
+                    less_deep = (less_deep + self.t.rethink_less).min(3).min(depth / 4);
                 } else {
                     break 'window;
                 }
@@ -404,26 +410,93 @@ impl Brain {
     }
 
     /// Looking at promising moves first lets Delta skip far more of the bad ones.
-    fn in_order(&self, board: &Board, moves: Moves, remembered: Move, worked: [Move; 2]) -> Ordered {
+    fn in_order(&self, board: &Board, only_captures: bool, remembered: Move, worked: [Move; 2]) -> Ordered {
+        let fits = remembered != Move::NONE
+            && (!only_captures || captured_by(board, remembered).is_some() || remembered.promotion() == QUEEN)
+            && board.could_play(remembered);
+        let first = if fits { remembered } else { Move::NONE };
+        Ordered { moves: Moves::new(), order: [0; 256], next: 0, listed: false, only_captures, first, worked, worth: 0 }
+    }
+
+    /// The most promising move left.
+    fn next(&self, board: &Board, list: &mut Ordered) -> Option<Move> {
+        if !list.listed {
+            if list.next == 0 && list.first != Move::NONE {
+                list.next = 1;
+                list.worth = LIKED;
+                return Some(list.first);
+            }
+            self.list(board, list);
+        }
+        // Picking the best each time is quicker than sorting them all, because the first
+        // few are often enough.
+        loop {
+            let (next, count) = (list.next, list.moves.count);
+            if next == count {
+                return None;
+            }
+            let left = &list.order[next..count];
+            let most = left.iter().fold(i32::MIN, |most, &order| most.max(order));
+            let best = next + left.iter().position(|&order| order == most).unwrap();
+            let step = list.moves.list[best];
+            // Only check whether a trade is any good when it's about to be tried.
+            if list.order[best] >= GOOD_TRADE / 2 * 3 {
+                if worth_it(board, step, 0) {
+                    list.order[best] -= GOOD_TRADE;
+                } else {
+                    list.order[best] -= 3 * GOOD_TRADE;
+                    continue;
+                }
+            }
+            list.worth = list.order[best];
+            list.order.swap(next, best);
+            list.moves.list.swap(next, best);
+            list.next += 1;
+            return Some(step);
+        }
+    }
+
+    /// Leaves out every quiet move that's left.
+    fn only_trades(list: &mut Ordered) {
+        let mut kept = list.next;
+        for i in list.next..list.moves.count {
+            if list.order[i].abs() > GOOD_TRADE / 2 {
+                list.order[kept] = list.order[i];
+                list.moves.list[kept] = list.moves.list[i];
+                kept += 1;
+            }
+        }
+        list.moves.count = kept;
+    }
+
+    fn list(&self, board: &Board, list: &mut Ordered) {
         let height = self.search.path.len();
-        let mut order = [0; 256];
-        for (order, &step) in order.iter_mut().zip(moves.as_slice()) {
-            let captured = captured_by(board, step);
-            *order = if step == remembered {
-                1_000_000_000
-            } else if let Some(captured) = captured {
+        list.moves = board.moves(list.only_captures);
+        list.next = 0;
+        list.listed = true;
+        for i in 0..list.moves.count {
+            let step = list.moves.list[i];
+            list.order[i] = if step == list.first {
+                LIKED
+            } else if let Some(captured) = captured_by(board, step) {
                 let trade = VALUES[captured] * 10 - VALUES[board.on[step.from()] as usize]
                     + self.search.trades[slot(board, step) * 6 + captured] * self.t.trade_history / 256;
-                if worth_it(board, step, 0) { trade + 100_000_000 } else { trade - 100_000_000 }
+                trade + 2 * GOOD_TRADE // until it's checked
             } else if step.promotion() > 0 {
-                100_000_000 + VALUES[step.promotion()]
-            } else if worked.contains(&step) {
-                90_000_000
+                GOOD_TRADE + VALUES[step.promotion()]
+            } else if list.worked.contains(&step) {
+                GOOD_TRADE / 10 * 9
             } else {
                 self.quiet_worth(board, step, height)
             };
         }
-        Ordered { moves, order, next: 0 }
+        if list.first != Move::NONE {
+            // It already had its turn.
+            let place = list.moves.as_slice().iter().position(|&step| step == list.first).unwrap();
+            list.order.swap(0, place);
+            list.moves.list.swap(0, place);
+            list.next = 1;
+        }
     }
 
     /// How well a quiet move has worked before: at all, and after the last two moves.
@@ -476,7 +549,11 @@ impl Brain {
         if self.t.fix_follow > 0 && height >= 2 {
             fix += self.search.fix_follow[self.search.slots[height - 2] * SLOTS + self.search.slots[height - 1]] as i32 * self.t.fix_follow;
         }
-        let calm = raw + fix / (256 * 64);
+        let mut seen = raw * self.t.eyes_scale / 100;
+        if self.t.calm_fifty > 0 {
+            seen = seen * (220 - board.half_moves as i32) / 220; // nothing happening means a draw is close
+        }
+        let calm = seen + fix / (256 * 64);
         (raw.clamp(-30_000, 30_000) as i16, calm)
     }
 
@@ -506,8 +583,8 @@ impl Brain {
         let mut best = calm;
         let mut best_move = Move::NONE;
         alpha = alpha.max(calm);
-        let mut list = self.in_order(board, board.moves(!in_check), known.map_or(Move::NONE, |known| known.step), [Move::NONE; 2]);
-        while let Some(step) = list.next() {
+        let mut list = self.in_order(board, !in_check, known.map_or(Move::NONE, |known| known.step), [Move::NONE; 2]);
+        while let Some(step) = self.next(board, &mut list) {
             if in_check {
                 // Any escape will do once one is known not to lose by force.
                 if best > -ALMOST_MATE && captured_by(board, step).is_none() {
@@ -520,11 +597,12 @@ impl Brain {
                     best = best.max(hope);
                     continue;
                 }
-                if !worth_it(board, step, 0) {
+                if list.worth < 0 {
                     continue;
                 }
             }
             let Some((next, changes)) = board.play(step) else { continue };
+            self.memory.fetch(next.key);
             self.search.slots[height] = slot(board, step);
             self.search.steps[height] = Move::NONE;
             self.search.path.push(board.key);
@@ -613,11 +691,16 @@ impl Brain {
             let number = &mut self.search.history[board.turn ^ 1][danger][before.from()][before.to()];
             *number = push_toward(*number, change);
         }
+        if self.t.slow_look > 0 && !in_check && !second_look && self.search.less[height] >= 3
+            && height >= 2 && self.search.calms[height - 1] + calm < 0
+        {
+            depth += 1;
+        }
         let was_main = !glancing || known.is_some_and(|known| known.main);
         let can_guess = glancing && !in_check && !second_look && beta.abs() < ALMOST_MATE && alpha.abs() < ALMOST_MATE;
         if can_guess {
             // So far ahead that a move or two won't change it.
-            if depth <= self.t.sure_depth && guess - self.t.sure_by * (depth - improving as i32) >= beta {
+            if depth <= self.t.sure_depth && guess - self.t.sure_by * (depth - improving as i32) + if height >= 1 && calm > -self.search.calms[height - 1] { self.t.skip_worse } else { 0 } >= beta {
                 return Ok(if self.t.sure_mix > 0 { (guess + beta) / 2 } else { guess });
             }
             // So far behind that only a trade could save it.
@@ -652,12 +735,13 @@ impl Brain {
         if self.t.probe > 0 && can_guess && depth >= 5
             && !known.is_some_and(|known| known.depth as i32 >= depth - 3 && known.score < goal)
         {
-            let mut list = self.in_order(board, board.moves(true), remembered, [Move::NONE; 2]);
-            while let Some(step) = list.next() {
+            let mut list = self.in_order(board, true, remembered, [Move::NONE; 2]);
+            while let Some(step) = self.next(board, &mut list) {
                 if !worth_it(board, step, goal - calm) {
                     continue;
                 }
                 let Some((next, changes)) = board.play(step) else { continue };
+            self.memory.fetch(next.key);
                 self.search.slots[height] = slot(board, step);
                 self.search.steps[height] = Move::NONE;
                 self.search.path.push(board.key);
@@ -685,8 +769,8 @@ impl Brain {
         let takes = remembered != Move::NONE && captured_by(board, remembered).is_some();
         let worked = self.search.killers[height];
         self.search.killers[height + 1] = [Move::NONE; 2];
-        let mut list = self.in_order(board, board.moves(false), remembered, worked);
-        while let Some(step) = list.next() {
+        let mut list = self.in_order(board, false, remembered, worked);
+        while let Some(step) = self.next(board, &mut list) {
             if step == excluded && second_look {
                 continue;
             }
@@ -699,19 +783,28 @@ impl Brain {
                 if quiet {
                     // Late in the list and nearly done looking: not worth it.
                     if depth <= 8 && tried_count as i32 >= (self.t.late_base + depth * depth) / (2 - improving as i32) {
+                        Self::only_trades(&mut list);
                         continue;
                     }
                     if self.t.past_prune > 0 && depth <= 5 && place > 0 && quiet_worth < -self.t.past_prune * depth {
                         continue;
                     }
-                    if depth <= 8 && !worth_it(board, step, -self.t.see_quiet * left) {
+                    if depth <= 8 && !worth_it(board, step, -self.t.see_quiet * left - quiet_worth * self.t.past_first / 16_384) {
                         continue;
                     }
-                } else if depth <= 6 && !worth_it(board, step, -self.t.see_trade * depth) {
-                    continue;
+                } else {
+                    if self.t.trade_hope > 0 && glancing && left <= 6 && step.promotion() == 0
+                        && calm + self.t.trade_hope + self.t.trade_each * left + VALUES[captured_by(board, step).unwrap_or(PAWN)] <= alpha
+                    {
+                        continue;
+                    }
+                    if depth <= 6 && !worth_it(board, step, -self.t.see_trade * depth) {
+                        continue;
+                    }
                 }
             }
             let Some((next, changes)) = board.play(step) else { continue };
+            self.memory.fetch(next.key);
             place += 1;
             let checks = next.in_check();
             let unpromising = quiet && !in_check && place > 1 && !checks;
@@ -762,7 +855,7 @@ impl Brain {
                 -self.imagine(&next, depth - 1 + more, -beta, -alpha, true, glancing && !cut)?
             } else {
                 let mut less = 0;
-                let bad_trade = list.order[list.next - 1] < 0;
+                let bad_trade = list.worth < 0;
                 if depth >= 3 && place > 1 + !glancing as usize && (quiet || bad_trade) {
                     let t = &self.t;
                     less = self.glance[depth.min(63) as usize][place.min(63)] + !improving as i32 * t.glance_improving
@@ -778,7 +871,10 @@ impl Brain {
                     less = less.clamp(0, depth - 2);
                 }
                 let mut full = depth - 1;
-                let mut score = -self.imagine(&next, depth - 1 - less, -alpha - 1, -alpha, true, true)?;
+                self.search.less[height + 1] = less;
+                let result = self.imagine(&next, depth - 1 - less, -alpha - 1, -alpha, true, true);
+                self.search.less[height + 1] = 0;
+                let mut score = -result?;
                 // Better than it looked! Give it a proper look.
                 if less > 0 && score > alpha {
                     if self.t.deeper > 0 && score > best + self.t.deeper {
@@ -816,9 +912,10 @@ impl Brain {
                 if quiet {
                     // Remember that this worked, and that the ones before it didn't.
                     let change = (depth * depth * self.t.learn_each).min(self.t.learn_most);
+                    let blame = (depth * depth * self.t.blame_each).min(self.t.blame_most);
                     self.learn_quiet(board, step, height, change);
                     for &failed in tried[..tried_count].iter().filter(|&&step| step != Move::NONE) {
-                        self.learn_quiet(board, failed, height, -change);
+                        self.learn_quiet(board, failed, height, -blame);
                     }
                     if step != worked[0] {
                         self.search.killers[height] = [step, worked[0]];
@@ -843,6 +940,9 @@ impl Brain {
             return Ok(if in_check { from_now - CHECKMATE } else { 0 });
         }
 
+        if self.t.blend_high > 0 && best >= beta && best.abs() < ALMOST_MATE && beta.abs() < ALMOST_MATE {
+            best = (best * depth + beta) / (depth + 1); // a score far above beta is seldom that good
+        }
         if second_look {
             return Ok(best);
         }
