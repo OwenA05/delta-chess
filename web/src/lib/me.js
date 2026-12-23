@@ -2,7 +2,7 @@
 // other page uses it. The name is remembered by the browser, and your newest games are
 // fetched each time the website opens.
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
-import { saveSite, saveUsername, SITES } from './online.js'
+import { saveSite, SITES } from './online.js'
 
 const NEWEST = 70 // enough for the coach to have 50 after the short ones are dropped
 const KEY = 'me'
@@ -35,7 +35,6 @@ export function useMe() {
       const you = result.games[0]?.you // spelled the way the site does
       const next = { site, name: you?.name ?? typed, rating: you?.rating }
       localStorage.setItem(KEY, JSON.stringify(next))
-      saveUsername(site, next.name)
       setMe(next)
       setFound(result)
     } catch (problem) {

@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { Me } from '../lib/me.js'
-import { fetchLichessGame, readLichessLink, savedUsername, saveUsername, SITES } from '../lib/online.js'
+import { fetchLichessGame, readLichessLink, SITES } from '../lib/online.js'
 import Icon from './Icon.jsx'
 import Outcome from './Outcome.jsx'
 
@@ -13,7 +13,7 @@ export default function OnlineGames({ site, onPick }) {
   const { label, find, links } = SITES[site]
   const { me, found: yours } = useContext(Me)
   const isMine = me?.site === site
-  const [text, setText] = useState(() => (isMine ? me.name : savedUsername(site)))
+  const [text, setText] = useState('')
   const [searched, setSearch] = useState(isMine ? undefined : lastSearches[site]) // { username, games, note }
   // Your own games are here already, until you look for someone else.
   const search = searched === undefined && isMine && yours ? { username: me.name, note: yours.note, games: yours.games.slice(0, MOST_SHOWN) } : searched
@@ -45,7 +45,6 @@ export default function OnlineGames({ site, onPick }) {
       } else {
         const found = await find(typed, signal)
         if (signal.aborted) return
-        if (!isMine) saveUsername(site, typed)
         lastSearches[site] = { username: typed, ...found }
         setSearch(lastSearches[site])
       }
