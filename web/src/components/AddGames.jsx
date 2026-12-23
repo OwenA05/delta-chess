@@ -1,7 +1,6 @@
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gamesOf, makeRecords, readPgnFile } from '../lib/coach.js'
-import { Me, sameName } from '../lib/me.js'
-import { SITES } from '../lib/online.js'
+import { savedUsername, saveUsername, SITES } from '../lib/online.js'
 
 const AMOUNTS = [50, 100, 200, 500]
 const spare = (most) => Math.ceil(most * 1.3) + 5 // some games turn out to be too short
@@ -9,9 +8,8 @@ const count = (number, word = 'game') => `${number} ${word}${number === 1 ? '' :
 
 // Gets your games from a chess site or a file, and hands them to the coach.
 export default function AddGames({ coaching, first, onAdded }) {
-  const { me } = useContext(Me)
-  const [site, setSite] = useState(me?.site ?? 'lichess')
-  const [name, setName] = useState('')
+  const [site, setSite] = useState(() => (!savedUsername('lichess') && savedUsername('chesscom') ? 'chesscom' : 'lichess'))
+  const [name, setName] = useState(() => savedUsername(site))
   const [amount, setAmount] = useState(50)
   const [busy, setBusy] = useState(null) // what's happening right now
   const [message, setMessage] = useState(null)
@@ -23,6 +21,7 @@ export default function AddGames({ coaching, first, onAdded }) {
 
   const choose = (next) => {
     setSite(next)
+    setName(savedUsername(next))
     setError(null)
     setMessage(null)
   }
@@ -59,6 +58,7 @@ export default function AddGames({ coaching, first, onAdded }) {
       const { games, note } = await find(username, signal, spare(amount))
       if (signal.aborted) return
       if (!games.length) throw new Error(`${label} has no games for "${username}".`)
+      saveUsername(site, username)
       await keep(games, signal, note && `${label} only shared one. Download the rest there, and open the file here.`)
     })
   }
@@ -70,8 +70,9 @@ export default function AddGames({ coaching, first, onAdded }) {
     run('Reading', async () => {
       const read = readPgnFile(await chosen.text())
       if (!read.games.length) throw new Error('No chess games in that file.')
+      const yours = Object.keys(SITES).map((key) => savedUsername(key).toLowerCase()).filter(Boolean)
       setFile({ ...read, name: chosen.name })
-      setPlayer((read.players.find(({ name: who }) => sameName(who, me?.name)) ?? read.players[0]).name)
+      setPlayer((read.players.find(({ name: who }) => yours.includes(who.toLowerCase())) ?? read.players[0]).name)
     })
   }
 

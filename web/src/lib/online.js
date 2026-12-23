@@ -9,12 +9,14 @@ export const SITES = {
   chesscom: { label: 'Chess.com', find: findOnChessCom },
 }
 
-// The last tab of the game picker, remembered by the browser.
+// The last tab of the game picker and the usernames, remembered by the browser.
 export function savedSite() {
   const site = localStorage.getItem('games-site')
   return site in SITES ? site : 'delta'
 }
 export const saveSite = (site) => localStorage.setItem('games-site', site)
+export const savedUsername = (site) => localStorage.getItem(`username-${site}`) ?? ''
+export const saveUsername = (site, username) => localStorage.setItem(`username-${site}`, username)
 const same = (a, b) => Boolean(a && b) && a.toLowerCase() === b.toLowerCase()
 
 async function ask(site, url, { missing, ...options }) {
