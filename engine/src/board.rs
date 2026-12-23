@@ -216,6 +216,10 @@ fn slides(kind: usize, square: usize, occupied: u64) -> u64 {
     }
 }
 
+pub fn knight_attacks(square: usize) -> u64 {
+    KNIGHT_MOVES[square]
+}
+
 pub fn rook_attacks(square: usize, occupied: u64) -> u64 {
     slides(0, square, occupied)
 }
