@@ -3,6 +3,8 @@
 //!
 //!   cargo run --release --example tune -- NETWORK OPENINGS.epd PAIRS POSITIONS THREADS [name...]
 //!
+//! RATE is how far each result moves the numbers. Fewer pairs need bigger moves.
+//!
 //! Without names it tunes everything that has more than two possible values. With `name=value`
 //! instead, it only measures how much better Delta plays with those than without.
 
@@ -130,6 +132,7 @@ fn main() {
     if !changed.is_empty() {
         return compare(path, &openings, pairs as u64, positions, threads.parse().unwrap(), &changed);
     }
+    let rate: f64 = std::env::var("RATE").map_or(0.002, |rate| rate.parse().unwrap());
     let state = Mutex::new((tuned, 0.0f64, [0u32; 3]));
 
     std::thread::scope(|scope| {
@@ -169,7 +172,7 @@ fn main() {
                     let mut state = state.lock().unwrap();
                     state.2[(result.signum() + 1) as usize] += 1;
                     let ahead = pairs * 0.1;
-                    let rate = 0.002 * ((pairs + ahead) / (at + ahead)).powf(0.602);
+                    let rate = rate * ((pairs + ahead) / (at + ahead)).powf(0.602);
                     for ((t, way), size) in state.0.iter_mut().zip(&ways).zip(&sizes) {
                         t.now = (t.now + rate * t.step * t.step / size * way * result as f64).clamp(t.low, t.high);
                     }
