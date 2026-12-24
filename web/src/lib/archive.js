@@ -2,37 +2,26 @@ import { useEffect, useRef, useState } from 'react'
 import { analyseGame } from './analysis.js'
 import { readGame } from './game.js'
 import { buildGrades } from './grades.js'
+import { DELTA_GRADES } from './notebook.js'
+import { ask } from './site.js'
 import { summarize } from './summary.js'
-
-async function request(options) {
-  const response = await fetch('/api/games', options)
-  if (!response.ok) throw new Error(`The archive answered with error ${response.status}.`)
-  return response.json()
-}
+import { DELTA_VERSION } from './version.js'
 
 // The good moves Delta's notebook knows in a position, like ["e2e4"]. The notebook lives on
 // the server, because it's too big to send. If the server can't answer, Delta just thinks.
 export const lookUp = (fen) =>
-  fetch(`/api/notebook?fen=${encodeURIComponent(fen)}`)
-    .then((response) => (response.ok ? response.json() : { moves: [] }))
+  ask(`notebook?fen=${encodeURIComponent(fen)}`)
     .then(({ moves }) => moves)
     .catch(() => [])
 
 const notebookSize = () =>
-  fetch('/api/notebook')
-    .then((response) => (response.ok ? response.json() : null))
-    .then((answer) => answer?.size ?? null)
+  ask('notebook')
+    .then(({ size }) => size)
     .catch(() => null)
 
-const save = (record) =>
-  request({
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(record),
-  })
-
-// Keeps the list of finished games, and grades any that haven't been graded yet.
-export function useArchive() {
+// Keeps the list of finished games, and grades any against you that haven't been graded
+// yet, once `grade` is true. Training games are graded by Stockfish, in `npm run train`.
+export function useArchive({ grade }) {
   const [games, setGames] = useState([])
   const [unsaved, setUnsaved] = useState([])
   const [loadError, setLoadError] = useState(null)
@@ -53,7 +42,7 @@ export function useArchive() {
     // The page keeps the summary, as if it came from the server. The full record is saved.
     setGames((all) => [summarize(record), ...all.filter(({ id }) => id !== record.id)].sort((a, b) => b.id.localeCompare(a.id)))
     try {
-      await save(record)
+      await ask('games', record)
       if (notSaved.current.get(record.id) === record) notSaved.current.delete(record.id)
       setUnsaved((ids) => ids.filter((id) => id !== record.id))
       if (record.grades) countPositions()
@@ -64,7 +53,7 @@ export function useArchive() {
 
   useEffect(() => {
     countPositions()
-    request()
+    ask('games')
       .then((saved) => {
         saved.forEach(({ id }) => seen.current.add(id))
         setGames((all) => {
@@ -77,8 +66,8 @@ export function useArchive() {
 
   // Finish grading one game before starting another, even if new ones arrive.
   const gradingId = useRef(null)
-  const waiting = games.filter((record) => !record.grades)
-  const grading = gradeError
+  const waiting = games.filter((record) => !record.grades && !record.stockfishElo)
+  const grading = gradeError || !grade
     ? undefined
     : (waiting.find(({ id }) => id === gradingId.current) ?? waiting.at(-1))
   gradingId.current = grading?.id
@@ -88,7 +77,7 @@ export function useArchive() {
     return analyseGame(
       game,
       (analysis) => {
-        if (analysis.every(Boolean)) put({ ...grading, grades: buildGrades(grading, game, analysis) })
+        if (analysis.every(Boolean)) put({ ...grading, grades: buildGrades(grading, game, analysis, { engine: DELTA_GRADES, version: DELTA_VERSION }) })
       },
       (error) => setGradeError(error.message),
     )

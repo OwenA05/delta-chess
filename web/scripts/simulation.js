@@ -1,10 +1,10 @@
 // Plays Delta against Stockfish, several games at once.
 import { Chess } from 'chess.js'
-import { Engine } from './engine.js'
-import { recall } from './notebook.js'
-import { STOCKFISH_OPENINGS } from './openings.js'
-import { buildRecord, findEnding } from './record.js'
-import { createThinker } from './thinker.js'
+import { Engine } from './stockfish.js'
+import { recall } from '../src/lib/notebook.js'
+import { STOCKFISH_OPENINGS } from '../src/lib/openings.js'
+import { buildRecord, findEnding } from '../src/lib/record.js'
+import { createThinker } from '../src/lib/thinker.js'
 
 // Shorter than in games against you, so training gets through more games.
 const DELTA_MS = 300

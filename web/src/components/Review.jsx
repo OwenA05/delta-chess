@@ -5,9 +5,9 @@ import { analyseGame, reviewMoves } from '../lib/analysis.js'
 import { bookMoves, findOpening, labelBook, useBook } from '../lib/book.js'
 import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles } from '../lib/board.js'
 import { readableLine } from '../lib/game.js'
+import { useLiveGrades } from '../lib/grader.js'
 import { material } from '../lib/material.js'
 import { formatScore, isMate, RATINGS } from '../lib/rating.js'
-import { REVIEWERS, savedReviewer, saveReviewer, useLiveReviews } from '../lib/reviewers.js'
 import { playSound, useMoveSound } from '../lib/sound.js'
 import Badge from './Badge.jsx'
 import EvalBar from './EvalBar.jsx'
@@ -21,14 +21,8 @@ import Summary from './Summary.jsx'
 
 const REPLY_ARROW = '#f07a1f' // what the other side can answer
 
-const PICTURES = { stockfish: 'fish', delta: 'phoenix' }
-const NOTHING_YET = []
-
-export default function Review({ game, startFlipped = false, startPly = 0, savedLines, active, champion, onLoad, pastGames }) {
-  const [reviewer, setReviewer] = useState(savedReviewer)
-  // Each reviewer's lines for each position, so switching back doesn't start again.
-  const [analyses, setAnalyses] = useState(() => (savedLines ? { stockfish: savedLines } : {}))
-  const finished = useRef(new Set(savedLines ? ['stockfish'] : []))
+export default function Review({ game, startFlipped = false, startPly = 0, savedLines, active, onLoad, pastGames }) {
+  const [known, setKnown] = useState(savedLines ?? []) // the lines for each position in the game
   const [engineError, setEngineError] = useState(null)
   const [ply, setPly] = useState(Math.min(startPly, game.moves.length)) // how many moves have been played on the board
   const [flipped, setFlipped] = useState(startFlipped)
@@ -60,59 +54,33 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
     setPromotion(null)
   }
 
-  const weights = champion?.weights
-  const ready = reviewer !== 'delta' || Boolean(weights)
   const showError = (error) => setEngineError(error.message)
   useEffect(() => {
-    if (!ready || finished.current.has(reviewer)) return
-    return analyseGame(
-      game,
-      (lines) => {
-        if (lines.every(Boolean)) finished.current.add(reviewer)
-        setAnalyses((all) => ({ ...all, [reviewer]: lines }))
-      },
-      showError,
-      () => REVIEWERS[reviewer].create(weights),
-    )
-  }, [game, reviewer, ready])
+    if (!savedLines) return analyseGame(game, setKnown, showError)
+  }, [game])
 
-  // Both reviewers grade your path, starting with the move on the board.
-  const toGrade = (name) => {
+  // Your path is graded too, starting with the move on the board.
+  const toGrade = () => {
     if (!path) return []
     const places = [...new Set([ply, ply - 1, ...shown.fens.keys()])].filter((i) => i >= path.start)
-    return places.filter((i) => i > path.start || !analyses[name]?.[i]).map((i) => shown.fens[i])
+    return places.filter((i) => i > path.start || !known[i]).map((i) => shown.fens[i])
   }
-  const live = useLiveReviews({ stockfish: toGrade('stockfish'), delta: toGrade('delta') }, weights, showError)
+  const live = useLiveGrades(toGrade(), showError)
 
   const bookReady = useBook()
-  const graded = useMemo(
-    () =>
-      Object.fromEntries(
-        Object.keys(REVIEWERS).map((name) => {
-          const known = analyses[name] ?? NOTHING_YET
-          const analysis = path
-            ? shown.fens.map((fen, i) => (i <= path.start && known[i]) || live[name]?.[fen])
-            : known
-          return [name, { analysis, reviews: labelBook(shown.moves, reviewMoves(shown, analysis)) }]
-        }),
-      ),
-    [shown, path, analyses, live, bookReady],
+  const analysis = useMemo(
+    () => (path ? shown.fens.map((fen, i) => (i <= path.start && known[i]) || live[fen]) : known),
+    [shown, path, known, live],
   )
-  const { analysis, reviews } = graded[reviewer]
+  const reviews = useMemo(() => labelBook(shown.moves, reviewMoves(shown, analysis)), [shown, analysis, bookReady])
   // The accuracy box is always about the real game.
-  const gameReviews = useMemo(() => labelBook(game.moves, reviewMoves(game, analyses[reviewer] ?? NOTHING_YET)), [game, analyses, reviewer, bookReady])
+  const gameReviews = useMemo(() => labelBook(game.moves, reviewMoves(game, known)), [game, known, bookReady])
 
   // The opening's name, and where the game left the list of known openings.
   const opening = useMemo(() => findOpening(shown.moves), [shown, bookReady])
   const left = shown.moves[opening.left]
   const leaving = opening.left !== null && ply === opening.left + 1
   const bookChoices = useMemo(() => (leaving ? bookMoves(left.before).map((known) => known.san) : []), [leaving, left])
-
-  const chooseReviewer = (name) => {
-    saveReviewer(name)
-    setReviewer(name)
-    setEngineError(null)
-  }
 
   // Plays a move in the position after `at` moves. It starts a path of your own, unless it's
   // what was really played.
@@ -157,7 +125,7 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
     setSelected(canMove(square) && square !== selected ? square : null)
   }
 
-  const done = game.fens.filter((_, index) => analyses[reviewer]?.[index]).length
+  const done = game.fens.filter((_, index) => known[index]).length
   const move = shown.moves[ply - 1]
   const review = reviews[ply - 1]
   const before = ply > 0 ? analysis[ply - 1] : null
@@ -229,11 +197,6 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
       {player(flipped ? 'b' : 'w', 'you')}
 
       <section className="review-side">
-        <div className="reviewer" role="group" aria-label="Who reviews the game">
-          {Object.entries(REVIEWERS).map(([name, { label }]) => (
-            <button key={name} aria-pressed={reviewer === name} onClick={() => chooseReviewer(name)}><Icon name={PICTURES[name]} size={28} /> {label}</button>
-          ))}
-        </div>
         {engineError ? (
           <p className="error" role="alert">{engineError} Reload the page to try again.</p>
         ) : (
@@ -277,19 +240,6 @@ export default function Review({ game, startFlipped = false, startPly = 0, saved
               )}
               {bookChoices.length > 0 && (
                 <p title="Book moves"><Badge rating="book" /> {bookChoices.slice(0, 5).join(', ')}</p>
-              )}
-              {onPath && (
-                <p className="grades">
-                  {Object.entries(REVIEWERS).map(([name, { label }]) => {
-                    const grade = graded[name].reviews[ply - 1]
-                    return (
-                      <span key={name}>
-                        {grade ? <Badge rating={grade.rating} /> : <span className="badge waiting" />} {label}{' '}
-                        <span className="score">{grade ? formatScore(graded[name].analysis[ply][0]) : '…'}</span>
-                      </span>
-                    )
-                  })}
-                </p>
               )}
               {review && !playedBest && (
                 <p className="best">

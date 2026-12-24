@@ -1,4 +1,4 @@
-// Turns a Stockfish line into a puzzle: how far to play it, what it wins, and why.
+// Turns a line of moves into a puzzle: how far to play it, what it wins, and why.
 import { Chess } from 'chess.js'
 import { readableLine } from './game.js'
 import { winChance } from './rating.js'
@@ -6,7 +6,6 @@ import { balance, findTactic } from './tactics.js'
 
 const MOST = 5 // the most moves you have to find in one puzzle
 export const GIVE_AWAY = 0.05 // how much winning chance another move can lose and still count
-export const CHECK_DEPTH = 16 // how hard to look at a move that isn't the one in the line
 
 const loud = (move) => Boolean(move && (move.captured || move.promotion || move.san.includes('+')))
 
@@ -31,8 +30,8 @@ export function puzzleEnd(fen, pv, atLeast = 0, start = balance(fen, fen.split('
   return best ?? { plies: Math.max(atLeast, Math.min(2, moves.length)), mate: false, gain: 0 }
 }
 
-// What a finished puzzle won, after any trade that was still going on. `pv` is how Stockfish
-// would play on from `finalFen`.
+// What a finished puzzle won, after any trade that was still going on. `pv` is how the
+// game would go on from `finalFen`.
 export function settledGain(fen, finalFen, pv) {
   const us = fen.split(' ')[1]
   let after = finalFen
@@ -85,7 +84,7 @@ export function explainMistake(san, fen, pv, end, start) {
   return how ? `After ${san}, ${first.san} ${how}. You end up ${behind}.` : `After ${san}, ${first.san} leaves you ${behind}.`
 }
 
-// One sentence on why the line works. `line` is Stockfish's score for it.
+// One sentence on why the line works. `line` is its score.
 export function explainPuzzle(fen, pv, end, line) {
   const color = fen.split(' ')[1]
   const [first] = readableLine(fen, pv, 1)

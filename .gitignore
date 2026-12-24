@@ -5,7 +5,7 @@ __pycache__/
 web/dist/
 engine/target/
 
-# Copied from node_modules by `npm run copy-engine`
+# Left over from when the website used Stockfish. Safe to delete
 web/public/stockfish/
 
 # Your own data. The website makes these as you use it

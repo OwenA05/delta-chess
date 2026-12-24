@@ -77,7 +77,7 @@ export function makeRecord({ pgn, color, playedAt }) {
     opponent: game[color === 'w' ? 'black' : 'white'],
     result: { '1-0': color === 'w' ? 'Won' : 'Lost', '0-1': color === 'b' ? 'Won' : 'Lost', '1/2-1/2': 'Draw' }[game.result] ?? 'Unfinished',
     pgn,
-    lines: null, // Stockfish's lines for every position, once it's graded
+    lines: null, // the lines for every position, once it's graded
     checks: {}, // a deeper look at positions that might make a puzzle
     report: null,
   }
@@ -141,7 +141,7 @@ export const puzzlePlaces = (record, game) =>
     return [...(hasOneAnswer(record.color, before) ? [i] : []), ...(hasOnePunishment(move, before, after) ? [i + 1] : [])]
   })
 
-// Stockfish's line for punishing a mistake, if a deeper look agrees it's the only good one and
+// The line for punishing a mistake, if a deeper look agrees it's the only good one and
 // that it really wins something.
 function punishment(move, before, after, check) {
   if (!check || !hasOnePunishment(move, before, after)) return null
@@ -188,7 +188,7 @@ export function makeReport(record, game) {
       ...explain(move, lines[i], lines[i + 1]),
       book: opening.book[i],
       previous: game.moves[i - 1]?.lan,
-      puzzle: sure ? check[0] : null, // Stockfish's line and score for the puzzle
+      puzzle: sure ? check[0] : null, // the line and score for the puzzle
       after: move.after,
       punish: punishment(move, lines[i], lines[i + 1], checks[i + 1]), // the same, for the other side
     })

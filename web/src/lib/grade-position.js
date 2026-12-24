@@ -1,5 +1,5 @@
-// Lets Delta review games in place of Stockfish. Its answers have the same form as
-// Stockfish's (see `analyse` in engine.js), so the rest of the review can't tell them apart.
+// Judges one position, to grade the moves around it. The answers have the same form as
+// Stockfish's in scripts/stockfish.js, so the rest of the grading can't tell them apart.
 import { Chess } from 'chess.js'
 import { scoreLine } from './thoughts.js'
 
@@ -45,11 +45,22 @@ function expectedLine(brain, chess, first) {
   return line
 }
 
-// Returns the best line and the second-best move, scored from White's side.
-export function reviewPosition(brain, fen) {
+// Compares only these moves, like ["e2e4", "d2d4"].
+function compare(brain, chess, only) {
+  const choices = chess.moves({ verbose: true }).filter((move) => only.includes(move.lan))
+  return choices
+    .map((move) => ({ move, score: scoreAfter(brain, chess, move, BEST) }))
+    .sort((a, b) => b.score - a.score)
+    .map(({ move, score }) => ({ ...scoreLine({ score }, chess.turn()), pv: expectedLine(brain, chess, move) }))
+}
+
+// Returns the best line and the second-best move, scored from White's side. With `only`, it
+// compares those moves instead. `care` is how many times longer than usual to look.
+export function gradePosition(brain, fen, { only, care = 1 } = {}) {
   brain.forget()
   const chess = new Chess(fen)
-  const best = brain.think(chess, { maxPositions: BEST })
+  if (only) return compare(brain, chess, only)
+  const best = brain.think(chess, { maxPositions: BEST * care })
   const bestScore = best.depth ? best.score : scoreAfter(brain, chess, best, BEST)
   const lines = [{ ...scoreLine({ score: bestScore }, chess.turn()), pv: expectedLine(brain, chess, best) }]
 
@@ -59,7 +70,7 @@ export function reviewPosition(brain, fen) {
     .map((move) => ({ move, score: scoreAfter(brain, chess, move, GLANCE) }))
     .sort((a, b) => b.score - a.score)
     .slice(0, SECOND_CHOICES)
-    .map(({ move }) => ({ move, score: scoreAfter(brain, chess, move, SECOND) }))
+    .map(({ move }) => ({ move, score: scoreAfter(brain, chess, move, SECOND * care) }))
     .sort((a, b) => b.score - a.score)
   if (second) {
     const score = Math.min(second.score, bestScore)

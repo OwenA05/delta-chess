@@ -1,16 +1,18 @@
-// Talks to Stockfish, which runs in background workers inside the browser.
-import { FULL_STRENGTH } from './levels.js'
+// Talks to Stockfish, which plays and grades Delta's training games. Only the scripts use it:
+// on the website, Delta does the grading. Import web-workers.js first.
+import { FULL_STRENGTH } from '../src/lib/levels.js'
 
-const ENGINE_URL = '/stockfish/stockfish-19-lite-single.js'
-export const DEPTH = 16
+const PROGRAM = 'stockfish-19-lite-single.js' // from the stockfish package
+const DEPTH = 16
 // Nearly every position takes less than a second, but when one side is far ahead, Stockfish
 // can get lost for minutes.
 const LONGEST_MS = 10_000
-export const ENGINE_NAME = 'Stockfish 19 lite'
+// Saved with every grade.
+export const STOCKFISH = { engine: 'Stockfish 19 lite', depth: DEPTH }
 
 export class Engine {
   constructor() {
-    this.worker = new Worker(ENGINE_URL)
+    this.worker = new Worker(PROGRAM)
   }
 
   // Send a command and collect replies until a line starts with `until`.
@@ -50,12 +52,11 @@ export class Engine {
     return { from: move.slice(0, 2), to: move.slice(2, 4), promotion: move[4] }
   }
 
-  // Returns up to two candidate lines, best first, scored from White's side. `only` limits the
-  // search to these moves, like ["e2e4", "d2d4"].
-  async analyse(fen, depth = DEPTH, only = []) {
+  // Returns up to two candidate lines, best first, scored from White's side.
+  async analyse(fen) {
     await this.newGame()
     this.worker.postMessage(`position fen ${fen}`)
-    const output = await this.ask(`go depth ${depth} movetime ${LONGEST_MS}${only.length ? ` searchmoves ${only.join(' ')}` : ''}`, 'bestmove')
+    const output = await this.ask(`go depth ${DEPTH} movetime ${LONGEST_MS}`, 'bestmove')
 
     const sign = fen.split(' ')[1] === 'w' ? 1 : -1
     const lines = []
@@ -71,37 +72,4 @@ export class Engine {
   stop() {
     this.worker.terminate()
   }
-}
-
-// Analyses every position, several at once. Calls onResult(index, lines) as each
-// one finishes. Returns a function that cancels the work. `create` makes each engine.
-export function analyseAll(fens, onResult, onError, create = () => new Engine()) {
-  const size = Math.max(1, Math.min(6, Math.floor((navigator.hardwareConcurrency || 2) / 2)))
-  const engines = Array.from({ length: Math.min(size, fens.length) }, create)
-  let next = 0
-  let cancelled = false
-
-  const cancel = () => {
-    cancelled = true
-    engines.forEach((engine) => engine.stop())
-  }
-
-  engines.forEach(async (engine) => {
-    try {
-      await engine.start()
-      while (!cancelled && next < fens.length) {
-        const index = next++
-        const lines = await engine.analyse(fens[index])
-        if (!cancelled) onResult(index, lines)
-      }
-      engine.stop()
-    } catch (error) {
-      if (!cancelled) {
-        cancel()
-        onError(error)
-      }
-    }
-  })
-
-  return cancel
 }

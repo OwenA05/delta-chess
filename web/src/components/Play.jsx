@@ -5,12 +5,12 @@ import { CURRENT_NAME, OPPONENTS } from '../../scripts/opponents/index.js'
 import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles } from '../lib/board.js'
 import { THINK_MS } from '../lib/version.js'
 import { readableLine } from '../lib/game.js'
+import { useLiveGrades } from '../lib/grader.js'
 import { useYourName } from '../lib/me.js'
 import { material } from '../lib/material.js'
 import { recall } from '../lib/notebook.js'
 import { formatScore, winChance } from '../lib/rating.js'
 import { buildRecord, findEnding } from '../lib/record.js'
-import { useLiveReviews } from '../lib/reviewers.js'
 import { playSound, useMoveSound } from '../lib/sound.js'
 import { createThinker } from '../lib/thinker.js'
 import { FULL_LEVEL, ratingOf } from '../lib/strength.js'
@@ -191,11 +191,11 @@ export default function Play({ active, archive, champion, onReview }) {
   }
   const sides = useMemo(() => material(shown), [shown])
 
-  // Stockfish's best move for you, worked out only while you want to see it.
+  // The best move for you, worked out only while you want to see it.
   const asking = showHint && !settingUp && active && yourTurn && latest
   const fen = chess.fen()
-  const reviewed = useLiveReviews({ stockfish: asking ? [fen] : [] }, null, () => setHintError(true))
-  const hint = asking ? reviewed.stockfish?.[fen]?.[0] : undefined
+  const graded = useLiveGrades(asking ? [fen] : [], () => setHintError(true))
+  const hint = asking ? graded[fen]?.[0] : undefined
   const hintMove = hint?.pv[0] ?? ''
   const arrows = useMemo(() => moveArrow(hintMove, BEST_ARROW), [hintMove])
 
@@ -352,7 +352,7 @@ export default function Play({ active, archive, champion, onReview }) {
                 }}
               />
             </label>
-            {showHint && hintError && <p className="error" role="alert">Stockfish couldn't start. Reload the page to try again.</p>}
+            {showHint && hintError && <p className="error" role="alert">That didn't work. Reload the page to try again.</p>}
             {showHint && !hintError && (
               <p className="best" aria-live="polite">
                 {hint ? (

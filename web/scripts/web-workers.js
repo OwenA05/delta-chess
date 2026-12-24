@@ -46,7 +46,7 @@ class WebWorker {
   onerror = null
   #inside
 
-  // Stockfish is the only one the website starts from an address instead of a file.
+  // Our own workers are files, and Stockfish is started by its name.
   constructor(url) {
     this.#inside = url instanceof URL ? startThread(url, this) : startStockfish(url, this)
   }

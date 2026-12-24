@@ -1,26 +1,19 @@
-// Keeps your own games for the Coach tab, and has Stockfish grade them one at a time.
+// Keeps your own games for the Coach tab, and has Delta grade them one at a time.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { analyseGame } from './analysis.js'
 import { loadBook } from './book.js'
 import { answered, makeReport, puzzlePlaces, REPORT_VERSION } from './coach.js'
-import { Engine } from './engine.js'
 import { readGame } from './game.js'
+import { Grader } from './grader.js'
 import { sameName } from './me.js'
+import { ask } from './site.js'
 
-const CHECK_DEPTH = 20 // how hard to look before something becomes a puzzle
+const CARE = 4 // how much longer to look before something becomes a puzzle
 const LINE_LENGTH = 12
 
 const trim = (lines) => lines.map((line) => ({ ...line, pv: line.pv.slice(0, LINE_LENGTH) }))
 
-async function request(data) {
-  const response = await fetch('/api/coach', data && {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  if (!response.ok) throw new Error(`The site answered with error ${response.status}.`)
-  return response.json()
-}
+const request = (data) => ask('coach', data)
 
 // Grades one game, or only redoes its report if it was graded before. Returns a function that
 // cancels it.
@@ -34,9 +27,9 @@ function grade(record, onProgress, onDone, onError) {
     try {
       const places = puzzlePlaces(graded, game).filter((place) => !graded.checks[place])
       if (places.length) {
-        checker = new Engine()
+        checker = new Grader()
         await checker.start()
-        for (const place of places) graded.checks[place] = trim(await checker.analyse(game.fens[place], CHECK_DEPTH))
+        for (const place of places) graded.checks[place] = trim(await checker.analyse(game.fens[place], { care: CARE }))
         checker.stop()
       }
       await loadBook()

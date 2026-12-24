@@ -13,8 +13,9 @@ import { levelName, LEVELS } from '../src/lib/levels.js'
 import { addToNotebook, buildNotebook, goodMovesFor } from '../src/lib/notebook.js'
 import { addResult, emptyScore, gamesIn, percent } from '../src/lib/proof.js'
 import { deltaOutcome } from '../src/lib/record.js'
-import { simulate } from '../src/lib/simulation.js'
 import { CURRENT_NAME } from './opponents/index.js'
+import { simulate } from './simulation.js'
+import { Engine, STOCKFISH } from './stockfish.js'
 import { openStorage } from './storage.js'
 import { count, fail, say, startLongJob, status } from './terminal.js'
 
@@ -55,8 +56,9 @@ const grade = (record) =>
     const game = readGame(record.pgn)
     analyseGame(
       game,
-      (analysis) => analysis.every(Boolean) && resolve({ ...record, grades: buildGrades(record, game, analysis) }),
+      (analysis) => analysis.every(Boolean) && resolve({ ...record, grades: buildGrades(record, game, analysis, STOCKFISH) }),
       reject,
+      () => new Engine(),
     )
   })
 

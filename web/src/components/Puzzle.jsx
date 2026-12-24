@@ -2,11 +2,11 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import { ARROWS, BEST_ARROW, BOARD_LOOK, moveArrow, pickedStyles } from '../lib/board.js'
-import { Engine } from '../lib/engine.js'
 import { readableLine, readGame } from '../lib/game.js'
+import { Grader } from '../lib/grader.js'
 import { material } from '../lib/material.js'
 import { useYourName } from '../lib/me.js'
-import { CHECK_DEPTH, chanceFor, GIVE_AWAY, puzzleEnd, scoreFor, settledGain } from '../lib/puzzle.js'
+import { chanceFor, GIVE_AWAY, puzzleEnd, scoreFor, settledGain } from '../lib/puzzle.js'
 import { RATINGS } from '../lib/rating.js'
 import { playSound, soundOf } from '../lib/sound.js'
 import { balance } from '../lib/tactics.js'
@@ -47,9 +47,9 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
   // Counted from before your mistake, so what it took itself isn't forgotten.
   const start = useMemo(() => balance(why ? game.fen : fen, color), [puzzle])
   const [opening, setOpening] = useState(Boolean(previous) && !lookBack)
-  const [line, setLine] = useState(puzzle.puzzle) // Stockfish's line and score, which changes if you find another way
+  const [line, setLine] = useState(puzzle.puzzle) // the line and its score, which change if you find another way
   const [end, setEnd] = useState(() => (finalFen ? { plies: puzzle.puzzle.pv.length, mate: Boolean(puzzle.puzzle.mate), gain: 0 } : puzzleEnd(fen, puzzle.puzzle.pv, 0, start)))
-  const [scoring, setScoring] = useState(Boolean(finalFen) && !end.mate) // Stockfish is working out what it won
+  const [scoring, setScoring] = useState(Boolean(finalFen) && !end.mate) // still working out what it won
   const [played, setPlayed] = useState(lookBack ? end.plies : 0) // how many moves of the line are on the board
   const [result, setResult] = useState('solved') // or 'hinted', or 'missed', which stays
   const [cheer, setCheer] = useState('') // 'won', or 'won big' for several in a row
@@ -78,10 +78,10 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
   useEffect(() => {
     if (!scoring) return
     const look = async () => {
-      const helper = new Engine()
+      const helper = new Grader()
       engine.current = helper
       await helper.start()
-      const [best] = await helper.analyse(finalFen, CHECK_DEPTH)
+      const [best] = await helper.analyse(finalFen)
       if (!alive.current || !best) return
       const { pv, ...score } = best
       setLine((now) => (now === puzzle.puzzle ? { ...now, ...score } : now))
@@ -168,14 +168,14 @@ export default function Puzzle({ active, puzzle, progress, onAnswer = () => {}, 
     return () => clearTimeout(timer)
   }, [played, done, moves])
 
-  // Another move counts if Stockfish thinks it wins about as much as the one in the line.
+  // Another move counts if Delta thinks it wins about as much as the one in the line.
   // Returns its line, or null.
   const judge = async (mine, theirs) => {
     if (!engine.current) {
-      engine.current = new Engine()
+      engine.current = new Grader()
       await engine.current.start()
     }
-    const lines = await engine.current.analyse(now, CHECK_DEPTH, [mine, theirs])
+    const lines = await engine.current.analyse(now, { only: [mine, theirs] })
     const ours = lines.find((found) => found?.pv[0] === mine)
     const best = lines.find((found) => found?.pv[0] === theirs) ?? line
     return ours && chanceFor(color, ours) >= chanceFor(color, best) - GIVE_AWAY ? ours : null

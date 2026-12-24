@@ -4,6 +4,8 @@
 // reaches the same position again, it plays a move it knows is good instead of
 // working it out from scratch, so it can't repeat the same mistake.
 
+export const DELTA_GRADES = 'Delta' // who graded a game, when it wasn't Stockfish
+
 // A move that was played counts as good if it lost less than this share of
 // winning chances. Knowing a few good moves stops every game being the same.
 const GOOD_ENOUGH = 0.02
@@ -19,8 +21,10 @@ export function buildNotebook(games) {
   return notebook
 }
 
-// Adds one graded game. Adding the same game twice changes nothing.
+// Adds one graded game. Adding the same game twice changes nothing. Games that Delta graded
+// itself are left out, because it can't learn from its own opinion.
 export function addToNotebook(notebook, grades) {
+  if (grades?.engine === DELTA_GRADES) return
   for (const { fen, move, bestMove, loss } of grades?.moves ?? []) {
     const key = positionKey(fen)
     if (!notebook.has(key)) notebook.set(key, new Set())

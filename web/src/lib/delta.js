@@ -6,7 +6,7 @@
 //   weights.js     how much the eyes care about each thing. Evolving changes these
 //   phoenix.bin    the neural network the eyes use. Trained by lab/trainer
 import { loadBrain } from './brain.js'
-import { reviewPosition } from './delta-review.js'
+import { gradePosition } from './grade-position.js'
 import { chooseWeakly } from './strength.js'
 import { THINK_MS } from './version.js'
 import { ORIGINAL_WEIGHTS } from './weights.js'
@@ -26,8 +26,8 @@ export async function createDelta(weights = ORIGINAL_WEIGHTS, { network, shelves
     chooseMove: (chess, thinkMs = THINK_MS) => brain.think(chess, { thinkMs, flexible: true, lucky: true }),
     // Plays below its best. See strength.js.
     chooseWeakly: (chess, level) => chooseWeakly(brain, chess, level),
-    // Judges a position for a game review. See delta-review.js.
-    review: (fen) => reviewPosition(brain, fen),
+    // Judges a position for a game review. See grade-position.js.
+    grade: (fen, how) => gradePosition(brain, fen, how),
     // Thinks ahead during the opponent's turn. Call it again and it goes on where it stopped.
     // All that's kept for the next move is the memory.
     thinkAhead: (chess, thinkMs) => brain.think(chess, { thinkMs, goOn: true }),

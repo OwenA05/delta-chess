@@ -1,10 +1,10 @@
 import { reviewMoves } from './analysis.js'
-import { DEPTH, ENGINE_NAME } from './engine.js'
 import { accuracy } from './rating.js'
 
-// Stockfish's verdict on every move, in the form Delta will learn from.
+// The verdict on every move, in the form Delta's notebook can learn from. `judge` says who
+// graded them, like { engine, depth }.
 // All scores are from White's side: cp is hundredths of a pawn, mate is moves to mate.
-export function buildGrades(record, game, analysis) {
+export function buildGrades(record, game, analysis, judge) {
   const score = ({ cp, mate }) => (mate === undefined ? { cp } : { mate })
   const moves = reviewMoves(game, analysis).map((review, i) => ({
     // Nobody chose the moves of an opening the game started from.
@@ -19,8 +19,7 @@ export function buildGrades(record, game, analysis) {
   }))
   const accuracyOf = (who) => accuracy(moves.filter((m) => m.by === who).map((m) => m.loss))
   return {
-    engine: ENGINE_NAME,
-    depth: DEPTH,
+    ...judge,
     accuracy: { player: accuracyOf('player'), delta: accuracyOf('delta') },
     moves,
   }
