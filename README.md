@@ -9,7 +9,7 @@ A chess engine built from scratch, and a website to play it, train it and watch 
 ## Highlights
 
 - **It beats strong opponents.** The newest version, Phoenix, scored 94% against Stockfish at 3000 Elo and 88% at 3190. Against the full-strength browser build it won 55 games, drew 86 and lost 59.
-- **The engine is written from scratch.** The rules of chess, the search and the evaluation are about 2,600 lines of Rust with no dependencies. They compile to a 96 KB WebAssembly file that runs in the browser.
+- **The engine is written from scratch.** The rules of chess, the search and the evaluation are about 2,600 lines of Rust with no dependencies. They compile to a 99 KB WebAssembly file that runs in the browser.
 - **It has its own neural network**, with 6.3 million parameters. It was trained from scratch on public positions from Leela Chess Zero's games. Earlier versions learned from games Delta played against itself.
 - **Nothing gets in without proof.** A new network or search has to beat the current one by more than luck would explain.
 - **It's all playable.** Every major version is kept, from the random mover to Phoenix, so you can play them or have them play each other.
@@ -60,8 +60,8 @@ Your games stay on your computer. Games against Delta are in `games/`, and every
 
 | Play | Review |
 | --- | --- |
-| ![Playing against Phoenix, with Stockfish's best move shown as a green arrow](docs/images/play.png) | ![Reviewing Magnus Carlsen's win over Ding Liren: his queen sacrifice is graded brilliant, and each player's clock shows the time left](docs/images/review.png) |
-| Pick any version from its card, and how strong it plays. You can see what Delta thinks and how far ahead it looked. An arrow can show you Stockfish's best move. | Stockfish or Delta rates every move and shows the best one. Move a piece to try a different path: both grade it as you play and show the best reply. |
+| ![Playing against Phoenix, with the best move shown as a green arrow](docs/images/play.png) | ![Reviewing Magnus Carlsen's win over Ding Liren: his queen sacrifice is graded brilliant, and each player's clock shows the time left](docs/images/review.png) |
+| Pick any version from its card, and how strong it plays. You can see what Delta thinks and how far ahead it looked. An arrow can show you the best move. | Delta rates every move and shows the best one. Move a piece to try a different path: Delta grades it as you play and shows the best reply. |
 
 | Coach | Puzzles |
 | --- | --- |
@@ -72,11 +72,13 @@ Your games stay on your computer. Games against Delta are in `games/`, and every
 
 **Delta** shows what the engine has learned: how it does against each strength of Stockfish, how its evaluation weights have changed, and its training games. You train it [from the terminal](#train-delta-from-the-terminal).
 
-**Coach** learns from your own games. It loads your 50 newest games from Lichess or Chess.com, plus any you add yourself or open from a PGN file, and Stockfish grades them. A graph shows your accuracy in every game, your mistakes are sorted by tactic and by part of the game, and your biggest weaknesses are shown with examples. Mistakes with one clear answer become puzzles. You play each one out until the win is clear, with hints if you need them, then see what it won and why, next to what happened in your game. In the other kind, "Why was it bad?", you play your opponent and punish the move you made. The ones you miss come back later.
+**Coach** learns from your own games. It loads your 50 newest games from Lichess or Chess.com, plus any you add yourself or open from a PGN file, and Delta grades them. A graph shows your accuracy in every game, your mistakes are sorted by tactic and by part of the game, and your biggest weaknesses are shown with examples. Mistakes with one clear answer become puzzles. You play each one out until the win is clear, with hints if you need them, then see what it won and why, next to what happened in your game. In the other kind, "Why was it bad?", you play your opponent and punish the move you made. The ones you miss come back later.
 
 **Puzzles** never run out: there are 185,083 of them, chosen from [Lichess](https://database.lichess.org)'s public domain set. Your rating starts at 1000, and puzzles are picked close to it, so they get harder as you climb. A win is worth 10 points, growing to 50 at ten in a row. A loss costs 10, growing to 25 at five in a row. Using half the hints or fewer still earns 5. No puzzle comes back, and the same kind, such as a fork or a pin, waits at least five puzzles.
 
-Review and Coach also know 3,865 named openings. They name the opening, mark book moves, and show who left the book and where. A book move that Stockfish calls a mistake still gets a warning.
+Review and Coach also know 3,865 named openings. They name the opening, mark book moves, and show who left the book and where. A book move that Delta calls a mistake still gets a warning.
+
+Delta does all the grading on the website. Compared with desktop Stockfish on 812 positions, it gave the same grade 63% of the time, and the browser build of Stockfish that used to do this job managed 66% ([details](docs/decisions/006-let-delta-grade-the-games.md)).
 
 In **Settings** you choose how it looks: the site's primary and secondary color, one of eight boards with an optional marble, wood or stone texture, and one of eight piece styles.
 
@@ -93,6 +95,10 @@ npm run dev
 ```
 
 Then open <http://localhost:5173>. The trained network and the compiled engine are included, so you don't need Rust, Python or a GPU to play. Your games are saved in a `games` folder on your computer, and your puzzle rating in `puzzles`.
+
+### Put it on a website
+
+`npm run build` makes a `web/dist` folder that works on any static host, such as GitHub Pages, and in a subfolder too. There's no server to run: each visitor's games and puzzle rating are saved in their own browser ([why](docs/decisions/005-make-the-built-website-work-anywhere.md)). To try it on your computer, run `npm run preview`.
 
 ### Train Delta from the terminal
 
@@ -135,7 +141,7 @@ On every push to main, [CI](.github/workflows/ci.yml) runs the engine tests, the
 
 **Learning.** Phoenix's network was trained on positions from games Leela Chess Zero played against itself, each with a score and the result of the game. It saw 40 billion in training, some of them more than once, and learned to predict a mix of the two. Up to Falcon, Delta played quick, slightly clumsy games against itself instead, and Stockfish scored the positions.
 
-Two other things teach it. Stockfish grades Delta's finished games, and the good moves go into a notebook that Delta checks before it starts thinking. The numbers in the hand-written rules were evolved: slightly different Deltas played a tournament, and the best one had to beat the champion to replace it.
+Two other things teach it. Stockfish grades Delta's training games, and the good moves go into a notebook that Delta checks before it starts thinking. The numbers in the hand-written rules were evolved: slightly different Deltas played a tournament, and the best one had to beat the champion to replace it.
 
 **Proving it.** Chess results are noisy, so changes are measured over hundreds or thousands of games, with each opening played from both sides. For Falcon:
 
@@ -192,11 +198,11 @@ docs/decisions/  why some things are the way they are
 
 - Phoenix's training positions come from [Leela Chess Zero](https://lczero.org)'s games, in the [test80 files](https://huggingface.co/linrock) prepared by linrock. They aren't part of this repository.
 - The network is trained with [bullet](https://github.com/jw1912/bullet).
-- [Stockfish](https://stockfishchess.org) (GPL-3.0) grades the games and is the sparring partner. It's installed from npm and isn't part of this repository.
+- [Stockfish](https://stockfishchess.org) (GPL-3.0) grades the training games and is the sparring partner. It's installed from npm for the training scripts, and isn't part of this repository or the website.
 - [chess.js](https://github.com/jhlywa/chess.js) and [react-chessboard](https://github.com/Clariity/react-chessboard) run the board on the website.
 - Opening names and the games they were counted in come from [Lichess](https://lichess.org), under CC0. The opening book is made from its [chess-openings](https://github.com/lichess-org/chess-openings) list, also CC0.
 - The wooden sounds are [by taure on Freesound](https://freesound.org/people/taure/sounds/569788/), under CC0.
 
 ## License
 
-[MIT](LICENSE). Stockfish, which the website installs separately, has its own license (GPL-3.0). Six of the piece styles are by other artists, under their own licenses: see the [credits](web/public/looks/CREDITS.md).
+[MIT](LICENSE). Stockfish, which npm installs separately for training, has its own license (GPL-3.0). Six of the piece styles are by other artists, under their own licenses: see the [credits](web/public/looks/CREDITS.md).
