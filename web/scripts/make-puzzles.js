@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import { gzipSync } from 'node:zlib'
 import { BAND, BANDS } from '../src/lib/endless.js'
 
 const SOURCE = 'https://database.lichess.org/lichess_db_puzzle.csv.zst'
@@ -90,7 +91,7 @@ for (const [band, kinds] of [...groups].sort(([a], [b]) => a - b)) {
     for (const pile of piles) if (pile[i] && chosen.length < PER_BAND) chosen.push(pile[i])
   }
   kept += chosen.length
-  await writeFile(new URL(`${band}.tsv`, folder), `${chosen.map(({ text }) => text).join('\n')}\n`)
+  await writeFile(new URL(`${band}.tsv.gz`, folder), gzipSync(`${chosen.map(({ text }) => text).join('\n')}\n`, { level: 9 }))
   console.log(`${band}: ${chosen.length} (${[...kinds].map(([kind, pile]) => `${kind} ${pile.length}`).join(', ')})`)
 }
 console.log(`Kept ${kept} of ${total - 1} puzzles.`)

@@ -7,7 +7,9 @@ import puzzlesPlugin from './scripts/puzzles-plugin.js'
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url))
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  // So the built website also works in a folder of a web host, like name.github.io/delta-chess.
+  base: command === 'build' ? './' : '/',
   // The environment variables point tests somewhere else. scripts/storage.js has more of them.
   plugins: [
     react(),
@@ -25,4 +27,4 @@ export default defineConfig({
     // The sounds sit outside this folder.
     fs: { allow: [here('.'), here('../gamesounds')] },
   },
-})
+}))

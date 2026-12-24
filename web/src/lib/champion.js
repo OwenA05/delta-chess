@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { complete } from './crown.js'
+import { ask } from './site.js'
 
 // The best Delta so far. It's the one that plays you. `npm run evolve` finds better ones.
 export function useChampion() {
@@ -7,11 +8,7 @@ export function useChampion() {
   const [loadError, setLoadError] = useState(null)
 
   useEffect(() => {
-    fetch('/api/champion')
-      .then((response) => {
-        if (!response.ok) throw new Error(`The site answered with error ${response.status}.`)
-        return response.json()
-      })
+    ask('champion')
       .then((saved) => setChampion(complete(saved)))
       .catch((error) => setLoadError(error.message))
   }, [])

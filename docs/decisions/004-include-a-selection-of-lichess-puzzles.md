@@ -37,4 +37,5 @@ Lichess's ratings are used as they are. Puzzle ratings usually run a little high
 
 ## Consequences
 - Anyone who solves everything near their rating gets puzzles from further away, never a repeat.
+- The files are compressed with gzip, and the browser unpacks them. That makes each download 56% smaller on every web host. Git already compressed them, so this doesn't make the repository smaller. (Added 2026-12-24.)
 - The files add to the size of the repository, and again each time they are regenerated, so do that rarely.

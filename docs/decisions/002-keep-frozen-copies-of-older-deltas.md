@@ -28,5 +28,6 @@ Its internal name, like `rust-1` or `stages-1`, is saved in games and results, s
 
 ## Consequences
 - The opponents folder is about 3.9 MB and grows with each version.
+- Two versions can have the same network. Owl and Falcon do. Both copies stay, so each folder is complete on its own. Git stores identical files once, so the second copy costs nothing in the repository. (Added 2026-12-24.)
 - Each old version loads only when you pick it, so they don't slow down the page.
 - Renaming an internal name would break saved games and results. Change the display name instead.

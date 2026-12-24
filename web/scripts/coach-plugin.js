@@ -61,5 +61,5 @@ export default function coachPlugin(folder) {
   const saveInTurn = (data) => (last = last.catch(() => {}).then(() => save(data ?? {})))
 
   const attach = (server) => void server.middlewares.use('/api/coach', handle(list, saveInTurn))
-  return { name: 'coach', configureServer: attach, configurePreviewServer: attach }
+  return { name: 'coach', configureServer: attach }
 }

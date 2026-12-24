@@ -1,20 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { newClimb, openPuzzle, pickPuzzle, score } from '../lib/endless.js'
 import { isBig } from '../lib/run.js'
+import { ask } from '../lib/site.js'
 import Icon from './Icon.jsx'
 import Puzzle from './Puzzle.jsx'
 import PuzzleCard from './PuzzleCard.jsx'
 import PuzzleRun from './PuzzleRun.jsx'
 
-async function request(data) {
-  const response = await fetch('/api/puzzles', data && {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  if (!response.ok) throw new Error(`The site answered with error ${response.status}.`)
-  return response.json()
-}
+const request = (data) => ask('puzzles', data)
 
 // Puzzles that never run out, and get harder as your rating goes up.
 export default function Endless({ active }) {

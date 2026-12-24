@@ -55,5 +55,5 @@ export default function archivePlugin() {
     server.middlewares.use('/api/champion', handle(storage.readChampion, readOnly))
     server.middlewares.use('/api/notebook', handle(readNotebook, readOnly))
   }
-  return { name: 'game-archive', configureServer: attach, configurePreviewServer: attach }
+  return { name: 'game-archive', configureServer: attach }
 }

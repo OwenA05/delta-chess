@@ -1,5 +1,6 @@
 // The chess pieces, in the style picked in Settings.
 import { useLook } from '../lib/look.js'
+import { publicFile } from '../lib/site.js'
 
 // A `piece-detail` is a line drawn on a piece, and a `piece-line` sticks out of it.
 const CLASSIC = {
@@ -107,7 +108,7 @@ export function Piece({ type, color, look, className = '', children, ...rest }) 
   return (
     <svg viewBox="0 0 45 45" className={`piece ${color === 'w' ? 'white' : 'black'} ${shapes ? style : 'art'} ${className}`} {...rest}>
       {children}
-      {shapes ? shapes[type] : <image href={`/looks/${style}/${color}${type.toUpperCase()}.svg`} width="45" height="45" />}
+      {shapes ? shapes[type] : <image href={publicFile(`looks/${style}/${color}${type.toUpperCase()}.svg`)} width="45" height="45" />}
     </svg>
   )
 }

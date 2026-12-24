@@ -1,6 +1,7 @@
 // The endless puzzles: your rating, and which puzzle comes next.
 import { Chess } from 'chess.js'
 import { readableLine } from './game.js'
+import { publicFile } from './site.js'
 
 export const START = 1000
 const LOWEST = 100
@@ -37,12 +38,19 @@ export function score(climb, result, kind) {
   }
 }
 
+// Some web hosts unpack .gz files on the way, so look at how it starts.
+async function unpack(response) {
+  const bytes = new Uint8Array(await response.arrayBuffer())
+  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return new TextDecoder().decode(bytes)
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+}
+
 const files = new Map() // band -> its puzzles
 function loadBand(band) {
   if (!files.has(band)) {
-    const loading = fetch(`/puzzles/${band}.tsv`).then(async (response) => {
+    const loading = fetch(publicFile(`puzzles/${band}.tsv.gz`)).then(async (response) => {
       if (!response.ok) throw new Error(`The site answered with error ${response.status}.`)
-      return readBand(await response.text())
+      return readBand(await unpack(response))
     })
     loading.catch(() => files.delete(band)) // so it can be tried again
     files.set(band, loading)

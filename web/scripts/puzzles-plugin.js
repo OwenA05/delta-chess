@@ -42,5 +42,5 @@ export default function puzzlesPlugin(folder) {
   const saveInTurn = (data) => (last = last.catch(() => {}).then(() => save(data ?? {})))
 
   const attach = (server) => void server.middlewares.use('/api/puzzles', handle(load, saveInTurn))
-  return { name: 'puzzles', configureServer: attach, configurePreviewServer: attach }
+  return { name: 'puzzles', configureServer: attach }
 }
