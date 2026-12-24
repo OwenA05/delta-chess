@@ -1,4 +1,5 @@
-# Checks every push and pull request to main. Each job lists what it checks.
+# Checks every push and pull request to main. Each job lists what it checks. When a push to
+# main passes, the website goes online at https://owena05.github.io/delta-chess/.
 name: CI
 
 on:
@@ -66,3 +67,28 @@ jobs:
 
       - name: No high or critical vulnerabilities
         run: npm audit --audit-level=high
+
+      - name: Keep the website for the last job
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+
+  online:
+    name: Put the website online
+    if: github.event_name == 'push'
+    needs: [engine, web]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    # One at a time, and never stop one halfway.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

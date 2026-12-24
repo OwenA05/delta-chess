@@ -2,6 +2,8 @@
 
 A chess engine built from scratch, and a website to play it, train it and watch it improve. Delta began by playing random moves. Eight versions later, with three times the thinking time, it scores 49% against the browser build of Stockfish at full strength. With equal time against desktop Stockfish it's still well behind: see [the fine print](#the-fine-print).
 
+**[Play it in your browser](https://owena05.github.io/delta-chess/)**
+
 ![Delta, playing Black, checkmates full-strength Stockfish in 68 moves](docs/images/beats-stockfish.gif)
 
 *Delta 5 Hawk (Black, at the bottom) checkmates full-strength Stockfish 19. Its queen takes both of White's rooks on the way. [Download the game](docs/delta-beats-stockfish.pgn).*
@@ -98,7 +100,7 @@ Then open <http://localhost:5173>. The trained network and the compiled engine a
 
 ### Put it on a website
 
-`npm run build` makes a `web/dist` folder that works on any static host, such as GitHub Pages, and in a subfolder too. There's no server to run: each visitor's games and puzzle rating are saved in their own browser ([why](docs/decisions/005-make-the-built-website-work-anywhere.md)). To try it on your computer, run `npm run preview`.
+`npm run build` makes a `web/dist` folder that works on any static host, such as GitHub Pages, and in a subfolder too. There's no server to run: each visitor's games and puzzle rating are saved in their own browser ([why](docs/decisions/005-make-the-built-website-work-anywhere.md)). To try it on your computer, run `npm run preview`. Every push to main that passes the checks goes online at <https://owena05.github.io/delta-chess/>.
 
 ### Train Delta from the terminal
 
