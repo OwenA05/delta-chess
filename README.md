@@ -1,6 +1,6 @@
 # Delta Chess
 
-A chess engine built from scratch, and a website to play it, train it and watch it improve. Delta began by playing random moves. Seven versions later it outscores Stockfish's 3190 Elo setting (with extra thinking time, see [the fine print](#the-fine-print)) and now and then beats Stockfish at full strength.
+A chess engine built from scratch, and a website to play it, train it and watch it improve. Delta began by playing random moves. Eight versions later, with three times the thinking time, it scores 49% against the browser build of Stockfish at full strength. With equal time against desktop Stockfish it's still well behind: see [the fine print](#the-fine-print).
 
 ![Delta, playing Black, checkmates full-strength Stockfish in 68 moves](docs/images/beats-stockfish.gif)
 
@@ -8,28 +8,28 @@ A chess engine built from scratch, and a website to play it, train it and watch 
 
 ## Highlights
 
-- **It beats strong opponents.** The newest version, Falcon, scored 85% against Stockfish at 3000 Elo and 71% at 3190. At full strength it won 10 games out of 200 and drew 85.
-- **The engine is written from scratch.** The rules of chess, the search and the evaluation are about 2,200 lines of Rust with no dependencies. They compile to an 87 KB WebAssembly file that runs in the browser.
-- **It has its own neural network**, trained in PyTorch on 47.5 million positions from games Delta played against itself.
+- **It beats strong opponents.** The newest version, Phoenix, scored 94% against Stockfish at 3000 Elo and 88% at 3190. Against the full-strength browser build it won 55 games, drew 86 and lost 59.
+- **The engine is written from scratch.** The rules of chess, the search and the evaluation are about 2,600 lines of Rust with no dependencies. They compile to a 96 KB WebAssembly file that runs in the browser.
+- **It has its own neural network**, with 6.3 million parameters. It was trained from scratch on public positions from Leela Chess Zero's games. Earlier versions learned from games Delta played against itself.
 - **Nothing gets in without proof.** A new network or search has to beat the current one by more than luck would explain.
-- **It's all playable.** Every major version is kept, from the random mover to Falcon, so you can play them or have them play each other.
+- **It's all playable.** Every major version is kept, from the random mover to Phoenix, so you can play them or have them play each other.
 
 ## Results
 
 ### Against Stockfish
 
-![Scores of the last three versions against four Stockfish levels](docs/images/stockfish-results.png)
+![Falcon's and Phoenix's scores against four Stockfish levels](docs/images/stockfish-results.png)
 
-| Falcon against | Won | Drawn | Lost | Score |
+| Phoenix against | Won | Drawn | Lost | Score |
 | --- | --- | --- | --- | --- |
-| Stockfish, 2800 Elo | 178 | 13 | 9 | 92.3% |
-| Stockfish, 3000 Elo | 149 | 42 | 9 | 85.0% |
-| Stockfish, 3190 Elo | 100 | 84 | 16 | 71.0% |
-| Stockfish, full strength | 10 | 85 | 105 | 26.3% |
+| Stockfish, 2800 Elo | 191 | 6 | 3 | 97.0% |
+| Stockfish, 3000 Elo | 180 | 15 | 5 | 93.8% |
+| Stockfish, 3190 Elo | 164 | 24 | 12 | 88.0% |
+| Stockfish, full strength | 55 | 86 | 59 | 49.0% |
 
 ### Against its older selves
 
-![Falcon's score against each older version of Delta](docs/images/family.png)
+![Phoenix's score against each older version of Delta](docs/images/family.png)
 
 | Version | What was new | Training positions |
 | --- | --- | --- |
@@ -40,10 +40,13 @@ A chess engine built from scratch, and a website to play it, train it and watch 
 | 5 Hawk | A sharper search | 19 million |
 | 6 Owl | A network twice as wide, with separate outputs for each stage of the game | 47.5 million |
 | 7 Falcon | A search with seven new ideas and 19 tuned numbers | 47.5 million (same network as Owl) |
+| 8 Phoenix | A network with 1,024 neurons for each side that also looks at where the king is, trained on public data, and a better search | 40 billion, counting repeats |
 
 ### The fine print
 
-- In the Stockfish games, Delta had 0.3 seconds a move and Stockfish had 0.1. Stockfish was its single-threaded "lite" browser build. The scores show progress between versions, but they aren't an Elo rating for Delta.
+- In the games above, Delta had 0.3 seconds a move and Stockfish had 0.1. Stockfish was its single-threaded "lite" browser build. The scores show progress between versions, but they aren't an Elo rating for Delta.
+- **With equal time, full desktop Stockfish is much stronger than Delta.** Over 400 games, with 8 seconds each plus 0.08 a move and one thread, Phoenix's network scored 19.4%, before a later improvement to how Delta uses its clock. A larger network, with that improvement, scored 21.3% (7 wins, 156 draws, 237 losses). Falcon scored 11.6%. Delta ran as a native program in these games.
+- Games start from a list of balanced openings, and each opening is played from both sides.
 - The 2800, 3000 and 3190 levels are Stockfish's own `UCI_Elo` setting, which weakens it on purpose.
 - With 200 games, each score could be off by 3 to 5 points either way.
 
@@ -57,7 +60,7 @@ Your games stay on your computer. Games against Delta are in `games/`, and every
 
 | Play | Review |
 | --- | --- |
-| ![Playing against Falcon, with Stockfish's best move shown as a green arrow](docs/images/play.png) | ![Reviewing Magnus Carlsen's win over Ding Liren: his queen sacrifice is graded brilliant, and each player's clock shows the time left](docs/images/review.png) |
+| ![Playing against Phoenix, with Stockfish's best move shown as a green arrow](docs/images/play.png) | ![Reviewing Magnus Carlsen's win over Ding Liren: his queen sacrifice is graded brilliant, and each player's clock shows the time left](docs/images/review.png) |
 | Pick any version from its card, and how strong it plays. You can see what Delta thinks and how far ahead it looked. An arrow can show you Stockfish's best move. | Stockfish or Delta rates every move and shows the best one. Move a piece to try a different path: both grade it as you play and show the best reply. |
 
 | Coach | Puzzles |
@@ -101,7 +104,9 @@ Run these in `web`. The website doesn't have to be running. Ctrl+C stops them an
 | The same at full strength, starting from popular openings | `npm run train -- 100 full openings` |
 | Evolve the evaluation weights for 20 rounds | `npm run evolve -- 20` |
 
-In training games, every graded position goes into a notebook, so Delta doesn't repeat its mistakes. When evolving, ten variants of Delta play a tournament, and the best one becomes champion only if it wins a 200-game title match convincingly. If the website is open, reload it afterwards to see the results. To give Delta a better network, make training positions, train on them and run the exam, as below.
+In training games, every graded position goes into a notebook, so Delta doesn't repeat its mistakes. When evolving, ten variants of Delta play a tournament, and the best one becomes champion only if it wins a 200-game title match convincingly. If the website is open, reload it afterwards to see the results.
+
+Evolving mattered for the older versions. Phoenix's network judges almost every position by itself, and the evolved weights are only used when one side has nothing but its king. To make Phoenix stronger, train a better network, as below.
 
 ### Change the engine or train a network
 
@@ -109,26 +114,28 @@ In training games, every graded position goes into a notebook, so Delta doesn't 
 | --- | --- | --- |
 | Rebuild the engine | `npm run brain` in `web` | [Rust](https://rustup.rs) 1.90.0 exactly ([why](docs/decisions/001-commit-the-built-engine-and-network.md)), and `rustup target add wasm32-unknown-unknown` |
 | Test the engine | `cargo test --release` in `engine` | Rust |
-| Make training positions | `npm run lessons` in `web` | [Stockfish](https://stockfishchess.org) on your `PATH` |
-| Train a network | `uv run train_eyes.py --hidden 512` | [uv](https://docs.astral.sh/uv/), and ideally an NVIDIA GPU |
-| Test the new network, and install it if it wins | `npm run exam` in `web` | |
+| Train a network | `cargo run --release -- NAME 1024 400 OUTPUT_FOLDER FILE.binpack...` in `lab/trainer` | Rust, an NVIDIA GPU with CUDA, and [training positions](https://huggingface.co/linrock) in the binpack format |
+| Test the new network, and install it if it wins | `NEW_EYES=OUTPUT_FOLDER/NAME-400/quantised.bin npm run exam` in `web` (use the full path) | |
 | Update the list of openings | `npm run book` in `web` | |
 | Update the endless puzzles | `npm run puzzles` in `web` (downloads about 300 MB) | [zstd](https://facebook.github.io/zstd/) |
 | Play an older version | `npm run match -- rust-1 100` in `web` | |
+| Play Delta in another chess program (UCI) | `cargo run --release --example uci -- ../web/src/lib/phoenix.bin` in `engine` | Rust |
 | Check the website's main file is under 200 KB gzipped | `npm run build`, then `npm run check-size`, in `web` | |
 | Check Delta still loads and plays a legal move | `npm run check-delta` in `web` | |
+
+`npm run lessons` and `train_eyes.py` made the networks up to Falcon's. They're kept to show how, but the current engine can't use the networks they make.
 
 On every push to main, [CI](.github/workflows/ci.yml) runs the engine tests, the last two checks, and checks that `delta.wasm` was rebuilt from the current Rust code.
 
 ## How it works
 
-**Seeing.** Nineteen hand-written rules give a first score: what pieces are worth, king safety, passed pawns and so on. A neural network then corrects it. The network sees the board from both sides (768 inputs to 512 neurons for each side) and has eight sets of outputs, chosen by how many pieces are left. Only what changed is updated after a move, as in Stockfish's NNUE, and the sums use SIMD.
+**Seeing.** A neural network judges the position. It sees the board from both sides, with 1,024 neurons for each, and uses different weights depending on which of eight areas that side's king is in. It has eight outputs, and the number of pieces left decides which one is used. Up to Falcon, nineteen hand-written rules (what pieces are worth, king safety, passed pawns and so on) gave a first score and the network corrected it. Now the rules only help to checkmate a lone king. Only what changed is updated after a move, as in Stockfish's NNUE, and the sums use SIMD.
 
 **Looking ahead.** Delta uses alpha-beta search with iterative deepening. It remembers positions in a transposition table and spends less time on moves that look bad, using late move reductions, null-move pruning, futility pruning and static exchange evaluation. It also learns during the game which quiet moves and captures tend to work, and where its own evaluation tends to be wrong.
 
-**Learning.** Delta plays quick, slightly clumsy games against itself, and Stockfish scores the positions. The network learns to predict those scores. On positions it has never seen, its guess of the winning chances is typically off by about 7 points out of 100 (root mean square error). The hand-written rules alone are off by about 13.5.
+**Learning.** Phoenix's network was trained on positions from games Leela Chess Zero played against itself, each with a score and the result of the game. It saw 40 billion in training, some of them more than once, and learned to predict a mix of the two. Up to Falcon, Delta played quick, slightly clumsy games against itself instead, and Stockfish scored the positions.
 
-Two other things teach it. Stockfish grades Delta's finished games, and the good moves go into a notebook that Delta checks before it starts thinking. The numbers in the hand-written rules were evolved: slightly different Deltas play a tournament, and the best one has to beat the champion to replace it.
+Two other things teach it. Stockfish grades Delta's finished games, and the good moves go into a notebook that Delta checks before it starts thinking. The numbers in the hand-written rules were evolved: slightly different Deltas played a tournament, and the best one had to beat the champion to replace it.
 
 **Proving it.** Chess results are noisy, so changes are measured over hundreds or thousands of games, with each opening played from both sides. For Falcon:
 
@@ -137,12 +144,16 @@ Two other things teach it. Stockfish grades Delta's finished games, and the good
 3. Tuning 19 of the search's numbers over 30,000 games added about 20 more.
 4. In the final 400-game match, at 0.3 seconds a move, Falcon beat Owl 59% to 41%.
 
+Phoenix then beat Falcon 81% to 19% over 200 games at 0.1 seconds a move.
+
 **Openings.** Training games and exams can start from a library of 200 popular openings. They were counted in 1,048,280 [Lichess](https://database.lichess.org) games and checked by Stockfish, so that one side is always half a pawn to a pawn ahead.
 
 ## What I learned
 
 **What helped**
 
+- **Far more data, made by a stronger engine.** This was the biggest change in Phoenix, together with the bigger network that so much data made possible.
+- **Using all the time on the clock.** Delta used to finish its games with about half its time left. Fixing that gained about 32 Elo in timed games.
 - **More training data, up to a point.** Going from 10 to 20 million positions scored about 64% against the old network. Going to 30 and then 40 million won clearly again, by less each time.
 - **A bigger network, once there was enough data for it.** Doubling its width to 512 made no clear difference with 30 million positions, but scored 59% with 50 million.
 - **Separate outputs for each stage of the game.** Together with a squared activation, they scored 58% against the same size of network without them.
@@ -150,7 +161,9 @@ Two other things teach it. Stockfish grades Delta's finished games, and the good
 
 **What didn't**
 
-- **Even more data.** Going from 50 to 65 million positions scored 51.8%, which is too close to call, so that network wasn't used.
+- **An even bigger network, in the browser.** With 9.6 million parameters it judged positions better, but it was too slow. At 0.2 seconds a move in the browser it scored 42.7% against Phoenix's network, so it wasn't used.
+- **Training twice as long.** With the even bigger network, twice the training scored exactly 50% over 800 games.
+- **More of Delta's own data.** Going from 50 to 65 million positions scored 51.8%, which is too close to call, so that network wasn't used.
 - **More evolving.** Another 20 rounds didn't produce a new champion.
 - **Most search ideas.** Twelve of the 19 showed no clear gain, including some that are common in strong engines.
 - **Unbalanced openings.** Starting games with one side slightly ahead was meant to reduce draws. In 1,600 games against Stockfish, half of them from those openings, draws only went from 28% to 26%, which could be luck.
@@ -167,7 +180,8 @@ web/             the website, in React
   src/lib/            playing, training, evolving and grading
   scripts/            making training data, exams and matches
   scripts/opponents/  the older versions of Delta
-train_eyes.py    trains the neural network, in PyTorch
+lab/trainer/     trains the neural network, in Rust
+train_eyes.py    trained the networks up to Falcon's, in PyTorch
 champion.json    the evolved numbers for the hand-written rules
 gamesounds/      the sounds
 docs/decisions/  why some things are the way they are
@@ -176,6 +190,8 @@ docs/decisions/  why some things are the way they are
 
 ## Credits
 
+- Phoenix's training positions come from [Leela Chess Zero](https://lczero.org)'s games, in the [test80 files](https://huggingface.co/linrock) prepared by linrock. They aren't part of this repository.
+- The network is trained with [bullet](https://github.com/jw1912/bullet).
 - [Stockfish](https://stockfishchess.org) (GPL-3.0) grades the games and is the sparring partner. It's installed from npm and isn't part of this repository.
 - [chess.js](https://github.com/jhlywa/chess.js) and [react-chessboard](https://github.com/Clariity/react-chessboard) run the board on the website.
 - Opening names and the games they were counted in come from [Lichess](https://lichess.org), under CC0. The opening book is made from its [chess-openings](https://github.com/lichess-org/chess-openings) list, also CC0.

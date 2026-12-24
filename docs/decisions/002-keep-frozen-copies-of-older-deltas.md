@@ -27,6 +27,6 @@ Its internal name, like `rust-1` or `stages-1`, is saved in games and results, s
 - Rejected: measuring against older versions is how every change is proven
 
 ## Consequences
-- The opponents folder is about 2.7 MB and grows with each version.
+- The opponents folder is about 3.9 MB and grows with each version.
 - Each old version loads only when you pick it, so they don't slow down the page.
 - Renaming an internal name would break saved games and results. Change the display name instead.

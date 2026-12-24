@@ -8,7 +8,7 @@
 // Delta plays quick, slightly clumsy games against itself, some of them starting from
 // positions in your saved games. Full-strength Stockfish then says who's winning in
 // each position. Then, in the main folder, `uv run train_eyes.py` trains
-// the network, and `npm run exam` checks whether it plays better.
+// the network. This made the networks up to Delta 7 Falcon; newer ones come from lab/trainer.
 import { spawn } from 'node:child_process'
 import { createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, truncateSync } from 'node:fs'
 import { availableParallelism, freemem } from 'node:os'

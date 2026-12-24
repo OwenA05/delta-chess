@@ -2,9 +2,12 @@
 
     uv run train_eyes.py
 
+This made the networks up to Delta 7 Falcon. The current engine can't use them: newer
+ones come from lab/trainer.
+
 A small neural network looks at each practice board and learns what Delta's own 19
 numbers get wrong about it, so that the two together agree with Stockfish. The result
-is lessons/new-eyes.json. `npm run exam` in web/ then checks whether it plays better.
+is lessons/new-eyes.json.
 """
 
 import argparse
