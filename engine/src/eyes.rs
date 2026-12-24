@@ -452,9 +452,8 @@ const DARK_SQUARES: u64 = 0xaa55_aa55_aa55_aa55;
 mod tests {
     use super::*;
 
-    /// Whatever moves led to a board, the network must see the same as when it looks at it fresh.
-    #[test]
-    fn keeps_up_with_every_move() {
+    /// Makes eyes with a small network of random numbers.
+    fn random_eyes() -> impl Fn() -> Eyes {
         let hidden = 16;
         let mut seed = 1u32;
         let mut numbers = Vec::new();
@@ -464,7 +463,43 @@ mod tests {
         }
         let bytes: &'static [u8] = unsafe { numbers.leak().align_to().1 };
         let weights = unsafe { std::mem::zeroed::<Weights>() };
-        let new = || Eyes::new(weights, Network::read(bytes));
+        move || Eyes::new(weights, Network::read(bytes))
+    }
+
+    /// Every kind of move changes what the network sees in its own way.
+    #[test]
+    fn keeps_up_with_each_kind_of_move() {
+        let new = random_eyes();
+        for (kind, fen, from, to, promotion) in [
+            ("quiet move", "4k3/8/8/8/8/8/4P3/4K1N1 w - - 0 1", 6, 21, 0),
+            ("capture", "4k3/8/8/8/8/5p2/4P3/4K1N1 w - - 0 1", 6, 21, 0),
+            ("castling short", "4k3/8/8/8/8/8/8/4K2R w K - 0 1", 4, 6, 0),
+            ("castling long", "r3k3/8/8/8/8/8/8/4K3 b q - 0 1", 60, 58, 0),
+            ("en passant", "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", 36, 43, 0),
+            ("promotion", "8/P3k3/8/8/8/8/8/4K3 w - - 0 1", 48, 56, QUEEN),
+            ("promotion with a capture", "1r6/P3k3/8/8/8/8/8/4K3 w - - 0 1", 48, 57, KNIGHT),
+            ("king to the other half", "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", 4, 3, 0),
+        ] {
+            let board = Board::from_fen(fen).unwrap();
+            let moves = board.moves(false);
+            let step = moves.as_slice().iter().find(|step| (step.from(), step.to(), step.promotion()) == (from, to, promotion));
+            let (next, changes) = board.play(*step.expect(kind)).expect(kind);
+            let (mut eyes, mut fresh) = (new(), new());
+            eyes.start(&board);
+            eyes.after(1, &changes);
+            fresh.start(&next);
+            for side in [WHITE, BLACK] {
+                eyes.catch_up(&next, 1, side);
+                assert_eq!(eyes.seen[(2 + side) * 16..][..16], fresh.seen[side * 16..][..16], "{kind}");
+            }
+        }
+    }
+
+    /// Whatever moves led to a board, the network must see the same as when it looks at it fresh.
+    #[test]
+    fn keeps_up_with_every_move() {
+        let new = random_eyes();
+        let mut seed = 1u32;
         let mut eyes = new();
         for fen in [
             "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",

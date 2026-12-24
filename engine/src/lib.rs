@@ -72,7 +72,8 @@ pub unsafe extern "C" fn set_up(
     std::str::from_utf8(fen).is_ok_and(|fen| brain.set_up(fen, moves))
 }
 
-/// Writes the move to `answer`. Returns false if there are no moves.
+/// Writes the move to `answer`. Returns false if there are no moves. With `go_on`, it goes on
+/// from where the last look at this board stopped.
 #[unsafe(no_mangle)]
 pub extern "C" fn think(
     brain: &mut Brain,
@@ -81,8 +82,9 @@ pub extern "C" fn think(
     positions: u32,
     flexible: bool,
     luck: u32,
+    go_on: bool,
 ) -> bool {
-    let found = brain.think(&Limits { think_ms, positions, flexible, luck });
+    let found = brain.think(&Limits { think_ms, positions, flexible, luck, go_on });
     if let Some(found) = found {
         *answer = found;
     }

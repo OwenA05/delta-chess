@@ -83,7 +83,7 @@ fn main() {
                     (f64::INFINITY, false)
                 };
                 let began = std::time::Instant::now();
-                match brain.think(&Limits { think_ms, positions, flexible, luck: 0 }) {
+                match brain.think(&Limits { think_ms, positions, flexible, luck: 0, go_on: false }) {
                     Some(answer) => {
                         let seconds = began.elapsed().as_secs_f64();
                         println!(

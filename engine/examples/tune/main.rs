@@ -54,7 +54,7 @@ fn play(players: &mut [Brain; 2], fen: &str, white: bool, positions: u32) -> i32
         if player.repeats() >= 3 || player.board.half_moves >= 100 || army == 2 {
             return 0;
         }
-        let limits = Limits { think_ms: f64::INFINITY, positions, flexible: false, luck: 0 };
+        let limits = Limits { think_ms: f64::INFINITY, positions, flexible: false, luck: 0, go_on: false };
         let Some(answer) = player.think(&limits) else {
             return if player.board.in_check() { -mine } else { 0 };
         };

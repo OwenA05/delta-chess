@@ -127,10 +127,11 @@ function makeBridge(rust, ownNetwork) {
       // Thinks for `thinkMs`, or until it has looked at `maxPositions`, which is fairer when
       // two Deltas are being compared. With `flexible`, easy moves take less time and hard
       // ones more. `lucky` adds some luck in the opening, so games aren't all the same.
-      think: (chess, { thinkMs = Infinity, maxPositions = 0xffffffff, flexible = false, lucky = false }) => {
+      // `goOn` goes on from where the last look at this board stopped. The oldest brains ignore it.
+      think: (chess, { thinkMs = Infinity, maxPositions = 0xffffffff, flexible = false, lucky = false, goOn = false }) => {
         setUp(chess)
         const luck = lucky ? 1 + Math.floor(Math.random() * 0xfffffffe) : 0
-        if (!rust.think(brain, room, thinkMs, maxPositions, flexible, luck)) {
+        if (!rust.think(brain, room, thinkMs, maxPositions, flexible, luck, goOn)) {
           throw new Error('There are no moves to choose from.')
         }
         const [move, depth, score, positions] = new Int32Array(rust.memory.buffer, room, 4)

@@ -26,7 +26,7 @@ const START: Weights = Weights {
 };
 
 fn limits(positions: u32) -> Limits {
-    Limits { think_ms: f64::INFINITY, positions, flexible: false, luck: 0 }
+    Limits { think_ms: f64::INFINITY, positions, flexible: false, luck: 0, go_on: false }
 }
 
 /// Plays both sides, remembering everything, and returns how many moves White needed.
@@ -75,4 +75,27 @@ fn finishes_with_bishop_and_knight() {
     ] {
         assert!(moves_to_win(fen) < 50);
     }
+}
+
+#[test]
+fn thinking_ahead_goes_on_from_where_it_stopped() {
+    let fen = "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3";
+    let depth_after = |turns: u32, positions: u32, go_on: bool| {
+        let mut brain = Brain::new(Eyes::new(START, None), 1 << 16);
+        assert!(brain.set_up(fen, &[]));
+        (0..turns).map(|_| brain.think(&Limits { go_on, ..limits(positions) }).unwrap().depth).last().unwrap()
+    };
+    let at_once = depth_after(1, 800_000, false);
+    assert!(depth_after(40, 20_000, true) >= at_once - 1, "it lost its place");
+    assert!(depth_after(40, 20_000, true) > depth_after(40, 20_000, false), "it's no better than starting again");
+}
+
+#[test]
+fn a_new_board_is_a_new_start() {
+    let mut brain = Brain::new(Eyes::new(START, None), 1 << 16);
+    assert!(brain.set_up("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", &[]));
+    brain.think(&Limits { go_on: true, ..limits(50_000) });
+    assert!(brain.set_up("4k3/4p3/8/8/8/8/8/4K3 b - - 0 1", &[]));
+    let answer = brain.think(&Limits { go_on: true, ..limits(1000) }).unwrap();
+    assert!(brain.board.moves(false).as_slice().contains(&Move(answer.step as u16)));
 }

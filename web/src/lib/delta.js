@@ -28,10 +28,9 @@ export async function createDelta(weights = ORIGINAL_WEIGHTS, { network, shelves
     chooseWeakly: (chess, level) => chooseWeakly(brain, chess, level),
     // Judges a position for a game review. See delta-review.js.
     review: (fen) => reviewPosition(brain, fen),
-    // Thinks ahead during the opponent's turn. All that's kept is the memory.
-    thinkAhead: (chess, thinkMs) => {
-      brain.think(chess, { thinkMs })
-    },
+    // Thinks ahead during the opponent's turn. Call it again and it goes on where it stopped.
+    // All that's kept for the next move is the memory.
+    thinkAhead: (chess, thinkMs) => brain.think(chess, { thinkMs, goOn: true }),
     destroy: brain.destroy,
   }
 }

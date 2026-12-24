@@ -163,6 +163,17 @@ pub struct Limits {
     pub flexible: bool,
     /// A random number to pick the opening luck with, or 0 for none.
     pub luck: u32,
+    /// Go on from where the last look at this same board stopped, instead of starting again.
+    /// For thinking ahead in many short turns.
+    pub go_on: bool,
+}
+
+/// Where thinking ahead stopped, so it can go on from there.
+struct Unfinished {
+    game: Vec<u64>,
+    order: Vec<Move>, // the most promising first
+    answer: Answer,
+    depth: i32, // the last one that was finished
 }
 
 #[derive(Clone, Copy, Default, Debug)]
@@ -183,6 +194,7 @@ pub struct Brain {
     pub board: Board,
     game: Vec<u64>, // the key of every position so far in the real game
     search: Search,
+    unfinished: Option<Unfinished>,
     glance: Box<[[i32; 64]; 64]>,
     pub t: Tunes,
 }
@@ -258,6 +270,7 @@ impl Brain {
                 max_positions: 0,
                 deadline: 0.0,
             },
+            unfinished: None,
             glance: Box::new([[0; 64]; 64]),
             t: USUAL,
         };
@@ -279,6 +292,7 @@ impl Brain {
 
     /// Forget everything, ready for a new game.
     pub fn forget(&mut self) {
+        self.unfinished = None;
         self.memory.forget();
         self.search.follow.fill(0);
         self.search.corrections.fill(0);
@@ -323,18 +337,21 @@ impl Brain {
     pub fn think(&mut self, limits: &Limits) -> Option<Answer> {
         let began = now();
         let board = self.board;
+        let unfinished = self.unfinished.take().filter(|last| limits.go_on && last.game == self.game);
         self.search.path.clear();
-        self.search.killers.fill([Move::NONE; 2]);
-        let fade = self.t.fade;
-        // What worked last time probably still does, but let it fade.
-        self.search.history.as_flattened_mut().as_flattened_mut().as_flattened_mut().iter_mut().for_each(|n| *n = *n * fade / 256);
+        if unfinished.is_none() {
+            self.search.killers.fill([Move::NONE; 2]);
+            let fade = self.t.fade;
+            // What worked last time probably still does, but let it fade.
+            self.search.history.as_flattened_mut().as_flattened_mut().as_flattened_mut().iter_mut().for_each(|n| *n = *n * fade / 256);
+            self.search.near.fill(0);
+            self.memory.grow_older();
+        }
         self.search.excluded.fill(Move::NONE);
-        self.search.near.fill(0);
         self.search.less.fill(0);
         self.search.positions = 0;
         self.search.max_positions = limits.positions;
         self.search.deadline = began + limits.think_ms * if limits.flexible { LONGEST } else { 1.0 };
-        self.memory.grow_older();
         self.eyes.start(&board);
         self.search.threats[0] = if self.t.danger > 0 { attacked(&board) } else { 0 };
         self.search.calms[0] = if board.in_check() { 0 } else { self.calm(&board, 0, None).1 };
@@ -354,9 +371,18 @@ impl Brain {
         let mut answer = Answer { step: choices.first()?.0.0 as i32, ..Answer::default() };
         let mut steady = 0; // how many looks in a row have liked the same move
         let mut last_score = -ENDLESS;
+        let mut finished = 0; // the last depth that was
+        if let Some(last) = unfinished {
+            for (i, &step) in last.order.iter().enumerate() {
+                if let Some(at) = choices[i..].iter().position(|choice| choice.0 == step) {
+                    choices[i..=i + at].rotate_right(1);
+                }
+            }
+            (answer, finished) = (last.answer, last.depth);
+        }
 
         // Look one move ahead, then two, then three... until time runs out.
-        'deeper: for depth in 1..=MAX_DEPTH {
+        'deeper: for depth in finished + 1..=MAX_DEPTH {
             if choices.len() == 1 {
                 break;
             }
@@ -417,6 +443,7 @@ impl Brain {
                     break 'window;
                 }
             }
+            finished = depth;
             // A forced checkmate. Memory can know of a slow one long before we've looked far
             // enough to rule out a quicker one, and always settling for that would let the
             // enemy king run around forever.
@@ -434,6 +461,10 @@ impl Brain {
             }
         }
         answer.positions = self.search.positions as i32;
+        if limits.go_on {
+            let order = choices.iter().map(|choice| choice.0).collect();
+            self.unfinished = Some(Unfinished { game: self.game.clone(), order, answer, depth: finished });
+        }
         Some(answer)
     }
 
