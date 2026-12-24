@@ -150,6 +150,7 @@ tunes! {
     good_trades = 0, 0, 1;
     glance_again = 0, 0, 1;
     worse_too = 0, 0, 1;
+    pace = 200, 25, 500;
     start_twice = 0, 0, 1;
     late_deep = 0, 0, 1;
 }
@@ -426,7 +427,7 @@ impl Brain {
                 steady = if choices[0].0 == first { steady + 1 } else { 0 };
                 let worse = last_score - alpha > WORSE;
                 last_score = alpha;
-                let planned = limits.think_ms * easiness(steady) * if worse { EXTRA } else { 1.0 };
+                let planned = limits.think_ms * easiness(steady) * if worse { EXTRA } else { 1.0 } * self.t.pace as f64 / 100.0;
                 if now() - began > planned * WORTH_STARTING {
                     break;
                 }
