@@ -4,7 +4,7 @@
 //!
 //! One superbatch is about 100 million positions. RESULT_FROM and RESULT_TO say how much
 //! the result of the game counts, from the start of training to the end. The rest is the
-//! score of the position. FLAT=1 leaves out the two small layers near the end.
+//! score of the position.
 //! START is an earlier network to go on from (its optimiser_state/weights.bin), and RATE
 //! is how fast to learn at first.
 use bullet_lib::{
@@ -29,8 +29,6 @@ use sfbinpack::{
 };
 
 const STAGES: usize = 8;
-const MIDDLE: usize = 16;
-const LAST: usize = 32;
 
 // Which set of weights is used for each square of the king. The board is mirrored so
 // that the king is always on files a to d.
@@ -69,8 +67,7 @@ fn main() {
     let superbatches: usize = superbatches.parse().unwrap();
     let files: Vec<&str> = files.iter().map(String::as_str).collect();
 
-    let flat = setting("FLAT", 0.0) > 0.0;
-    let mut format = vec![
+    let format = [
         SavedFormat::id("l0w")
             .transform(|store, weights| {
                 let shared = store.get("l0f").values.f32().repeat(AREAS);
@@ -79,23 +76,9 @@ fn main() {
             .round()
             .quantise::<i16>(255),
         SavedFormat::id("l0b").round().quantise::<i16>(255),
+        SavedFormat::id("l1w").round().quantise::<i16>(64).transpose(),
+        SavedFormat::id("l1b").round().quantise::<i16>(255 * 64),
     ];
-    format.extend(if flat {
-        vec![
-            SavedFormat::id("l1w").round().quantise::<i16>(64).transpose(),
-            SavedFormat::id("l1b").round().quantise::<i16>(255 * 64),
-        ]
-    } else {
-        // Only the big layers are rounded. The rest are quick enough as they are.
-        vec![
-            SavedFormat::id("l1w").transpose().round().quantise::<i8>(64),
-            SavedFormat::id("l1b"),
-            SavedFormat::id("l2w").transpose(),
-            SavedFormat::id("l2b"),
-            SavedFormat::id("l3w").transpose(),
-            SavedFormat::id("l3b"),
-        ]
-    });
 
     let mut trainer = ValueTrainerBuilder::default()
         .dual_perspective()
@@ -110,34 +93,17 @@ fn main() {
             let mut l0 = builder.new_affine("l0", 768 * AREAS, hidden);
             l0.init_with_effective_input_size(32);
             l0.weights = l0.weights + shared.repeat(AREAS);
-            if flat {
-                let l1 = builder.new_affine("l1", 2 * hidden, STAGES);
-                let own = l0.forward(own).screlu();
-                let theirs = l0.forward(theirs).screlu();
-                return l1.forward(own.concat(theirs)).select(stage);
-            }
-            let l1 = builder.new_affine("l1", hidden, STAGES * MIDDLE);
-            let l2 = builder.new_affine("l2", MIDDLE, STAGES * LAST);
-            let l3 = builder.new_affine("l3", LAST, STAGES);
+            let l1 = builder.new_affine("l1", 2 * hidden, STAGES);
 
-            // Multiplying one half of what a side sees by the other lets the network say "this
-            // and that together"
-            let half = |input, from, to| l0.slice(from, to).forward(input).crelu();
-            let own = half(own, 0, hidden / 2) * half(own, hidden / 2, hidden);
-            let theirs = half(theirs, 0, hidden / 2) * half(theirs, hidden / 2, hidden);
-            let middle = l1.forward(own.concat(theirs)).select(stage).screlu();
-            let last = l2.forward(middle).select(stage).screlu();
-            l3.forward(last).select(stage)
+            let own = l0.forward(own).screlu();
+            let theirs = l0.forward(theirs).screlu();
+            l1.forward(own.concat(theirs)).select(stage)
         });
 
     // Two weights are added together, so each has to stay smaller to fit the saved numbers
     let clip = AdamWParams { max_weight: 0.99, min_weight: -0.99, ..Default::default() };
     trainer.optimiser.set_params_for_weight("l0w", clip);
     trainer.optimiser.set_params_for_weight("l0f", clip);
-    if !flat {
-        // These have to fit in one byte each
-        trainer.optimiser.set_params_for_weight("l1w", clip);
-    }
 
     if let Ok(start) = std::env::var("START") {
         trainer.optimiser.load_weights_from_file(&start).unwrap();
@@ -153,7 +119,7 @@ fn main() {
             start_superbatch: 1,
             end_superbatch: superbatches,
         },
-        wdl_scheduler: wdl::LinearWDL { start: setting("RESULT_FROM", 0.2), end: setting("RESULT_TO", 0.4) },
+        wdl_scheduler: wdl::LinearWDL { start: setting("RESULT_FROM", 0.05), end: setting("RESULT_TO", 0.25) },
         lr_scheduler: lr::CosineDecayLR {
             initial_lr: rate,
             final_lr: rate * 0.3f32.powi(5),

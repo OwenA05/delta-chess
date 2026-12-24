@@ -33,7 +33,7 @@ let loading
 export const loadBrain = () =>
   (loading ??= Promise.all([
     load(new URL('./delta.wasm', import.meta.url)),
-    read(new URL('./phoenix.bin', import.meta.url)), // the neural network. See lab/pack.py
+    read(new URL('./phoenix.bin', import.meta.url)), // the neural network. Trained by lab/trainer
   ]).then(([rust, network]) => makeBridge(rust, network)))
 
 const unpack = (text) =>

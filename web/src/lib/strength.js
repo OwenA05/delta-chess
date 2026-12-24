@@ -9,13 +9,13 @@
 const LEVELS = {
   1: { positions: 300, luck: 260, rating: 550 },
   2: { positions: 300, luck: 140, rating: 850 },
-  3: { positions: 300, luck: 95, rating: 1000 },
-  4: { positions: 300, luck: 60, rating: 1150 },
-  5: { positions: 500, luck: 35, rating: 1400 },
-  6: { positions: 800, luck: 25, rating: 1550 },
-  7: { positions: 1500, luck: 15, rating: 1900 },
-  8: { positions: 3000, luck: 8, rating: 2200 },
-  9: { positions: 10_000, luck: 3, rating: 2450 },
+  3: { positions: 300, luck: 95, rating: 1100 },
+  4: { positions: 300, luck: 60, rating: 1300 },
+  5: { positions: 500, luck: 35, rating: 1500 },
+  6: { positions: 800, luck: 25, rating: 1650 },
+  7: { positions: 1500, luck: 15, rating: 2000 },
+  8: { positions: 3000, luck: 8, rating: 2250 },
+  9: { positions: 10_000, luck: 3, rating: 2500 },
 }
 export const FULL_LEVEL = 10 // Delta at its best, with nothing held back
 
