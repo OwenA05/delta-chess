@@ -86,7 +86,7 @@ export default function App() {
           {tabButton('puzzles', 'Puzzles')}
           {tabButton('review', 'Review')}
           {tabButton('coach', 'Coach')}
-          {tabButton('delta', 'Delta', 'falcon')}
+          {tabButton('delta', 'Delta', 'phoenix')}
           <Settings dialog={settings} />
         </nav>
       </header>

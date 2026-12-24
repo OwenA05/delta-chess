@@ -63,11 +63,15 @@ const KING_AREAS: [usize; 32] = [
 ];
 const AREAS: usize = 8;
 const STAGES: usize = 8;
-// What counts as 1 in the numbers of each layer.
+const MIDDLE: usize = 16;
+const LAST: usize = 32;
+// What counts as 1 in the rounded numbers of the first two layers.
 const WHOLE: i32 = 255;
-const WHOLE_COMPARE: i32 = 64;
+const WHOLE_COMPARE: i32 = 128;
+/// What counts as 1 after two of the first layer's numbers are multiplied, see `multiply`.
+const WHOLE_PAIR: f32 = (WHOLE * WHOLE) as f32 / 512.0;
 /// Turns the network's answer into hundredths of a pawn.
-const SCALE: i64 = 272;
+const SCALE: f32 = 272.0;
 
 /// The learned network, as saved by lab/trainer. It only points into the file, so many
 /// Deltas can share one.
@@ -76,28 +80,47 @@ pub struct Network {
     hidden: usize,
     look: &'static [i16], // for each king area, 768 rows of `hidden`
     look_start: &'static [i16],
-    /// One set of numbers for each stage of the game, from few pieces left to many.
-    /// Each has the mover's half, then the other side's.
-    compare: &'static [i16],
-    compare_start: &'static [i16],
+    /// The later layers have one set of numbers for each stage of the game, from few pieces
+    /// left to many.
+    compare: &'static [i8], // for each stage, `MIDDLE` rows of `hidden`
+    compare_start: &'static [f32],
+    combine: &'static [f32], // for each stage, `LAST` rows of `MIDDLE`
+    combine_start: &'static [f32],
+    decide: &'static [f32],
+    decide_start: &'static [f32],
 }
 
 impl Network {
     /// Reads a trained network, or `None` if the file has the wrong size.
     pub fn read(bytes: &'static [u8]) -> Option<Network> {
-        // Safe because any two bytes make a number. `before` is only empty if it's aligned.
-        let (before, numbers, _) = unsafe { bytes.align_to::<i16>() };
-        let each = 768 * AREAS + 1 + 2 * STAGES;
-        let hidden = numbers.len().checked_sub(STAGES)? / each;
+        const LATER: usize = 4 * STAGES * (MIDDLE + LAST * MIDDLE + LAST + LAST + 1);
+        let each = 2 * (768 * AREAS + 1) + STAGES * MIDDLE;
+        let hidden = bytes.len().checked_sub(LATER)? / each;
+        let used = hidden * each + LATER;
         // The trainer fills up the end of the file to a multiple of 64 bytes.
-        let used = hidden * each + STAGES;
-        if !before.is_empty() || hidden == 0 || hidden % 16 != 0 || numbers.len() - used >= 32 {
+        if bytes.as_ptr() as usize % 4 != 0 || hidden == 0 || hidden % 128 != 0 || bytes.len() - used >= 64 {
             return None;
         }
-        let (look, rest) = numbers.split_at(768 * AREAS * hidden);
-        let (look_start, rest) = rest.split_at(hidden);
-        let (compare, rest) = rest.split_at(2 * STAGES * hidden);
-        Some(Network { hidden, look, look_start, compare, compare_start: &rest[..STAGES] })
+        let mut rest = bytes;
+        let mut take = |size: usize| {
+            let (taken, left) = rest.split_at(size);
+            rest = left;
+            taken
+        };
+        // Safe because any bytes make a number, and everything is where it should be for its size.
+        unsafe {
+            Some(Network {
+                hidden,
+                look: take(2 * 768 * AREAS * hidden).align_to().1,
+                look_start: take(2 * hidden).align_to().1,
+                compare: take(STAGES * MIDDLE * hidden).align_to().1,
+                compare_start: take(4 * STAGES * MIDDLE).align_to().1,
+                combine: take(4 * STAGES * LAST * MIDDLE).align_to().1,
+                combine_start: take(4 * STAGES * LAST).align_to().1,
+                decide: take(4 * STAGES * LAST).align_to().1,
+                decide_start: take(4 * STAGES).align_to().1,
+            })
+        }
     }
 
     /// The network's numbers for one piece, as seen by a side with its king in this `place`.
@@ -122,10 +145,38 @@ impl Place {
     }
 }
 
+/// A list that starts at a multiple of 64 bytes, which is how much a processor reads at once.
+#[derive(Clone)]
+struct Aligned<T>(Vec<Line>, std::marker::PhantomData<T>);
+
+#[derive(Clone, Copy)]
+#[repr(C, align(64))]
+struct Line([u8; 64]);
+
+impl<T> Aligned<T> {
+    fn new(length: usize) -> Aligned<T> {
+        Aligned(vec![Line([0; 64]); (length * size_of::<T>()).div_ceil(64)], std::marker::PhantomData)
+    }
+}
+
+// Safe because it's only used for whole numbers, and any bytes make one.
+impl<T> std::ops::Deref for Aligned<T> {
+    type Target = [T];
+    fn deref(&self) -> &[T] {
+        unsafe { std::slice::from_raw_parts(self.0.as_ptr().cast(), self.0.len() * 64 / size_of::<T>()) }
+    }
+}
+
+impl<T> std::ops::DerefMut for Aligned<T> {
+    fn deref_mut(&mut self) -> &mut [T] {
+        unsafe { std::slice::from_raw_parts_mut(self.0.as_mut_ptr().cast(), self.0.len() * 64 / size_of::<T>()) }
+    }
+}
+
 /// The last board one side saw with its king in one place. The next one is probably similar.
 #[derive(Clone)]
 struct Remembered {
-    seen: Vec<i16>,
+    seen: Aligned<i16>,
     kinds: [u64; 6],
     colors: [u64; 2],
 }
@@ -136,11 +187,14 @@ pub struct Eyes {
     network: Option<Network>,
     // What the network sees, for each imagined move on the way to the current board:
     // `hidden` numbers from White's side, then from Black's.
-    seen: Vec<i16>,
+    seen: Aligned<i16>,
     // Many imagined moves are never looked at, so only remember what changed until someone asks.
     waiting: Vec<Option<Changes>>, // `None` for a skipped turn
     ready: Vec<[bool; 2]>, // whether `seen` is up to date, for each side
     remembered: Vec<Remembered>, // for each side, mirrored or not, and king area
+    compare: Vec<Compare>, // `network.compare`, in the order that's quickest to use
+    combine: Vec<[f32; LAST]>, // `network.combine`, with rows and columns swapped
+    pairs: Aligned<u8>, // room for `multiply`
 }
 
 /// How many moves deep the imagination can ever go, trades included.
@@ -156,12 +210,19 @@ impl Eyes {
                 }
             }
         }
-        let (mut seen, mut remembered) = (Vec::new(), Vec::new());
+        let (mut seen, mut remembered, mut compare, mut combine, mut pairs) = (Aligned::new(0), Vec::new(), Vec::new(), Vec::new(), Aligned::new(0));
         if let Some(net) = &network {
-            seen = vec![0; net.hidden * 2 * (DEEPEST + 1)];
-            remembered = vec![Remembered { seen: net.look_start.to_vec(), kinds: [0; 6], colors: [0; 2] }; 4 * AREAS];
+            seen = Aligned::new(net.hidden * 2 * (DEEPEST + 1));
+            let mut empty = Aligned::new(net.hidden);
+            empty.copy_from_slice(net.look_start);
+            remembered = vec![Remembered { seen: empty, kinds: [0; 6], colors: [0; 2] }; 4 * AREAS];
+            compare = net.compare.chunks_exact(MIDDLE * net.hidden).flat_map(|stage| in_order(stage, net.hidden)).collect();
+            for stage in net.combine.chunks_exact(LAST * MIDDLE) {
+                combine.extend((0..MIDDLE).map(|column| std::array::from_fn::<f32, LAST, _>(|row| stage[row * MIDDLE + column])));
+            }
+            pairs = Aligned::new(net.hidden);
         }
-        Eyes { weights, worth, network, seen, waiting: vec![None; DEEPEST + 1], ready: vec![[false; 2]; DEEPEST + 1], remembered }
+        Eyes { weights, worth, network, seen, waiting: vec![None; DEEPEST + 1], ready: vec![[false; 2]; DEEPEST + 1], remembered, compare, combine, pairs }
     }
 
     /// Looks at a whole new board. `after` is for the moves imagined from there.
@@ -256,10 +317,32 @@ impl Eyes {
         let Some(net) = &self.network else { return 0 };
         let (white, black) = self.seen[height * net.hidden * 2..][..net.hidden * 2].split_at(net.hidden);
         let (mine, theirs) = if board.turn == WHITE { (white, black) } else { (black, white) };
+        multiply(mine, &mut self.pairs[..net.hidden / 2]);
+        multiply(theirs, &mut self.pairs[net.hidden / 2..]);
+
         let stage = (board.occupied().count_ones() as usize - 2) * STAGES / 32;
-        let (compare_mine, compare_theirs) = net.compare[stage * net.hidden * 2..][..net.hidden * 2].split_at(net.hidden);
-        let total = (total(mine, compare_mine) + total(theirs, compare_theirs)) / WHOLE + net.compare_start[stage] as i32;
-        (total as i64 * SCALE / (WHOLE * WHOLE_COMPARE) as i64) as i32
+        let size = net.hidden / GROUP;
+        let totals = total(&self.pairs, &self.compare[stage * size..][..size]);
+        let mut middle = [0.0; MIDDLE];
+        for ((middle, total), start) in middle.iter_mut().zip(totals).zip(&net.compare_start[stage * MIDDLE..]) {
+            *middle = squash(total as f32 / (WHOLE_PAIR * WHOLE_COMPARE as f32) + start);
+        }
+        // One column at a time, because a processor can work on a whole column at once.
+        let mut last = [0.0; LAST];
+        last.copy_from_slice(&net.combine_start[stage * LAST..][..LAST]);
+        for (middle, column) in middle.iter().zip(&self.combine[stage * MIDDLE..]) {
+            for (last, matters) in last.iter_mut().zip(column) {
+                *last += middle * matters;
+            }
+        }
+        let mut sums = [0.0; 8];
+        for (last, matters) in last.chunks_exact(8).zip(net.decide[stage * LAST..][..LAST].chunks_exact(8)) {
+            for i in 0..8 {
+                sums[i] += squash(last[i]) * matters[i];
+            }
+        }
+        let answer = sums.iter().sum::<f32>() + net.decide_start[stage];
+        (answer * SCALE) as i32
     }
 
     /// The simple rules alone.
@@ -375,45 +458,191 @@ fn subtract(seen: &mut [i16], row: &[i16]) {
     }
 }
 
-// Each number is limited to 0..WHOLE and squared, so strong signs count for much more, then
-// multiplied by how much it matters. A number times how much it matters still fits in 16 bits.
+/// Limits a number to between 0 and 1, then squares it.
+fn squash(number: f32) -> f32 {
+    let number = if number > 0.0 { number } else { 0.0 };
+    let number = if number < 1.0 { number } else { 1.0 };
+    number * number
+}
 
+/// Limits what one side sees to 0..WHOLE, then multiplies the first half by the second.
+/// Divided by 512, the answers are at most 127.
 #[cfg(all(target_arch = "x86_64", target_feature = "avx2"))]
-fn total(seen: &[i16], compare: &[i16]) -> i32 {
+fn multiply(seen: &[i16], pairs: &mut [u8]) {
     use core::arch::x86_64::*;
+    let (first, second) = seen.split_at(seen.len() / 2);
+    // Safe because this processor has these instructions, and each piece is as long as it reads.
     unsafe {
         let (nothing, most) = (_mm256_setzero_si256(), _mm256_set1_epi16(WHOLE as i16));
-        let mut sum = _mm256_setzero_si256();
-        for (seen, compare) in seen.chunks_exact(16).zip(compare.chunks_exact(16)) {
-            let (seen, compare) = (_mm256_loadu_si256(seen.as_ptr().cast()), _mm256_loadu_si256(compare.as_ptr().cast()));
-            let value = _mm256_min_epi16(_mm256_max_epi16(seen, nothing), most);
-            sum = _mm256_add_epi32(sum, _mm256_madd_epi16(_mm256_mullo_epi16(value, compare), value));
+        let limit = |numbers: *const i16| _mm256_min_epi16(_mm256_max_epi16(_mm256_loadu_si256(numbers.cast()), nothing), most);
+        for ((pairs, first), second) in pairs.chunks_exact_mut(32).zip(first.chunks_exact(32)).zip(second.chunks_exact(32)) {
+            // Multiplies and divides by 2^16, which is 2^9 after making one side 2^7 bigger
+            let part = |i: usize| {
+                _mm256_mulhi_epi16(_mm256_slli_epi16::<7>(limit(first.as_ptr().add(i))), limit(second.as_ptr().add(i)))
+            };
+            let mixed = _mm256_packus_epi16(part(0), part(16));
+            _mm256_storeu_si256(pairs.as_mut_ptr().cast(), _mm256_permute4x64_epi64::<0b11_01_10_00>(mixed));
         }
-        let mut parts = [0i32; 8];
-        _mm256_storeu_si256(parts.as_mut_ptr().cast(), sum);
-        parts.iter().sum()
     }
 }
 
-#[cfg(not(any(target_arch = "wasm32", target_feature = "avx2")))]
-fn total(seen: &[i16], compare: &[i16]) -> i32 {
-    let square = |number: i16| (number as i32).clamp(0, WHOLE).pow(2);
-    seen.iter().zip(compare).map(|(&number, &matters)| square(number) * matters as i32).sum()
-}
-
-/// The same, 8 numbers at a time.
 #[cfg(target_arch = "wasm32")]
-fn total(seen: &[i16], compare: &[i16]) -> i32 {
+fn multiply(seen: &[i16], pairs: &mut [u8]) {
     use core::arch::wasm32::*;
-    let (nothing, most) = (i16x8_splat(0), i16x8_splat(WHOLE as i16));
-    let mut sum = i32x4_splat(0);
-    for (seen, compare) in seen.chunks_exact(8).zip(compare.chunks_exact(8)) {
-        // Safe because both really are 8 numbers long.
-        let (seen, compare) = unsafe { (v128_load(seen.as_ptr().cast()), v128_load(compare.as_ptr().cast())) };
-        let value = i16x8_min(i16x8_max(seen, nothing), most);
-        sum = i32x4_add(sum, i32x4_dot_i16x8(i16x8_mul(value, compare), value));
+    let (first, second) = seen.split_at(seen.len() / 2);
+    let limit = |numbers: &[i16]| {
+        let numbers = unsafe { v128_load(numbers.as_ptr().cast()) };
+        i16x8_min(i16x8_max(numbers, i16x8_splat(0)), i16x8_splat(WHOLE as i16))
+    };
+    for ((pairs, first), second) in pairs.chunks_exact_mut(16).zip(first.chunks_exact(16)).zip(second.chunks_exact(16)) {
+        let part = |i: usize| u16x8_shr(i16x8_mul(limit(&first[i..i + 8]), limit(&second[i..i + 8])), 9);
+        unsafe { v128_store(pairs.as_mut_ptr().cast(), u8x16_narrow_i16x8(part(0), part(8))) };
     }
-    i32x4_extract_lane::<0>(sum) + i32x4_extract_lane::<1>(sum) + i32x4_extract_lane::<2>(sum) + i32x4_extract_lane::<3>(sum)
+}
+
+#[cfg(not(any(target_arch = "wasm32", all(target_arch = "x86_64", target_feature = "avx2"))))]
+fn multiply(seen: &[i16], pairs: &mut [u8]) {
+    let (first, second) = seen.split_at(seen.len() / 2);
+    for ((pair, first), second) in pairs.iter_mut().zip(first).zip(second) {
+        let (first, second) = ((*first).clamp(0, WHOLE as i16) as u16, (*second).clamp(0, WHOLE as i16) as u16);
+        *pair = (first as u32 * second as u32 >> 9) as u8;
+    }
+}
+
+// Most of the numbers from `multiply` are 0, and can be skipped. They're looked at a few at a
+// time, because a processor can multiply those and add them up in one go.
+
+/// How many numbers next to each other are looked at together.
+#[cfg(not(target_arch = "wasm32"))]
+const GROUP: usize = 4;
+#[cfg(not(target_arch = "wasm32"))]
+type Matters = i8;
+#[cfg(target_arch = "wasm32")]
+const GROUP: usize = 2;
+#[cfg(target_arch = "wasm32")]
+type Matters = i16;
+
+/// How much the numbers in a group matter for each answer.
+#[derive(Clone, Copy)]
+#[repr(C, align(64))]
+struct Compare([[Matters; GROUP]; MIDDLE]);
+
+fn in_order(stage: &[i8], hidden: usize) -> impl Iterator<Item = Compare> {
+    (0..hidden / GROUP).map(move |place| {
+        Compare(std::array::from_fn(|row| std::array::from_fn(|i| stage[row * hidden + place * GROUP + i] as Matters)))
+    })
+}
+
+/// For each set of 8 yes or no answers, the places of the yeses.
+#[cfg(all(target_arch = "x86_64", target_feature = "avx2"))]
+static PLACES: [[u16; 8]; 256] = {
+    let mut places = [[0; 8]; 256];
+    let mut set = 0;
+    while set < 256 {
+        let (mut place, mut count) = (0, 0);
+        while place < 8 {
+            if set >> place & 1 == 1 {
+                places[set][count] = place;
+                count += 1;
+            }
+            place += 1;
+        }
+        set += 1;
+    }
+    places
+};
+
+#[cfg(all(target_arch = "x86_64", target_feature = "avx2"))]
+fn total(pairs: &[u8], compare: &[Compare]) -> [i32; MIDDLE] {
+    use core::arch::x86_64::*;
+    const MOST: usize = 1024;
+    assert!(pairs.len() / GROUP <= MOST && pairs.len() / GROUP <= compare.len());
+    // Safe because this processor has these instructions, each `Compare` is 64 bytes, and every
+    // place is below the length of `compare`.
+    unsafe {
+        // First find the groups that aren't 0.
+        let mut useful = [0u16; MOST + 8];
+        let mut count = 0;
+        let mut start = _mm_setzero_si128();
+        for eight in pairs.chunks_exact(32) {
+            let empty = _mm256_cmpeq_epi32(_mm256_loadu_si256(eight.as_ptr().cast()), _mm256_setzero_si256());
+            let set = !_mm256_movemask_ps(_mm256_castsi256_ps(empty)) as usize & 0xff;
+            let places = _mm_add_epi16(_mm_loadu_si128(PLACES[set].as_ptr().cast()), start);
+            _mm_storeu_si128(useful.as_mut_ptr().add(count).cast(), places);
+            count += set.count_ones() as usize;
+            start = _mm_add_epi16(start, _mm_set1_epi16(8));
+        }
+
+        // Then add them up in four separate sums, so none has to wait for the one before.
+        #[cfg(not(target_feature = "avxvnni"))]
+        let ones = _mm256_set1_epi16(1);
+        let add = |sums: &mut [__m256i; 2], place: u16| {
+            let four = _mm256_set1_epi32(pairs.as_ptr().cast::<i32>().add(place as usize).read_unaligned());
+            let at = compare.as_ptr().add(place as usize).cast::<__m256i>();
+            for (i, sum) in sums.iter_mut().enumerate() {
+                let matters = _mm256_load_si256(at.add(i));
+                // At most 2 * 127 * 127, which still fits in 16 bits
+                #[cfg(target_feature = "avxvnni")]
+                {
+                    *sum = _mm256_dpbusd_avx_epi32(*sum, four, matters);
+                }
+                #[cfg(not(target_feature = "avxvnni"))]
+                {
+                    *sum = _mm256_add_epi32(*sum, _mm256_madd_epi16(_mm256_maddubs_epi16(four, matters), ones));
+                }
+            }
+        };
+        let mut sums = [[_mm256_setzero_si256(); 2]; 4];
+        let (fours, rest) = useful[..count].as_chunks::<4>();
+        for four in fours {
+            for (sums, place) in sums.iter_mut().zip(four) {
+                add(sums, *place);
+            }
+        }
+        for place in rest {
+            add(&mut sums[0], *place);
+        }
+        let mut totals = [0; MIDDLE];
+        for (i, totals) in totals.chunks_exact_mut(8).enumerate() {
+            let sum = _mm256_add_epi32(_mm256_add_epi32(sums[0][i], sums[1][i]), _mm256_add_epi32(sums[2][i], sums[3][i]));
+            _mm256_storeu_si256(totals.as_mut_ptr().cast(), sum);
+        }
+        totals
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn total(pairs: &[u8], compare: &[Compare]) -> [i32; MIDDLE] {
+    use core::arch::wasm32::*;
+    let mut sums = [i32x4_splat(0); 4];
+    for (pairs, compare) in pairs.chunks_exact(16).zip(compare.chunks_exact(8)) {
+        // Safe because there are 16 of them, and each `Compare` is 64 bytes.
+        let mut useful = i16x8_bitmask(i16x8_ne(unsafe { v128_load(pairs.as_ptr().cast()) }, i16x8_splat(0))) as u64;
+        while useful != 0 {
+            let i = pop(&mut useful);
+            let two = i32x4_splat(pairs[i * 2] as i32 | (pairs[i * 2 + 1] as i32) << 16);
+            for (part, sum) in sums.iter_mut().enumerate() {
+                let matters = unsafe { v128_load(compare[i].0.as_ptr().cast::<v128>().add(part)) };
+                *sum = i32x4_add(*sum, i32x4_dot_i16x8(two, matters));
+            }
+        }
+    }
+    let mut totals = [0; MIDDLE];
+    for (totals, sum) in totals.chunks_exact_mut(4).zip(sums) {
+        unsafe { v128_store(totals.as_mut_ptr().cast(), sum) };
+    }
+    totals
+}
+
+#[cfg(not(any(target_arch = "wasm32", all(target_arch = "x86_64", target_feature = "avx2"))))]
+fn total(pairs: &[u8], compare: &[Compare]) -> [i32; MIDDLE] {
+    let mut totals = [0; MIDDLE];
+    for (group, compare) in pairs.chunks_exact(GROUP).zip(compare) {
+        for (total, matters) in totals.iter_mut().zip(&compare.0) {
+            *total += group.iter().zip(matters).map(|(&pair, &matters)| pair as i32 * matters as i32).sum::<i32>();
+        }
+    }
+    totals
 }
 
 /// Which of the 8 columns have something on them, as 8 bits.
@@ -455,14 +684,18 @@ mod tests {
     /// Whatever moves led to a board, the network must see the same as when it looks at it fresh.
     #[test]
     fn keeps_up_with_every_move() {
-        let hidden = 16;
+        let hidden = 128;
         let mut seed = 1u32;
-        let mut numbers = Vec::new();
-        for _ in 0..hidden * (768 * AREAS + 1 + 2 * STAGES) + STAGES {
+        let mut random = || {
             seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-            numbers.push((seed >> 16) as i16 % 60);
-        }
-        let bytes: &'static [u8] = unsafe { numbers.leak().align_to().1 };
+            seed >> 8
+        };
+        let mut words = Vec::new();
+        // Two small numbers at a time for the first layer
+        words.extend((0..hidden * (768 * AREAS + 1) / 2).map(|_| ((random() % 60) as u16).wrapping_sub(25) as u32 | (random() % 60) << 16));
+        words.extend((0..STAGES * MIDDLE * hidden / 4).map(|_| random() << 8 & 0x7f7f_7f7f));
+        words.extend((0..STAGES * (MIDDLE + LAST * MIDDLE + LAST + LAST + 1)).map(|_| (random() as f32 / 1e8 - 0.05).to_bits()));
+        let bytes: &'static [u8] = unsafe { words.leak().align_to().1 };
         let weights = unsafe { std::mem::zeroed::<Weights>() };
         let new = || Eyes::new(weights, Network::read(bytes));
         let mut eyes = new();

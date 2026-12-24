@@ -4,7 +4,7 @@
 //                  engine folder, eyes.rs judges a board and imagination.rs looks ahead
 //   strength.js    makes it play worse on purpose, for the strength slider
 //   weights.js     how much the eyes care about each thing. Evolving changes these
-//   learned-eyes.json  the neural network that corrects the eyes. See train_eyes.py
+//   phoenix.bin    the neural network the eyes use. Trained by lab/trainer
 import { loadBrain } from './brain.js'
 import { reviewPosition } from './delta-review.js'
 import { chooseWeakly } from './strength.js'

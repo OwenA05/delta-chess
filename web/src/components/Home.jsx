@@ -20,7 +20,7 @@ export default function Home({ active, onGo }) {
       <div className="doors">
         {DOORS.map(({ tab, name }) => (
           <button key={tab} onClick={() => onGo(tab)}>
-            <Icon name={tab === 'delta' ? 'falcon' : tab} size={40} /> {name}
+            <Icon name={tab === 'delta' ? 'phoenix' : tab} size={40} /> {name}
           </button>
         ))}
       </div>

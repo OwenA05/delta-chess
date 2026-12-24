@@ -21,7 +21,7 @@ import Summary from './Summary.jsx'
 
 const REPLY_ARROW = '#f07a1f' // what the other side can answer
 
-const PICTURES = { stockfish: 'fish', delta: 'falcon' }
+const PICTURES = { stockfish: 'fish', delta: 'phoenix' }
 const NOTHING_YET = []
 
 export default function Review({ game, startFlipped = false, startPly = 0, savedLines, active, champion, onLoad, pastGames }) {

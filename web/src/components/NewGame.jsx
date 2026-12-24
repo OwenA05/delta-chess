@@ -6,7 +6,7 @@ import Icon from './Icon.jsx'
 import { Piece } from './pieces.jsx'
 
 export const CHAMPION = 'champion'
-const PICTURES = { [CHAMPION]: 'falcon', original: 'rookie', simple: 'blindfold', 'stages-1': 'owl', 'sharp-1': 'hawk', 'rust-1': 'rocket', 'steady-1': 'tortoise', 'eyes-1': 'peek', random: 'dice' }
+const PICTURES = { [CHAMPION]: 'phoenix', 'falcon-1': 'falcon', original: 'rookie', simple: 'blindfold', 'stages-1': 'owl', 'sharp-1': 'hawk', 'rust-1': 'rocket', 'steady-1': 'tortoise', 'eyes-1': 'peek', random: 'dice' }
 export const pictureOf = (name) => PICTURES[name]
 const NAMES = { [CHAMPION]: CURRENT_NAME, ...Object.fromEntries(Object.entries(OPPONENTS).map(([name, { label }]) => [name, label])) }
 const TIMES = [100, 300, THINK_MS, 3000, 10_000]

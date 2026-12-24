@@ -114,10 +114,13 @@ main.play { grid-template: 'them side' auto 'board side' auto 'you side' auto / 
 .set-up .check { cursor: default; }
 .set-up label { cursor: pointer; }
 .set-up label:has(:focus-visible) { outline: 2px solid var(--mark); outline-offset: 2px; }
-.rivals { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(76px, 1fr); gap: 8px; max-height: 420px; }
-.rivals label { position: relative; display: grid; place-content: center; justify-items: center; gap: 5px; padding: 8px 4px; font-size: 16px; font-weight: 700; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; box-shadow: inset 0 1px #ffffff14; }
+.rivals { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(76px, 1fr); gap: 8px; max-height: 300px; }
+.rivals label { position: relative; display: grid; place-content: center; justify-items: center; gap: 5px; padding: 8px 2px; font-size: 14px; font-weight: 700; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; box-shadow: inset 0 1px #ffffff14; }
 .rivals label:has(:checked) { color: var(--on-mark); background: var(--mark); }
 .rivals label:has(:checked) .icon { color: inherit; }
+@media (max-width: 480px) {
+  .rivals { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: none; }
+}
 .set-up .levels { display: grid; grid-template-columns: repeat(10, 1fr); height: 52px; }
 .set-up .levels label { position: relative; display: flex; align-items: end; padding: 0 3px; border-radius: 6px; }
 .levels span { width: 100%; background: var(--raised); border-radius: 4px; }

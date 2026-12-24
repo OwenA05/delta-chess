@@ -1,11 +1,8 @@
 // Lets the website save finished games as files, and read what Delta has learned.
-import { readFile } from 'node:fs/promises'
 import { addToNotebook, goodMovesFor } from '../src/lib/notebook.js'
 import { summarize } from '../src/lib/summary.js'
 import { handle } from './api.js'
 import { openStorage } from './storage.js'
-
-const EYES_FILE = new URL('../src/lib/learned-eyes.json', import.meta.url)
 
 export default function archivePlugin() {
   const storage = openStorage()
@@ -49,7 +46,6 @@ export default function archivePlugin() {
     return { size: book.size, moves: [] }
   }
 
-  const readEyes = async () => ({ lessons: JSON.parse(await readFile(EYES_FILE, 'utf8')).lessons })
   const readOnly = async () => 405
 
   const attach = (server) => {
@@ -57,7 +53,6 @@ export default function archivePlugin() {
     loadNotebook().catch((error) => console.error('Building the notebook:', error))
     server.middlewares.use('/api/games', handle(async () => (await storage.readGames()).map(summarize), saveGame))
     server.middlewares.use('/api/champion', handle(storage.readChampion, readOnly))
-    server.middlewares.use('/api/eyes', handle(readEyes, readOnly))
     server.middlewares.use('/api/notebook', handle(readNotebook, readOnly))
   }
   return { name: 'game-archive', configureServer: attach, configurePreviewServer: attach }

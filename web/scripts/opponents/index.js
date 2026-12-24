@@ -13,18 +13,23 @@ const SHELVES = 2 ** 18 // less memory than in real games, because matches need 
 export const createChampion = async (weights) => (await createDelta(weights, { shelves: SHELVES })).chooseMove
 
 // The Delta you normally play. Give it a new name when DELTA_VERSION changes.
-export const CURRENT_NAME = 'Delta 7 Falcon'
+export const CURRENT_NAME = 'Delta 8 Phoenix'
 
 export const OPPONENTS = {
+  'falcon-1': {
+    label: 'Delta 7 Falcon',
+    about: "The last one trained only on its own games. Its network is much smaller, and it doesn't look as far ahead.",
+    create: async (weights) => (await import('./falcon-1/index.js')).createFalcon1(weights, SHELVES),
+  },
   original: {
     label: 'Delta 7 Rookie',
     about: 'Falcon before any evolving. It still has the original hand-picked rule numbers.',
-    create: () => createChampion(ORIGINAL_WEIGHTS),
+    create: async () => (await import('./falcon-1/index.js')).createFalcon1(ORIGINAL_WEIGHTS, SHELVES),
   },
   simple: {
     label: 'Delta 7 Blindfold',
     about: 'Falcon without its neural network. It looks ahead just as cleverly, but only has simple rules to judge a board.',
-    create: async (weights) => (await createDelta(weights, { network: null, shelves: SHELVES })).chooseMove,
+    create: async (weights) => (await import('./falcon-1/index.js')).createFalcon1(weights, SHELVES, null),
   },
   'stages-1': {
     label: 'Delta 6 Owl',

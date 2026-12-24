@@ -15,8 +15,8 @@ import { emptyScore, gamesIn, pointsIn, provenBetter } from '../src/lib/proof.js
 import { ORIGINAL_WEIGHTS } from '../src/lib/weights.js'
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url))
-const NEW_EYES = process.env.NEW_EYES ?? here('../../lessons/new-eyes.json')
-const DELTA_EYES = here('../src/lib/learned-eyes.json')
+const NEW_EYES = process.env.NEW_EYES ?? here('../../lessons/new-eyes.bin')
+const DELTA_EYES = here('../src/lib/phoenix.bin')
 // Equal time, not equal positions, so eyes that are slower have to make up for it.
 const THINK_MS = Number(process.env.THINK_MS ?? 100)
 
@@ -32,8 +32,8 @@ async function play({ simple }) {
   const createBrain = await loadBrain()
   const weights = championWeights()
   const player = (network) => createBrain({ weights, network, shelves: 2 ** 16 })
-  const current = player(readJson(DELTA_EYES))
-  const challenger = simple ? current : player(readJson(NEW_EYES))
+  const current = player(readFileSync(DELTA_EYES))
+  const challenger = simple ? current : player(readFileSync(NEW_EYES))
   const defender = simple ? player(null) : current
   parentPort.on('message', (given) => {
     const opening = given ?? makeOpening()

@@ -2,9 +2,9 @@
 // and neural network still load and think.
 import { Chess } from 'chess.js'
 import { ORIGINAL_WEIGHTS } from '../src/lib/weights.js'
-import { CURRENT_NAME, OPPONENTS } from './opponents/index.js'
+import { createChampion, CURRENT_NAME } from './opponents/index.js'
 
-const chooseMove = await OPPONENTS.original.create(ORIGINAL_WEIGHTS)
+const chooseMove = await createChampion(ORIGINAL_WEIGHTS)
 const chess = new Chess()
 const move = await chooseMove(chess, 300)
 if (!chess.moves({ verbose: true }).some(({ from, to }) => from === move.from && to === move.to)) {

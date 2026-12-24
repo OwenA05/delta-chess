@@ -3,33 +3,38 @@
 //
 // Rust and JavaScript can only hand each other numbers directly. Anything bigger is
 // written into the brain's memory first.
-import learnedEyes from './learned-eyes.json' with { type: 'json' }
 import { WEIGHT_INFO } from './weights.js'
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 const PROMOTIONS = ' nbrq'
 const ROOM = 16_384 // bytes set aside for each Delta's FENs, moves and answers
 
-async function load(url) {
-  let bytes
+async function read(url) {
   if (url.protocol === 'file:') {
     // Running in Node, from the scripts folder.
     const { readFile } = await import(/* @vite-ignore */ 'node:fs/promises')
-    bytes = await readFile(url)
-  } else {
-    const response = await fetch(url)
-    if (!response.ok) throw new Error("Couldn't load Delta's brain.")
-    bytes = await response.arrayBuffer()
+    return readFile(url)
   }
+  const response = await fetch(url)
+  if (!response.ok) throw new Error("Couldn't load Delta's brain.")
+  return new Uint8Array(await response.arrayBuffer())
+}
+
+async function load(url) {
+  const bytes = await read(url)
   const { instance } = await WebAssembly.instantiate(bytes, { page: { now: () => performance.now() } })
   return instance.exports
 }
 
 // Old Deltas have their own .wasm file. See scripts/opponents.
-export const loadBrainFrom = (url) => load(url).then(makeBridge)
+export const loadBrainFrom = (url) => load(url).then((rust) => makeBridge(rust))
 
 let loading
-export const loadBrain = () => (loading ??= loadBrainFrom(new URL('./delta.wasm', import.meta.url)))
+export const loadBrain = () =>
+  (loading ??= Promise.all([
+    load(new URL('./delta.wasm', import.meta.url)),
+    read(new URL('./phoenix.bin', import.meta.url)), // the neural network. See lab/pack.py
+  ]).then(([rust, network]) => makeBridge(rust, network)))
 
 const unpack = (text) =>
   new Int16Array(Uint8Array.from(atob(text), (character) => character.charCodeAt(0)).buffer)
@@ -38,7 +43,7 @@ const unpack = (text) =>
 const toRust = (square) => (7 - (square >> 4)) * 8 + (square & 7)
 const squareName = (square) => 'abcdefgh'[square & 7] + ((square >> 3) + 1)
 
-// The network's numbers, ready to hand over. They're big, so only unpack them once.
+// An older Delta's network, ready to hand over. The numbers are big, so only unpack them once.
 const ready = new WeakMap()
 function prepare(network) {
   if (!network) return { hidden: 0, whole: 1, stages: 1, squared: false, look: new Int16Array(0), compare: new Float32Array(1) }
@@ -58,7 +63,18 @@ function prepare(network) {
   return ready.get(network)
 }
 
-function makeBridge(rust) {
+function makeBridge(rust, ownNetwork) {
+  // Copies a network into Rust's memory. It stays there, and every Delta shares it.
+  const placed = new Map()
+  const place = (network) => {
+    if (!placed.has(network)) {
+      const at = rust.reserve(network.byteLength)
+      new Uint8Array(rust.memory.buffer).set(network, at)
+      placed.set(network, at)
+    }
+    return placed.get(network)
+  }
+
   // Runs `use` with some arrays copied into Rust's memory.
   const lend = (arrays, use) => {
     const places = arrays.map((array) => {
@@ -73,15 +89,23 @@ function makeBridge(rust) {
 
   // Makes one Delta. `network` is null for the simple rules alone. `shelves` sets how
   // much it can remember: each one holds 4 positions and takes 64 bytes.
-  return function createBrain({ weights, network = learnedEyes, shelves = 2 ** 18 }) {
-    const { hidden, whole, stages, squared, look, compare } = prepare(network)
+  return function createBrain({ weights, network = ownNetwork, shelves = 2 ** 18 }) {
     const rules = Int32Array.from(Object.keys(WEIGHT_INFO), (name) => weights[name])
-    const brain = lend([rules, look, compare], (rulesAt, lookAt, compareAt) =>
-      // Older brains don't know about stages or squaring.
-      rust.create.length === 6
-        ? rust.create(rulesAt, hidden, whole, lookAt, compareAt, shelves)
-        : rust.create(rulesAt, hidden, whole, stages, squared, lookAt, compareAt, shelves),
-    )
+    let brain
+    if (rust.create.length === 4) {
+      const bytes = network ?? new Uint8Array(0)
+      const at = place(bytes)
+      brain = lend([rules], (rulesAt) => rust.create(rulesAt, at, bytes.byteLength, shelves))
+      if (!brain) throw new Error("Delta can't read that network.")
+    } else {
+      const { hidden, whole, stages, squared, look, compare } = prepare(network)
+      brain = lend([rules, look, compare], (rulesAt, lookAt, compareAt) =>
+        // The oldest brains don't know about stages or squaring.
+        rust.create.length === 6
+          ? rust.create(rulesAt, hidden, whole, lookAt, compareAt, shelves)
+          : rust.create(rulesAt, hidden, whole, stages, squared, lookAt, compareAt, shelves),
+      )
+    }
     const room = rust.reserve(ROOM)
     const movesAt = room + 128
 
